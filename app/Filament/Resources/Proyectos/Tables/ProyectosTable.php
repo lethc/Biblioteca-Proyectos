@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Proyectos\Tables;
 
+use App\Filament\Resources\Proyectos\ProyectoResource;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -52,23 +53,36 @@ class ProyectosTable
             ->filters([
                 //
             ])
-
             ->recordActions([
+
+                EditAction::make(),
+
+                Action::make('vista')
+
+                    ->label('Vista')
+
+                    ->icon('heroicon-o-book-open')
+
+                    ->color('success')
+
+                    ->url(fn ($record) => ProyectoResource::getUrl('vista', [
+                        'record' => $record,
+                    ])
+                    ),
 
                 Action::make('gantt')
 
                     ->label('Gantt')
 
-                    ->icon('heroicon-o-calendar-days')
+                    ->icon('heroicon-o-chart-bar')
 
-                    ->color('success')
+                    ->color('warning')
 
-                    ->url(fn ($record) => route(
-                        'filament.admin.resources.proyectos.gantt',
-                        $record
-                    )),
+                    ->url(fn ($record) => ProyectoResource::getUrl('gantt', [
+                        'record' => $record,
+                    ])
+                    ),
 
-                EditAction::make(),
             ])
 
             ->toolbarActions([

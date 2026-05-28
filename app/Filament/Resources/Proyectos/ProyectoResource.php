@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Proyectos;
 use App\Filament\Resources\Proyectos\Pages\CreateProyecto;
 use App\Filament\Resources\Proyectos\Pages\EditProyecto;
 use App\Filament\Resources\Proyectos\Pages\GanttProyecto;
+use App\Filament\Resources\Proyectos\Pages\VistaProyecto;
 use App\Filament\Resources\Proyectos\Pages\ListProyectos;
 use App\Filament\Resources\Proyectos\Schemas\ProyectoForm;
 use App\Filament\Resources\Proyectos\Tables\ProyectosTable;
@@ -14,6 +15,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 
 class ProyectoResource extends Resource
 {
@@ -22,6 +25,21 @@ class ProyectoResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'nombre';
+
+    public static function getEloquentQuery(): Builder
+    {
+        $user = Auth::user();
+
+        if ($user->hasRole('admin')) {
+
+            return parent::getEloquentQuery();
+
+        }
+
+        return parent::getEloquentQuery()
+
+            ->where('user_id', $user->id);
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -47,6 +65,7 @@ class ProyectoResource extends Resource
             'create' => CreateProyecto::route('/create'),
             'edit' => EditProyecto::route('/{record}/edit'),
             'gantt' => GanttProyecto::route('/{record}/gantt'),
+            'vista' => VistaProyecto::route('/{record}/vista'),
         ];
     }
 }

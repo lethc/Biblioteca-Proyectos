@@ -9,6 +9,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
 
 class ProyectoForm
 {
@@ -43,7 +44,9 @@ class ProyectoForm
                             ->relationship('usuario', 'name')
                             ->searchable()
                             ->preload()
-                            ->required(),
+                            ->required()
+                            ->visible(fn () => Auth::user()?->hasRole('admin'))
+                            ->default(fn () => Auth::id()),
 
                         Select::make('tecnologias')
                             ->label('Tecnologías')

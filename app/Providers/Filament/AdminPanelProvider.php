@@ -9,7 +9,6 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -27,9 +26,23 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->viteTheme('resources/css/filament/admin/theme.css')
             ->login()
+            ->brandName('DEVIOZ')
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => [
+                    50 => '#ecfdf5',
+                    100 => '#d1fae5',
+                    200 => '#a7f3d0',
+                    300 => '#6ee7b7',
+                    400 => '#34d399',
+                    500 => '#10b981',
+                    600 => '#059669',
+                    700 => '#047857',
+                    800 => '#065f46',
+                    900 => '#064e3b',
+                    950 => '#022c22',
+                ],
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
