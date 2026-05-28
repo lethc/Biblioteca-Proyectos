@@ -18,4 +18,9 @@ class Tecnologia extends Model
     {
         return $this->belongsToMany(Proyecto::class);
     }
+
+    public function usuarios(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class);
+    }
 }
