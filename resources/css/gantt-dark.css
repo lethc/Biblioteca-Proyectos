@@ -1,0 +1,67 @@
+/* Fondo general */
+.gantt-container {
+    background: #18181b !important;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+/* Texto */
+.gantt .bar-label {
+    fill: #e4e4e7 !important;
+    font-weight: 500;
+}
+
+/* Grid */
+.gantt .grid-header {
+    fill: #27272a !important;
+}
+
+.gantt .grid-row {
+    fill: #18181b !important;
+}
+
+.gantt .grid-row:nth-child(even) {
+    fill: #1f1f23 !important;
+}
+
+.gantt .row-line {
+    stroke: #2e2e33 !important;
+}
+
+.gantt .tick {
+    stroke: #2e2e33 !important;
+}
+
+/* Texto fechas */
+.gantt .lower-text,
+.gantt .upper-text {
+    fill: #a1a1aa !important;
+}
+
+/* Barras */
+.gantt .bar {
+    fill: #f59e0b !important;
+}
+
+/* Progreso */
+.gantt .bar-progress {
+    fill: #22c55e !important;
+}
+
+/* Flechas dependencias */
+.gantt .arrow {
+    stroke: #71717a !important;
+}
+
+/* Today highlight */
+.gantt .today-highlight {
+    fill: #27272a !important;
+}
+
+/* Popup */
+.popup-wrapper {
+    background: #27272a !important;
+    color: #f4f4f5 !important;
+    border: 1px solid #3f3f46 !important;
+    border-radius: 10px !important;
+}
