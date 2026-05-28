@@ -1,19 +1,13 @@
 <x-filament-panels::page>
 
-    <form wire:submit="save">
+    <div class="mx-auto w-full max-w-4xl">
 
-        {{ $this->form }}
+        <form wire:submit="save">
 
-        <div>
+            {{ $this->form }}
 
-            <x-filament::button type="submit">
+        </form>
 
-                Guardar perfil
-
-            </x-filament::button>
-
-        </div>
-
-    </form>
+    </div>
 
 </x-filament-panels::page>

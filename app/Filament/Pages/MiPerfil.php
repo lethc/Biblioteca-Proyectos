@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\Tecnologia;
+use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -29,6 +30,11 @@ class MiPerfil extends Page implements HasForms
 
     public ?array $data = [];
 
+    public function getMaxContentWidth(): ?string
+    {
+        return '4xl';
+    }
+
     public function mount(): void
     {
         $user = Auth::user();
@@ -54,6 +60,15 @@ class MiPerfil extends Page implements HasForms
             ->components([
 
                 Section::make('Perfil profesional')
+                    ->footerActions([
+
+                        Action::make('save')
+
+                            ->label('Guardar perfil')
+
+                            ->submit('save')
+
+                            ->color('primary'), ])
 
                     ->compact()
 
