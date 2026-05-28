@@ -58,6 +58,13 @@ class User extends Authenticatable
             ->implode('');
     }
 
+    public function getFilamentAvatarUrl(): ?string
+    {
+        return $this->avatar
+            ? asset('storage/'.$this->avatar)
+            : null;
+    }
+
     public function grupo(): BelongsTo
     {
         return $this->belongsTo(Grupo::class);
