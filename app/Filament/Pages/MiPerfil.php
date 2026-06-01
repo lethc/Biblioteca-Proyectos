@@ -54,32 +54,28 @@ class MiPerfil extends Page implements HasForms
     public function form(Schema $schema): Schema
     {
         return $schema
-
             ->statePath('data')
-
             ->components([
-
                 Section::make('Perfil profesional')
                     ->footerActions([
-
                         Action::make('save')
-
                             ->label('Guardar perfil')
-
                             ->submit('save')
-
                             ->color('primary'), ])
-
                     ->compact()
-
                     ->schema([
 
-                        FileUpload::make('avatar')
-                            ->label('Foto de perfil')
-                            ->image()
-                            ->directory('avatars')
-                            ->avatar()
-                            ->imageEditor(),
+                        // FileUpload::make('avatar')
+                        //     ->label('Foto de perfil')
+                        //     ->disk('public')
+                        //     ->directory('avatars')
+                        //     ->visibility('public')
+                        //     ->image()
+                        //     ->avatar()
+                        //     ->imageEditor()
+                        //     ->storeFileNamesIn(false)
+                        //     ->multiple(false)
+                        //     ->dehydrated(true),
 
                         TextInput::make('github_url')
                             ->label('GitHub')
@@ -96,30 +92,50 @@ class MiPerfil extends Page implements HasForms
 
                         Select::make('tecnologias')
                             ->label('Tecnologías')
-
                             ->multiple()
-
                             ->preload()
-
+                            ->allowHtml()
                             ->searchable()
-
+                            // ->options(
+                            //     Tecnologia::pluck('nombre', 'id')
+                            // )
                             ->options(
-                                Tecnologia::pluck('nombre', 'id')
-                            )
+                                Tecnologia::all()
+                                    ->mapWithKeys(function ($tecnologia) {
 
+                                        return [
+                                            $tecnologia->id => '
+                                                <div class="flex items-center gap-2">
+                                                    <img
+                                                        src="'.$tecnologia->icon_url.'"
+                                                        class="h-4 w-4"
+                                                    >
+                                                    <span>'.$tecnologia->nombre.'</span>
+                                                </div>
+                                            ',
+                                        ];
+
+                                    })
+                            )
                             ->createOptionForm([
 
                                 TextInput::make('nombre')
                                     ->required(),
 
                             ])
-
                             ->createOptionUsing(function (array $data) {
-
-                                return Tecnologia::create([
-                                    'nombre' => $data['nombre'],
-                                ])->id;
-
+                                $nombre = trim($data['nombre']);
+                                $slug = str($nombre)
+                                    ->lower()
+                                    ->replace(' ', '-')
+                                    ->value();
+                                $tecnologia = Tecnologia::firstOrCreate(
+                                    ['slug' => $slug],
+                                    [
+                                        'nombre' => $nombre,
+                                    ]
+                                );
+                                return $tecnologia->id;
                             }),
 
                     ])
@@ -134,9 +150,12 @@ class MiPerfil extends Page implements HasForms
     public function save(): void
     {
         $user = Auth::user();
-
+        $avatar = $this->data['avatar'] ?? null;
+        if (is_array($avatar)) {
+            $avatar = array_key_first($avatar);
+        }
         $user->update([
-            'avatar' => $this->data['avatar'] ?? null,
+            'avatar' => $avatar,
             'github_url' => $this->data['github_url'] ?? null,
             'bio' => $this->data['bio'] ?? null,
             'experiencia' => $this->data['experiencia'] ?? null,

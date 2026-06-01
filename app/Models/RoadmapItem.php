@@ -11,6 +11,7 @@ class RoadmapItem extends Model
 
     protected $fillable = [
         'proyecto_id',
+        'responsable_id',
         'titulo',
         'descripcion',
         'estado',
@@ -23,5 +24,30 @@ class RoadmapItem extends Model
     public function proyecto(): BelongsTo
     {
         return $this->belongsTo(Proyecto::class);
+    }
+
+    public function responsable(): BelongsTo
+    {
+        return $this->belongsTo(
+            User::class,
+            'responsable_id'
+        );
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (RoadmapItem $item) {
+
+            $proyecto = $item->proyecto;
+
+            if (
+                $proyecto &&
+                $proyecto->isIndividual() &&
+                empty($item->responsable_id)
+            ) {
+                $item->responsable_id =
+                    $proyecto->user_id;
+            }
+        });
     }
 }

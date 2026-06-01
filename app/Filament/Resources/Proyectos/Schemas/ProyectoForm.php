@@ -3,11 +3,14 @@
 namespace App\Filament\Resources\Proyectos\Schemas;
 
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,6 +20,38 @@ class ProyectoForm
     {
         return $schema
             ->components([
+
+                /*
+                 |--------------------------------------------------------------------------
+                 | Tipo de proyecto
+                 |--------------------------------------------------------------------------
+                 */
+                Hidden::make('tipo')
+                    ->default('individual')
+                    ->dehydrated(
+                        fn () => ! Auth::user()?->hasRole('admin')
+                    ),
+
+                Section::make('Tipo de proyecto')
+                    ->schema([
+                        Radio::make('tipo')
+                            ->options([
+                                'individual' => 'Individual',
+                                'grupal' => 'Grupal',
+                            ])
+                            ->default('individual')
+                            ->inline()
+                            ->live(),
+                    ])
+                    ->visible(
+                        fn () => Auth::user()?->hasRole('admin')
+                    ),
+
+                /*
+                 |--------------------------------------------------------------------------
+                 | Información del proyecto
+                 |--------------------------------------------------------------------------
+                 */
 
                 Section::make('Información del proyecto')
                     ->schema([
@@ -36,6 +71,12 @@ class ProyectoForm
 
                     ]),
 
+                /*
+                 |--------------------------------------------------------------------------
+                 | Responsable y tecnologías
+                 |--------------------------------------------------------------------------
+                 */
+
                 Section::make('Responsable y tecnologías')
                     ->schema([
 
@@ -44,9 +85,16 @@ class ProyectoForm
                             ->relationship('usuario', 'name')
                             ->searchable()
                             ->preload()
-                            ->required()
-                            ->visible(fn () => Auth::user()?->hasRole('admin'))
-                            ->default(fn () => Auth::id()),
+
+                            ->visible(
+                                fn (Get $get): bool => Auth::user()?->hasRole('admin')
+                                    && $get('tipo') === 'grupal'
+                            )
+
+                            ->required(
+                                fn (Get $get): bool => Auth::user()?->hasRole('admin')
+                                    && $get('tipo') === 'grupal'
+                            ),
 
                         Select::make('tecnologias')
                             ->label('Tecnologías')
@@ -57,6 +105,12 @@ class ProyectoForm
 
                     ])
                     ->columns(2),
+
+                /*
+                 |--------------------------------------------------------------------------
+                 | Planificación
+                 |--------------------------------------------------------------------------
+                 */
 
                 Section::make('Planificación')
                     ->schema([
@@ -79,6 +133,12 @@ class ProyectoForm
 
                     ])
                     ->columns(3),
+
+                /*
+                 |--------------------------------------------------------------------------
+                 | Repositorio
+                 |--------------------------------------------------------------------------
+                 */
 
                 Section::make('Repositorio')
                     ->schema([

@@ -3,24 +3,40 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+
 use Illuminate\Foundation\Auth\User as Authenticatable;
+
 use Illuminate\Notifications\Notifiable;
+
 use Illuminate\Support\Str;
+
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'grupo_id'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
+
+    protected $fillable = [
+
+        'name',
+        'email',
+        'password',
+        'grupo_id',
+
+        'bio',
+        'github_url',
+        'experiencia',
+        'avatar',
+
+    ];
 
     protected static function booted(): void
     {
@@ -40,9 +56,9 @@ class User extends Authenticatable
      */
     protected function casts(): array
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+        return [ 'email_verified_at' => 'datetime',
+             'password' => 'hashed',
+             'avatar' => 'string',
         ];
     }
 
@@ -58,23 +74,35 @@ class User extends Authenticatable
             ->implode('');
     }
 
+    /**
+     * Avatar para Filament
+     */
     public function getFilamentAvatarUrl(): ?string
     {
         return $this->avatar
-            ? asset('storage/'.$this->avatar)
+            ? asset('storage/' . $this->avatar)
             : null;
     }
 
+    /**
+     * Relación con grupo
+     */
     public function grupo(): BelongsTo
     {
         return $this->belongsTo(Grupo::class);
     }
 
+    /**
+     * Relación con proyectos
+     */
     public function proyectos(): HasMany
     {
         return $this->hasMany(Proyecto::class);
     }
 
+    /**
+     * Relación con tecnologías
+     */
     public function tecnologias(): BelongsToMany
     {
         return $this->belongsToMany(Tecnologia::class);

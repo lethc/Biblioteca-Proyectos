@@ -13,6 +13,7 @@ class Proyecto extends Model
 
     protected $fillable = [
         'user_id',
+        'tipo',
         'nombre',
         'descripcion',
         'objetivo',
@@ -36,4 +37,19 @@ class Proyecto extends Model
     {
         return $this->hasMany(RoadmapItem::class);
     }
+
+    public function isIndividual(): bool
+    {
+        return $this->tipo === 'individual';
+    }
+
+    public function isGrupal(): bool
+    {
+        return $this->tipo === 'grupal';
+    }
+
+    protected $attributes = [
+        'tipo' => 'individual',
+    ];
+
 }

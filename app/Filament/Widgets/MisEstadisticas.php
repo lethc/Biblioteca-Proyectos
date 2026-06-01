@@ -4,10 +4,8 @@ namespace App\Filament\Widgets;
 
 use App\Models\Proyecto;
 use App\Models\RoadmapItem;
-
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
-
 use Illuminate\Support\Facades\Auth;
 
 class MisEstadisticas extends StatsOverviewWidget
@@ -26,24 +24,18 @@ class MisEstadisticas extends StatsOverviewWidget
             $user->id
         )->count();
 
-        $misTareas = RoadmapItem::whereHas(
-            'proyecto',
-            fn ($query) => $query->where(
-                'user_id',
-                $user->id
-            )
+        $misTareas = RoadmapItem::where(
+            'responsable_id',
+            $user->id
         )->count();
 
         $misCompletados = RoadmapItem::where(
-            'estado',
-            'completado'
+            'responsable_id',
+            $user->id
         )
-            ->whereHas(
-                'proyecto',
-                fn ($query) => $query->where(
-                    'user_id',
-                    $user->id
-                )
+            ->where(
+                'estado',
+                'completado'
             )
             ->count();
 

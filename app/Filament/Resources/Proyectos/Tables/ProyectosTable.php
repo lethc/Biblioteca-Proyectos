@@ -23,6 +23,14 @@ class ProyectosTable
                     ->searchable()
                     ->sortable(),
 
+                TextColumn::make('tipo')
+                    ->label('Tipo')
+                    ->badge()
+                    ->colors([
+                        'primary' => 'individual',
+                        'warning' => 'grupal',
+                    ]),
+
                 TextColumn::make('usuario.name')
                     ->label('Practicante')
                     ->searchable()

@@ -2,24 +2,20 @@
 
 namespace App\Filament\Resources\Proyectos\RelationManagers;
 
+use App\Models\User;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-
 use Filament\Resources\RelationManagers\RelationManager;
-
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-
 use Filament\Tables\Columns\TextColumn;
-
 use Filament\Tables\Table;
 
 class RoadmapItemsRelationManager extends RelationManager
@@ -39,7 +35,17 @@ class RoadmapItemsRelationManager extends RelationManager
                         TextInput::make('titulo')
                             ->label('Título')
                             ->required(),
-
+                        Select::make('responsable_id')
+                            ->label('Responsable')
+                            ->options(
+                                User::orderBy('name')
+                                    ->pluck('name', 'id')
+                            )
+                            ->searchable()
+                            ->preload(),
+                            // ->visible(
+                            //     fn () => $this->ownerRecord->isGrupal()
+                            // ),
                         Textarea::make('descripcion')
                             ->label('Descripción')
                             ->rows(3)
@@ -106,6 +112,10 @@ class RoadmapItemsRelationManager extends RelationManager
                     ->label('Tarea')
                     ->searchable()
                     ->sortable(),
+
+                TextColumn::make('responsable.name')
+                    ->label('Responsable')
+                    ->searchable(),
 
                 TextColumn::make('estado')
                     ->badge()

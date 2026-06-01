@@ -11,6 +11,7 @@ class Tecnologia extends Model
 
     protected $fillable = [
         'nombre',
+        'slug',
         'color',
     ];
 
@@ -22,5 +23,31 @@ class Tecnologia extends Model
     public function usuarios(): BelongsToMany
     {
         return $this->belongsToMany(User::class);
+    }
+
+    public function getSimpleIconsSlugAttribute(): string
+    {
+        return match (strtolower($this->nombre)) {
+            'node.js' => 'nodedotjs',
+            'c#' => 'csharp',
+            'c++' => 'cplusplus',
+            'github actions' => 'githubactions',
+            'github' => 'github',
+            'visual studio code' => 'visualstudiocode',
+            default => $this->slug
+                ?: str($this->nombre)
+                    ->lower()
+                    ->replace(' ', '-')
+                    ->value(),
+        };
+    }
+
+    public function getIconUrlAttribute(): string
+    {
+        return 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/'
+            .$this->simple_icons_slug
+            .'/'
+            .$this->simple_icons_slug
+            .'-original.svg';
     }
 }
