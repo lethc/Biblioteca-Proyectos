@@ -3,9 +3,7 @@
 namespace App\Filament\Resources\Proyectos\Pages;
 
 use App\Filament\Resources\Proyectos\ProyectoResource;
-
 use Filament\Resources\Pages\CreateRecord;
-
 use Illuminate\Support\Facades\Auth;
 
 class CreateProyecto extends CreateRecord
@@ -18,6 +16,7 @@ class CreateProyecto extends CreateRecord
 
             $data['user_id'] = Auth::id();
 
+            $data['tipo'] = 'individual';
         }
 
         return $data;

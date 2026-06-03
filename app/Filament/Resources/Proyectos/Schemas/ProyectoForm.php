@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Proyectos\Schemas;
 
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -26,20 +25,15 @@ class ProyectoForm
                  | Tipo de proyecto
                  |--------------------------------------------------------------------------
                  */
-                Hidden::make('tipo')
-                    ->default('individual')
-                    ->dehydrated(
-                        fn () => ! Auth::user()?->hasRole('admin')
-                    ),
 
                 Section::make('Tipo de proyecto')
                     ->schema([
                         Radio::make('tipo')
                             ->options([
-                                'individual' => 'Individual',
                                 'grupal' => 'Grupal',
+                                'individual' => 'Individual',
                             ])
-                            ->default('individual')
+                            ->default('grupal')
                             ->inline()
                             ->live(),
                     ])
