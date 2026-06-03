@@ -2,12 +2,12 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-
 use Filament\Tables\Columns\TextColumn;
-
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class UsersTable
@@ -57,12 +57,24 @@ class UsersTable
                     ->date(),
 
             ])
-
             ->filters([
-                //
-            ])
 
+                SelectFilter::make('grupo')
+                    ->label('Grupo')
+                    ->relationship('grupo', 'nombre'),
+
+            ])
             ->recordActions([
+
+                Action::make('ver')
+                    ->label('Ver')
+                    ->icon('heroicon-o-eye')
+                    ->url(
+                        fn ($record) => route(
+                            'filament.admin.resources.practicantes.view',
+                            ['record' => $record]
+                        )
+                    ),
 
                 EditAction::make(),
 

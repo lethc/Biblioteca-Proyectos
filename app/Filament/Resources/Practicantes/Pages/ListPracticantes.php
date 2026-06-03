@@ -12,6 +12,10 @@ class ListPracticantes extends ListRecords
 
     protected function getHeaderActions(): array
     {
+        if (! auth()->user()?->hasRole('admin')) {
+            return [];
+        }
+
         return [
             CreateAction::make(),
         ];

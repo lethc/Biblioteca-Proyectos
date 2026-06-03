@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Practicantes\Tables;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class PracticantesTable
@@ -16,7 +17,7 @@ class PracticantesTable
             ->columns([
 
                 Tables\Columns\TextColumn::make('name')
-                    ->label('Practicante')
+                    ->label('Nombre')
                     ->searchable()
                     ->sortable(),
 
@@ -38,10 +39,11 @@ class PracticantesTable
                     ->date(),
 
             ])
-
             ->filters([
 
-                //
+                SelectFilter::make('grupo')
+                    ->label('Grupo')
+                    ->relationship('grupo', 'nombre'),
 
             ])
 

@@ -14,6 +14,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
 
 class MiPerfil extends Page implements HasForms
@@ -22,9 +23,13 @@ class MiPerfil extends Page implements HasForms
 
     protected string $view = 'filament.pages.mi-perfil';
 
-    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user';
+    protected static string|\BackedEnum|null $navigationIcon =
+        Heroicon::OutlinedUserCircle;
 
     protected static ?string $navigationLabel = 'Mi perfil';
+
+    protected static string|\UnitEnum|null $navigationGroup =
+        'General';
 
     protected static ?string $title = 'Mi perfil';
 
@@ -135,6 +140,7 @@ class MiPerfil extends Page implements HasForms
                                         'nombre' => $nombre,
                                     ]
                                 );
+
                                 return $tecnologia->id;
                             }),
 

@@ -21,13 +21,37 @@ class PracticanteResource extends Resource
 {
     protected static ?string $model = User::class;
 
-    protected static ?string $navigationLabel = 'Practicantes';
+    public static function getNavigationLabel(): string
+    {
+        return auth()->user()?->hasRole('admin')
+            ? 'Practicantes'
+            : 'Compañeros';
+    }
 
-    protected static ?string $modelLabel = 'Practicante';
+    public static function getModelLabel(): string
+    {
+        return auth()->user()?->hasRole('admin')
+            ? 'Practicante'
+            : 'Compañero';
+    }
 
-    protected static ?string $pluralModelLabel = 'Practicantes';
+    public static function getPluralModelLabel(): string
+    {
+        return auth()->user()?->hasRole('admin')
+            ? 'Practicantes'
+            : 'Compañeros';
+    }
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->hasRole('admin');
+    }
+
+    protected static string|BackedEnum|null $navigationIcon =
+        Heroicon::OutlinedAcademicCap;
+
+    protected static string|\UnitEnum|null $navigationGroup =
+        'Organización';
 
     protected static ?string $recordTitleAttribute = 'name';
 
