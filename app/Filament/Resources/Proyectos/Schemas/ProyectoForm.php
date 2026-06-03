@@ -71,11 +71,11 @@ class ProyectoForm
                  |--------------------------------------------------------------------------
                  */
 
-                Section::make('Responsable y tecnologías')
+                Section::make('Responsable del proyecto y tecnologías')
                     ->schema([
 
                         Select::make('user_id')
-                            ->label('Practicante')
+                            ->label('Responsable')
                             ->relationship('usuario', 'name')
                             ->searchable()
                             ->preload()
