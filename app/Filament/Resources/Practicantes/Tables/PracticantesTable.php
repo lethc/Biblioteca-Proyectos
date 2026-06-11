@@ -35,8 +35,11 @@ class PracticantesTable
                     ->badge(),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label('Registrado')
-                    ->date(),
+                    ->label('Creado')
+                    ->since()
+                    ->tooltip(
+                        fn ($record) => $record->created_at->format('d/m/Y H:i')
+                    ),
 
             ])
             ->filters([

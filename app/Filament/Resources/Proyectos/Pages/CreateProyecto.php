@@ -21,4 +21,17 @@ class CreateProyecto extends CreateRecord
 
         return $data;
     }
+
+    protected function getFormActions(): array
+    {
+        return [];
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        return ProyectoResource::getUrl(
+            'vista',
+            ['record' => $this->record]
+        );
+    }
 }

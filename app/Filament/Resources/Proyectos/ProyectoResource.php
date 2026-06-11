@@ -42,7 +42,17 @@ class ProyectoResource extends Resource
 
         return parent::getEloquentQuery()
 
-            ->where('user_id', $user->id);
+            ->where(function ($query) use ($user) {
+
+                $query->where('user_id', $user->id)
+
+                    ->orWhereHas('miembros', function ($query) use ($user) {
+
+                        $query->where('users.id', $user->id);
+
+                    });
+
+            });
     }
 
     public static function form(Schema $schema): Schema

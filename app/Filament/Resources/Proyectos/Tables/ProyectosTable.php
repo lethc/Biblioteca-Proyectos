@@ -32,9 +32,17 @@ class ProyectosTable
                     ]),
 
                 TextColumn::make('usuario.name')
-                    ->label('Practicante')
+                    ->label('Responsable')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('miembros_count')
+                    ->label('Equipo')
+                    ->counts('miembros')
+                    ->badge(),
+                // TextColumn::make('miembros.name')
+                //     ->label('Equipo')
+                //     ->badge()
+                //     ->separator(','),
 
                 TextColumn::make('estado')
                     ->badge()
@@ -46,15 +54,24 @@ class ProyectosTable
 
                 TextColumn::make('fecha_inicio')
                     ->label('Inicio')
-                    ->date(),
+                    ->date('d/m/y'),
 
                 TextColumn::make('fecha_fin')
                     ->label('Fin')
-                    ->date(),
+                    ->date('d/m/y'),
 
+                // TextColumn::make('created_at')
+                //     ->label('Creado')
+                //     ->date(),
+                // TextColumn::make('created_at')
+                //     ->label('Creado')
+                //     ->since(),
                 TextColumn::make('created_at')
                     ->label('Creado')
-                    ->dateTime(),
+                    ->since()
+                    ->tooltip(
+                        fn ($record) => $record->created_at->format('d/m/Y H:i')
+                    ),
 
             ])
 

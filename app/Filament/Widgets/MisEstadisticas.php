@@ -19,10 +19,17 @@ class MisEstadisticas extends StatsOverviewWidget
     {
         $user = Auth::user();
 
-        $misProyectos = Proyecto::where(
-            'user_id',
-            $user->id
-        )->count();
+        $misProyectos = Proyecto::where(function ($query) use ($user) {
+
+            $query->where('user_id', $user->id)
+
+                ->orWhereHas('miembros', function ($query) use ($user) {
+
+                    $query->where('users.id', $user->id);
+
+                });
+
+        })->count();
 
         $misTareas = RoadmapItem::where(
             'responsable_id',

@@ -5,18 +5,13 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 use Database\Factories\UserFactory;
-
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-
 use Illuminate\Foundation\Auth\User as Authenticatable;
-
 use Illuminate\Notifications\Notifiable;
-
 use Illuminate\Support\Str;
-
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
@@ -56,9 +51,9 @@ class User extends Authenticatable
      */
     protected function casts(): array
     {
-        return [ 'email_verified_at' => 'datetime',
-             'password' => 'hashed',
-             'avatar' => 'string',
+        return ['email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'avatar' => 'string',
         ];
     }
 
@@ -80,7 +75,7 @@ class User extends Authenticatable
     public function getFilamentAvatarUrl(): ?string
     {
         return $this->avatar
-            ? asset('storage/' . $this->avatar)
+            ? asset('storage/'.$this->avatar)
             : null;
     }
 
@@ -106,5 +101,13 @@ class User extends Authenticatable
     public function tecnologias(): BelongsToMany
     {
         return $this->belongsToMany(Tecnologia::class);
+    }
+
+    public function proyectosAsignados(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Proyecto::class,
+            'proyecto_user'
+        );
     }
 }

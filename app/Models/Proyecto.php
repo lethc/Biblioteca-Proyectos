@@ -12,20 +12,108 @@ class Proyecto extends Model
     protected $table = 'proyectos';
 
     protected $fillable = [
+
         'user_id',
         'tipo',
+
         'nombre',
         'descripcion',
         'objetivo',
+
         'estado',
         'fecha_inicio',
         'fecha_fin',
+
         'repositorio_url',
+
+        // Arquitectura
+        'arquitectura_url',
+        'arquitectura_archivo',
+        'arquitectura_descripcion',
+
+        // Frontend
+        'frontend_repo_url',
+        'frontend_docs_url',
+        'frontend_responsable_id',
+
+        // Backend
+        'backend_repo_url',
+        'backend_docs_url',
+        'backend_responsable_id',
+
+        // Database
+        'database_modelo_url',
+        'database_script',
+        'database_responsable_id',
+
+        // Infraestructura
+        'infra_repo_url',
+        'infra_docs_url',
+        'infra_responsable_id',
+
+        // Documentación General
+        'wiki_url',
+        'manual_tecnico',
+        'manual_usuario',
+
+        // Despliegue
+        'deploy_produccion',
+        'deploy_desarrollo',
+        'deploy_qa',
+
+        // Promoción
+        'imagen_promocional',
+        'video_url',
+        'video_local',
+
+        // Gantt
+        'gantt_url',
+
     ];
 
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function frontendResponsable(): BelongsTo
+    {
+        return $this->belongsTo(
+            User::class,
+            'frontend_responsable_id'
+        );
+    }
+
+    public function backendResponsable(): BelongsTo
+    {
+        return $this->belongsTo(
+            User::class,
+            'backend_responsable_id'
+        );
+    }
+
+    public function databaseResponsable(): BelongsTo
+    {
+        return $this->belongsTo(
+            User::class,
+            'database_responsable_id'
+        );
+    }
+
+    public function infraestructuraResponsable(): BelongsTo
+    {
+        return $this->belongsTo(
+            User::class,
+            'infra_responsable_id'
+        );
+    }
+
+    public function miembros(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            User::class,
+            'proyecto_user'
+        );
     }
 
     public function tecnologias(): BelongsToMany
@@ -51,5 +139,4 @@ class Proyecto extends Model
     protected $attributes = [
         'tipo' => 'individual',
     ];
-
 }

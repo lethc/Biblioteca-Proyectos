@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Proyectos\RelationManagers;
 
-use App\Models\User;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -37,15 +36,27 @@ class RoadmapItemsRelationManager extends RelationManager
                             ->required(),
                         Select::make('responsable_id')
                             ->label('Responsable')
-                            ->options(
-                                User::orderBy('name')
-                                    ->pluck('name', 'id')
-                            )
+                            ->options(function () {
+
+                                $proyecto = $this->ownerRecord;
+
+                                $usuarios = collect([
+                                    $proyecto->usuario,
+                                ])->merge(
+                                    $proyecto->miembros
+                                );
+
+                                return $usuarios
+                                    ->unique('id')
+                                    ->sortBy('name')
+                                    ->pluck('name', 'id');
+
+                            })
                             ->searchable()
                             ->preload(),
-                            // ->visible(
-                            //     fn () => $this->ownerRecord->isGrupal()
-                            // ),
+                        // ->visible(
+                        //     fn () => $this->ownerRecord->isGrupal()
+                        // ),
                         Textarea::make('descripcion')
                             ->label('Descripción')
                             ->rows(3)
