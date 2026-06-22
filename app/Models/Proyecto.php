@@ -43,7 +43,7 @@ class Proyecto extends Model
 
         // Database
         'database_modelo_url',
-        'database_script',
+        'database_docs_url',
         'database_responsable_id',
 
         // Infraestructura

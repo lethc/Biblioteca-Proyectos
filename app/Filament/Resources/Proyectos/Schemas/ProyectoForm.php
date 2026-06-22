@@ -191,9 +191,12 @@ class ProyectoForm
                                                 ->url()
                                                 ->placeholder('https://dbdiagram.io/d/biblioteca'),
 
-                                            TextInput::make('database_script')
-                                                ->label('Script SQL')
-                                                ->placeholder('database.sql'),
+                                            TextInput::make('database_docs_url')
+                                                ->label('Documentación Base de Datos')
+                                                ->url()
+                                                ->placeholder(
+                                                    'https://confluence.devioz.com/database/biblioteca'
+                                                ),
 
                                             Select::make('database_responsable_id')
                                                 ->label('Responsable Database')

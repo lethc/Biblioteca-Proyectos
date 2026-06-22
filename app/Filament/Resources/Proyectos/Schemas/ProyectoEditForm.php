@@ -266,9 +266,11 @@ class ProyectoEditForm
 
                                                     ->url(),
 
-                                                TextInput::make('database_script')
+                                                TextInput::make('database_docs_url')
 
-                                                    ->label('Script SQL'),
+                                                    ->label('Documentación Base de Datos')
+
+                                                    ->url(),
 
                                                 Select::make('database_responsable_id')
 
