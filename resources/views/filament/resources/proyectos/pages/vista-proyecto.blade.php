@@ -996,20 +996,125 @@
         @endif
 
         @if ($tab === 'database')
-            {{-- DATABASE --}}
+
             <x-filament::section>
+
                 <x-slot name="heading">
                     Base de Datos
                 </x-slot>
 
-                <x-filament::section compact>
+                @php
+                    $tieneDatabase = $this->record->database_modelo_url || $this->record->database_docs_url;
+                @endphp
 
-                    <x-slot name="heading">
-                        Database
-                    </x-slot>
+                <div class="grid gap-6 lg:grid-cols-2">
 
+                    {{-- MODELO ER --}}
+                    <x-filament::section compact>
+
+                        <x-slot name="heading">
+                            Modelo Entidad Relación
+                        </x-slot>
+
+                        @if ($this->record->database_modelo_url)
+                            <a href="{{ $this->record->database_modelo_url }}" target="_blank"
+                                class="
+                            flex
+                            justify-between
+                            rounded-lg
+                            border
+                            border-gray-800
+                            px-3
+                            py-2
+                        ">
+                                <span>🗄️ Modelo ER</span>
+
+                                <span class="text-primary-400">
+                                    Abrir
+                                </span>
+                            </a>
+                        @else
+                            <div
+                                class="
+                            rounded-lg
+                            border-2
+                            border-dashed
+                            border-gray-700
+                            p-6
+                            text-center
+                            text-gray-500
+                        ">
+                                No existe modelo ER registrado
+                            </div>
+                        @endif
+
+                    </x-filament::section>
+
+                    {{-- DOCUMENTACION --}}
+                    <x-filament::section compact>
+
+                        <x-slot name="heading">
+                            Documentación
+                        </x-slot>
+
+                        @if ($this->record->database_docs_url)
+                            <a href="{{ $this->record->database_docs_url }}" target="_blank"
+                                class="
+                            flex
+                            justify-between
+                            rounded-lg
+                            border
+                            border-gray-800
+                            px-3
+                            py-2
+                        ">
+                                <span>📚 Documentación BD</span>
+
+                                <span class="text-primary-400">
+                                    Abrir
+                                </span>
+                            </a>
+                        @else
+                            <div
+                                class="
+                            rounded-lg
+                            border-2
+                            border-dashed
+                            border-gray-700
+                            p-6
+                            text-center
+                            text-gray-500
+                        ">
+                                No existe documentación registrada
+                            </div>
+                        @endif
+
+                    </x-filament::section>
+
+                </div>
+
+                @if ($this->record->tipo === 'grupal')
+                    <div class="mt-6">
+
+                        <x-filament::section compact>
+
+                            <x-slot name="heading">
+                                Responsable
+                            </x-slot>
+
+                            <div class="text-lg">
+                                {{ $this->record->databaseResponsable?->name ?? 'Sin asignar' }}
+                            </div>
+
+                        </x-filament::section>
+
+                    </div>
+                @endif
+
+                @if (!$tieneDatabase)
                     <div
                         class="
+                            mt-6
                             rounded-xl
                             border-2
                             border-dashed
@@ -1027,13 +1132,13 @@
                         </div>
 
                         <div class="text-sm mt-2">
-                            No existe un modelo ER ni scripts registrados.
+                            No existe un modelo ER ni documentación registrada.
                         </div>
                     </div>
-
-                </x-filament::section>
+                @endif
 
             </x-filament::section>
+
         @endif
 
         @if ($tab === 'infraestructura')
@@ -1450,6 +1555,17 @@
 
 
         @if ($tab === 'galeria')
+            @php
+
+                $youtubeId = null;
+
+                if ($this->record->video_url) {
+                    preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&]+)/', $this->record->video_url, $matches);
+
+                    $youtubeId = $matches[1] ?? null;
+                }
+
+            @endphp
             {{-- GALERIA --}}
             <x-filament::section>
 
@@ -1540,10 +1656,25 @@
                             📺 YouTube
                         </h3>
 
-                        @if ($this->record->video_url)
-                            {{-- Tu iframe actual aquí --}}
+                        @if ($youtubeId)
+                            <iframe class="aspect-video w-full rounded-xl"
+                                src="https://www.youtube.com/embed/{{ $youtubeId }}" allowfullscreen></iframe>
                         @else
-                            <div class="text-gray-500">
+                            <div
+                                class="
+                                    aspect-video
+                                    rounded-xl
+                                    border-2
+                                    border-dashed
+                                    border-gray-700
+
+                                    flex
+                                    items-center
+                                    justify-center
+
+                                    text-center
+                                    text-gray-500
+                                ">
                                 No existe video de YouTube.
                             </div>
                         @endif
@@ -1556,9 +1687,28 @@
                         </h3>
 
                         @if ($this->record->video_local)
-                            {{-- Tu reproductor actual aquí --}}
+                            <video controls class="
+                                    w-full
+                                    rounded-xl
+                                ">
+                                <source src="{{ asset('storage/' . $this->record->video_local) }}">
+                            </video>
                         @else
-                            <div class="text-gray-500">
+                            <div
+                                class="
+                                    aspect-video
+                                    rounded-xl
+                                    border-2
+                                    border-dashed
+                                    border-gray-700
+
+                                    flex
+                                    items-center
+                                    justify-center
+
+                                    text-center
+                                    text-gray-500
+                                ">
                                 No existe video local.
                             </div>
                         @endif
