@@ -188,7 +188,7 @@
                                         class="
                                             flex-1
                                             overflow-y-auto
-                                            max-h-[40rem]
+                                            max-h-[38rem]
 
                                             prose
                                             prose-invert

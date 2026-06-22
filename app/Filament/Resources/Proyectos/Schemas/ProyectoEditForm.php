@@ -31,17 +31,6 @@ class ProyectoEditForm
 
                         Tab::make('Proyecto')
                             ->schema([
-                                Section::make('Tipo de Proyecto')
-                                    ->schema([
-                                        Select::make('tipo')
-                                            ->options([
-                                                'individual' => 'Individual',
-                                                'grupal' => 'Grupal',
-                                            ])
-                                            ->required()
-                                            ->live()
-                                            ->disabled(),
-                                    ]),
 
                                 Grid::make([
                                     'lg' => 2,
@@ -68,6 +57,56 @@ class ProyectoEditForm
 
                                             ->schema([
 
+                                                Section::make('Equipo')
+
+                                                    ->hidden(
+                                                        fn ($get) => $get('tipo') === 'individual'
+                                                    )
+                                                    ->schema([
+                                                        Grid::make(2)
+                                                            ->schema([
+
+                                                                Select::make('tipo')
+                                                                    ->options([
+                                                                        'individual' => 'Individual',
+                                                                        'grupal' => 'Grupal',
+                                                                    ])
+                                                                    ->required()
+                                                                    ->live()
+                                                                    ->disabled(),
+
+                                                                Grid::make(1)
+                                                                    ->schema([
+
+                                                                        Select::make('user_id')
+
+                                                                            ->label('Responsable')
+
+                                                                            ->options(
+                                                                                User::role('practicante')
+                                                                                    ->pluck('name', 'id')
+                                                                            )
+
+                                                                            ->searchable()
+                                                                            ->preload(),
+
+                                                                        Select::make('miembros')
+                                                                            ->relationship(
+                                                                                name: 'miembros',
+                                                                                titleAttribute: 'name',
+                                                                                modifyQueryUsing: fn ($query) => $query->role('practicante')
+                                                                            )
+
+                                                                            ->multiple()
+
+                                                                            ->searchable()
+                                                                            ->preload(),
+
+                                                                    ]),
+
+                                                            ]),
+
+                                                    ]),
                                                 Section::make('Organización')
 
                                                     ->schema([
@@ -83,41 +122,6 @@ class ProyectoEditForm
                                                         DatePicker::make('fecha_inicio'),
 
                                                         DatePicker::make('fecha_fin'),
-
-                                                    ])
-
-                                                    ->columns(2),
-
-                                                Section::make('Equipo')
-
-                                                    ->hidden(
-                                                        fn ($get) => $get('tipo') === 'individual'
-                                                    )
-                                                    ->schema([
-
-                                                        Select::make('user_id')
-
-                                                            ->label('Responsable')
-
-                                                            ->options(
-                                                                User::role('practicante')
-                                                                    ->pluck('name', 'id')
-                                                            )
-
-                                                            ->searchable()
-                                                            ->preload(),
-
-                                                        Select::make('miembros')
-                                                            ->relationship(
-                                                                name: 'miembros',
-                                                                titleAttribute: 'name',
-                                                                modifyQueryUsing: fn ($query) => $query->role('practicante')
-                                                            )
-
-                                                            ->multiple()
-
-                                                            ->searchable()
-                                                            ->preload(),
 
                                                     ])
 

@@ -11,7 +11,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
@@ -28,23 +27,6 @@ class ProyectoForm
                 Wizard::make([
                     Step::make('Proyecto')
                         ->schema([
-
-                            Section::make('Tipo de Proyecto')
-                                ->hidden(
-                                    fn () => ! Auth::user()->hasRole('admin')
-                                )
-                                ->schema([
-                                    Select::make('tipo')
-                                        ->label('Tipo')
-                                        ->options([
-                                            'individual' => 'Individual',
-                                            'grupal' => 'Grupal',
-                                        ])
-                                        ->default('individual')
-                                        ->live()
-                                        ->required(),
-                                ]),
-
                             Grid::make([
                                 'lg' => 2,
                             ])
@@ -78,6 +60,62 @@ class ProyectoForm
 
                                     Grid::make(1)
                                         ->schema([
+                                            Section::make('Equipo')
+                                                ->hidden(
+                                                    fn () => ! Auth::user()->hasRole('admin')
+                                                )
+                                                ->schema([
+
+                                                    Grid::make(2)
+                                                        ->schema([
+
+                                                            Select::make('tipo')
+                                                                ->label('Tipo de Proyecto')
+                                                                ->options([
+                                                                    'individual' => 'Individual',
+                                                                    'grupal' => 'Grupal',
+                                                                ])
+                                                                ->default('individual')
+                                                                ->live()
+                                                                ->required(),
+
+                                                            Grid::make(1)
+                                                                ->schema([
+
+                                                                    Select::make('user_id')
+                                                                        ->label(
+                                                                            fn ($get) => $get('tipo') === 'grupal'
+                                                                                ? 'Responsable del proyecto'
+                                                                                : 'Practicante asignado'
+                                                                        )
+                                                                        ->options(
+                                                                            User::role('practicante')
+                                                                                ->pluck('name', 'id')
+                                                                        )
+                                                                        ->required()
+                                                                        ->searchable()
+                                                                        ->preload(),
+
+                                                                    Select::make('miembros')
+                                                                        ->label('Miembros')
+                                                                        ->relationship(
+                                                                            name: 'miembros',
+                                                                            titleAttribute: 'name',
+                                                                            modifyQueryUsing: fn ($query) => $query->role('practicante')
+                                                                        )
+                                                                        ->multiple()
+                                                                        ->searchable()
+                                                                        ->preload()
+                                                                        ->hidden(
+                                                                            fn ($get) => $get('tipo') === 'individual'
+                                                                        ),
+
+                                                                ]),
+
+                                                        ]),
+
+                                                ]),
+
                                             Section::make('Organización')
                                                 ->schema([
                                                     Select::make('estado')
@@ -105,63 +143,6 @@ class ProyectoForm
                                                 ])
                                                 ->columns(2),
 
-                                            Section::make('Equipo')
-                                                ->hidden(
-                                                    fn () => ! Auth::user()->hasRole('admin')
-                                                )
-                                                ->schema([
-
-                                                    Select::make('user_id')
-                                                        ->label(
-                                                            fn ($get) => $get('tipo') === 'grupal'
-                                                                    ? 'Responsable del proyecto'
-                                                                    : 'Practicante asignado'
-                                                        )
-                                                        // Con usuarios Admin fuera de practicantes esto ya no es necesario
-                                                        ->options(
-                                                            User::role('practicante')
-                                                                ->whereDoesntHave('roles', function ($query) {
-                                                                    $query->where('name', 'admin');
-                                                                })
-                                                                ->pluck('name', 'id')
-                                                        )
-                                                        ->required()
-                                                        ->hidden(
-                                                            fn () => ! Auth::user()->hasRole('admin')
-                                                        )
-                                                        ->live()
-                                                        ->afterStateUpdated(
-                                                            function ($state, Set $set, $get) {
-
-                                                                if ($get('tipo') !== 'individual') {
-                                                                    return;
-                                                                }
-
-                                                                $set('frontend_responsable_id', $state);
-                                                                $set('backend_responsable_id', $state);
-                                                                $set('database_responsable_id', $state);
-                                                                $set('infra_responsable_id', $state);
-                                                            }
-                                                        )
-                                                        ->searchable()
-                                                        ->preload(),
-
-                                                    Select::make('miembros')
-                                                        ->label('Miembros')
-                                                        ->relationship(
-                                                            name: 'miembros',
-                                                            titleAttribute: 'name',
-                                                            modifyQueryUsing: fn ($query) => $query->role('practicante')
-                                                        )
-                                                        ->multiple()
-                                                        ->searchable()
-                                                        ->preload()
-                                                        ->hidden(
-                                                            fn ($get) => ! Auth::user()->hasRole('admin')
-                                                                || $get('tipo') === 'individual'
-                                                        ),
-                                                ])
-                                                ->columns(2),
                                         ]),
                                 ]),
                         ]),

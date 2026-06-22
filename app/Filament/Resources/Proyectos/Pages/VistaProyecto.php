@@ -26,4 +26,9 @@ class VistaProyecto extends Page
     {
         return $this->record->nombre;
     }
+
+    public function getBreadcrumb(): string
+    {
+        return 'vista';
+    }
 }
