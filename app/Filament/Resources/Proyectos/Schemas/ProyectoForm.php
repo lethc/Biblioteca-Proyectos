@@ -235,64 +235,70 @@ class ProyectoForm
 
                     Step::make('Desarrollo')
                         ->schema([
-
-                            Section::make('Frontend')
+                            Grid::make([
+                                'lg' => 2,
+                            ])
                                 ->schema([
 
-                                    TextInput::make('frontend_repo_url')
-                                        ->label('Repositorio Frontend')
-                                        ->url()
-                                        ->placeholder('https://github.com/...'),
+                                    Section::make('Frontend')
+                                        ->schema([
 
-                                    TextInput::make('frontend_docs_url')
-                                        ->label('Documentación Frontend')
-                                        ->url()
-                                        ->placeholder('https://wiki.devioz.com/...'),
+                                            TextInput::make('frontend_repo_url')
+                                                ->label('Repositorio Frontend')
+                                                ->url()
+                                                ->placeholder('https://github.com/...'),
 
-                                    Select::make('frontend_responsable_id')
-                                        ->label('Responsable Frontend')
-                                        ->options(
-                                            User::role('practicante')
-                                                ->pluck('name', 'id')
-                                        )
-                                        ->hidden(
-                                            fn ($get) => ! Auth::user()->hasRole('admin')
-                                                || $get('tipo') === 'individual'
-                                        )
-                                        ->searchable()
-                                        ->preload(),
+                                            TextInput::make('frontend_docs_url')
+                                                ->label('Documentación Frontend')
+                                                ->url()
+                                                ->placeholder('https://wiki.devioz.com/...'),
 
-                                ])
-                                ->columns(2),
+                                            Select::make('frontend_responsable_id')
+                                                ->label('Responsable Frontend')
+                                                ->options(
+                                                    User::role('practicante')
+                                                        ->pluck('name', 'id')
+                                                )
+                                                ->hidden(
+                                                    fn ($get) => ! Auth::user()->hasRole('admin')
+                                                        || $get('tipo') === 'individual'
+                                                )
+                                                ->searchable()
+                                                ->preload(),
 
-                            Section::make('Backend')
-                                ->schema([
+                                        ])
+                                        ->columns(2),
 
-                                    TextInput::make('backend_repo_url')
-                                        ->label('Repositorio Backend')
-                                        ->url()
-                                        ->placeholder('https://github.com/...'),
+                                    Section::make('Backend')
+                                        ->schema([
 
-                                    TextInput::make('backend_docs_url')
-                                        ->label('Documentación Backend')
-                                        ->url()
-                                        ->placeholder('https://wiki.devioz.com/...'),
+                                            TextInput::make('backend_repo_url')
+                                                ->label('Repositorio Backend')
+                                                ->url()
+                                                ->placeholder('https://github.com/...'),
 
-                                    Select::make('backend_responsable_id')
-                                        ->label('Responsable Backend')
-                                        ->options(
-                                            User::role('practicante')
-                                                ->pluck('name', 'id')
-                                        )
-                                        ->hidden(
-                                            fn ($get) => ! Auth::user()->hasRole('admin')
-                                                || $get('tipo') === 'individual'
-                                        )
-                                        ->searchable()
-                                        ->preload(),
+                                            TextInput::make('backend_docs_url')
+                                                ->label('Documentación Backend')
+                                                ->url()
+                                                ->placeholder('https://wiki.devioz.com/...'),
 
-                                ])
-                                ->columns(2),
+                                            Select::make('backend_responsable_id')
+                                                ->label('Responsable Backend')
+                                                ->options(
+                                                    User::role('practicante')
+                                                        ->pluck('name', 'id')
+                                                )
+                                                ->hidden(
+                                                    fn ($get) => ! Auth::user()->hasRole('admin')
+                                                        || $get('tipo') === 'individual'
+                                                )
+                                                ->searchable()
+                                                ->preload(),
+
+                                        ])
+                                        ->columns(2),
+
+                                ]),
 
                         ]),
 
