@@ -11,9 +11,11 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
 
 class ProyectoForm
@@ -26,6 +28,22 @@ class ProyectoForm
                 Wizard::make([
                     Step::make('Proyecto')
                         ->schema([
+
+                            Section::make('Tipo de Proyecto')
+                                ->hidden(
+                                    fn () => ! Auth::user()->hasRole('admin')
+                                )
+                                ->schema([
+                                    Select::make('tipo')
+                                        ->label('Tipo')
+                                        ->options([
+                                            'individual' => 'Individual',
+                                            'grupal' => 'Grupal',
+                                        ])
+                                        ->default('individual')
+                                        ->live()
+                                        ->required(),
+                                ]),
 
                             Grid::make([
                                 'lg' => 2,
@@ -88,23 +106,60 @@ class ProyectoForm
                                                 ->columns(2),
 
                                             Section::make('Equipo')
+                                                ->hidden(
+                                                    fn () => ! Auth::user()->hasRole('admin')
+                                                )
                                                 ->schema([
 
                                                     Select::make('user_id')
-                                                        ->label('Responsable')
+                                                        ->label(
+                                                            fn ($get) => $get('tipo') === 'grupal'
+                                                                    ? 'Responsable del proyecto'
+                                                                    : 'Practicante asignado'
+                                                        )
+                                                        // Con usuarios Admin fuera de practicantes esto ya no es necesario
                                                         ->options(
                                                             User::role('practicante')
+                                                                ->whereDoesntHave('roles', function ($query) {
+                                                                    $query->where('name', 'admin');
+                                                                })
                                                                 ->pluck('name', 'id')
+                                                        )
+                                                        ->required()
+                                                        ->hidden(
+                                                            fn () => ! Auth::user()->hasRole('admin')
+                                                        )
+                                                        ->live()
+                                                        ->afterStateUpdated(
+                                                            function ($state, Set $set, $get) {
+
+                                                                if ($get('tipo') !== 'individual') {
+                                                                    return;
+                                                                }
+
+                                                                $set('frontend_responsable_id', $state);
+                                                                $set('backend_responsable_id', $state);
+                                                                $set('database_responsable_id', $state);
+                                                                $set('infra_responsable_id', $state);
+                                                            }
                                                         )
                                                         ->searchable()
                                                         ->preload(),
 
                                                     Select::make('miembros')
                                                         ->label('Miembros')
-                                                        ->relationship('miembros', 'name')
+                                                        ->relationship(
+                                                            name: 'miembros',
+                                                            titleAttribute: 'name',
+                                                            modifyQueryUsing: fn ($query) => $query->role('practicante')
+                                                        )
                                                         ->multiple()
                                                         ->searchable()
-                                                        ->preload(),
+                                                        ->preload()
+                                                        ->hidden(
+                                                            fn ($get) => ! Auth::user()->hasRole('admin')
+                                                                || $get('tipo') === 'individual'
+                                                        ),
                                                 ])
                                                 ->columns(2),
                                         ]),
@@ -165,6 +220,10 @@ class ProyectoForm
                                                     User::role('practicante')
                                                         ->pluck('name', 'id')
                                                 )
+                                                ->hidden(
+                                                    fn ($get) => ! Auth::user()->hasRole('admin')
+                                                        || $get('tipo') === 'individual'
+                                                )
                                                 ->searchable()
                                                 ->preload(),
 
@@ -196,6 +255,10 @@ class ProyectoForm
                                             User::role('practicante')
                                                 ->pluck('name', 'id')
                                         )
+                                        ->hidden(
+                                            fn ($get) => ! Auth::user()->hasRole('admin')
+                                                || $get('tipo') === 'individual'
+                                        )
                                         ->searchable()
                                         ->preload(),
 
@@ -220,6 +283,10 @@ class ProyectoForm
                                         ->options(
                                             User::role('practicante')
                                                 ->pluck('name', 'id')
+                                        )
+                                        ->hidden(
+                                            fn ($get) => ! Auth::user()->hasRole('admin')
+                                                || $get('tipo') === 'individual'
                                         )
                                         ->searchable()
                                         ->preload(),
@@ -259,6 +326,10 @@ class ProyectoForm
                                                 ->options(
                                                     User::role('practicante')
                                                         ->pluck('name', 'id')
+                                                )
+                                                ->hidden(
+                                                    fn ($get) => ! Auth::user()->hasRole('admin')
+                                                        || $get('tipo') === 'individual'
                                                 )
                                                 ->searchable()
                                                 ->preload(),
@@ -324,14 +395,14 @@ class ProyectoForm
                                                 ->directory('proyectos/manuales'),
                                         ]),
 
-                                    Section::make('Promoción')
+                                    Section::make('Multimedia')
                                         ->schema([
 
-                                            FileUpload::make('imagen_promocional')
-                                                ->label('Banner Promocional')
-                                                ->image()
-                                                ->disk('public')
-                                                ->directory('proyectos/promocion'),
+                                            // FileUpload::make('imagen_promocional')
+                                            //     ->label('Banner Promocional')
+                                            //     ->image()
+                                            //     ->disk('public')
+                                            //     ->directory('proyectos/promocion'),
 
                                             TextInput::make('video_url')
                                                 ->label('Video promocional')
@@ -348,6 +419,24 @@ class ProyectoForm
                                         ]),
 
                                 ]),
+
+                        ]),
+
+                    Step::make('Galería')
+                        ->schema([
+
+                            FileUpload::make('imagenes_temporales')
+                                ->label('Imágenes del proyecto')
+                                ->multiple()
+                                ->image()
+                                ->reorderable()
+                                ->panelLayout('grid')
+                                ->maxFiles(20)
+                                ->disk('public')
+                                ->directory('proyectos/galeria')
+                                ->helperText(
+                                    'Las imágenes se guardarán automáticamente al crear el proyecto.'
+                                ),
 
                         ]),
 

@@ -126,6 +126,12 @@ class Proyecto extends Model
         return $this->hasMany(RoadmapItem::class);
     }
 
+    public function imagenes(): HasMany
+    {
+        return $this->hasMany(ProyectoImagen::class)
+            ->orderBy('orden');
+    }
+
     public function isIndividual(): bool
     {
         return $this->tipo === 'individual';
@@ -139,4 +145,35 @@ class Proyecto extends Model
     protected $attributes = [
         'tipo' => 'individual',
     ];
+
+    public function hasContent(?string $value): bool
+    {
+        return filled(
+            trim(
+                strip_tags($value ?? '')
+            )
+        );
+    }
+
+    public function hasUrl(?string $value): bool
+    {
+        return filled(
+            trim($value ?? '')
+        );
+    }
+
+    public function getTieneObjetivoAttribute(): bool
+    {
+        return $this->hasContent($this->objetivo);
+    }
+
+    public function getTieneArquitecturaAttribute(): bool
+    {
+        return $this->hasContent($this->arquitectura_descripcion);
+    }
+
+    public function getTieneDescripcionAttribute(): bool
+    {
+        return $this->hasContent($this->descripcion);
+    }
 }

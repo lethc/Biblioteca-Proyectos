@@ -6,6 +6,7 @@ use App\Filament\Resources\Proyectos\Pages\CreateProyecto;
 use App\Filament\Resources\Proyectos\Pages\EditProyecto;
 use App\Filament\Resources\Proyectos\Pages\GanttProyecto;
 use App\Filament\Resources\Proyectos\Pages\ListProyectos;
+use App\Filament\Resources\Proyectos\Pages\RoadmapProyecto;
 use App\Filament\Resources\Proyectos\Pages\VistaProyecto;
 use App\Filament\Resources\Proyectos\Schemas\ProyectoForm;
 use App\Filament\Resources\Proyectos\Tables\ProyectosTable;
@@ -67,9 +68,10 @@ class ProyectoResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            RelationManagers\RoadmapItemsRelationManager::class,
-        ];
+        // return [
+        //     RelationManagers\RoadmapItemsRelationManager::class,
+        // ];
+        return [];
     }
 
     public static function getPages(): array
@@ -79,6 +81,7 @@ class ProyectoResource extends Resource
             'create' => CreateProyecto::route('/create'),
             'edit' => EditProyecto::route('/{record}/edit'),
             'gantt' => GanttProyecto::route('/{record}/gantt'),
+            'roadmap' => RoadmapProyecto::route('/{record}/roadmap'),
             'vista' => VistaProyecto::route('/{record}/vista'),
         ];
     }

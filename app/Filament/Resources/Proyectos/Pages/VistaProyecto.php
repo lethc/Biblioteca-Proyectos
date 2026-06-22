@@ -14,8 +14,16 @@ class VistaProyecto extends Page
 
     protected string $view = 'filament.resources.proyectos.pages.vista-proyecto';
 
+    // variable para controlar la pestaña activa
+    public string $tab = 'proyecto';
+
     public function mount(int|string $record): void
     {
         $this->record = $this->resolveRecord($record);
+    }
+
+    public function getTitle(): string
+    {
+        return $this->record->nombre;
     }
 }
