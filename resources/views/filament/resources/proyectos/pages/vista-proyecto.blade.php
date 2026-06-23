@@ -141,13 +141,18 @@
 
             <div
                 x-data='{
-                openImage: false,
-                currentImage: 0,
-                images: @json($imagenesUrls),
+                    openImage: false,
+                    currentImage: 0,
+                    images: @json($imagenesUrls),
 
-                mediaTab:
-                    {{ $this->record->video_local ? "'local'" : ($youtubeId ? "'youtube'" : "'youtube'") }}
-            }'>
+                    mediaTab:
+                        {{ $this->record->video_local ? "'local'" : ($youtubeId ? "'youtube'" : "'youtube'") }},
+
+                    videoModalOpen: false,
+                    videoModalType: "",
+                    videoModalUrl: ""
+
+                }'>
 
                 <div class="space-y-6">
                     {{-- <div class="grid gap-6 lg:grid-cols-3"> --}}
@@ -188,7 +193,7 @@
                                         class="
                                             flex-1
                                             overflow-y-auto
-                                            max-h-[38rem]
+                                            max-h-[42rem]
 
                                             prose
                                             prose-invert
@@ -405,27 +410,54 @@
                                                 @if ($youtubeId)
                                                     <iframe class="aspect-video w-full rounded-xl"
                                                         src="https://www.youtube.com/embed/{{ $youtubeId }}"
-                                                        allowfullscreen></iframe>
+                                                        allowfullscreen>
+                                                    </iframe>
+
+                                                    <button
+                                                        class="
+                                                            mt-3
+                                                            w-full
+                                                            rounded-lg
+                                                            border
+                                                            border-gray-700
+                                                            py-2
+                                                            hover:border-primary-500
+                                                        "
+                                                        @click="
+                                                            videoModalType = 'youtube';
+                                                            videoModalUrl = 'https://www.youtube.com/embed/{{ $youtubeId }}';
+                                                            videoModalOpen = true;
+                                                        ">
+                                                        🔍 Ver en grande
+                                                    </button>
                                                 @else
                                                     <div
                                                         class="
                                                             aspect-video
+
                                                             rounded-xl
                                                             border-2
                                                             border-dashed
                                                             border-gray-700
+
                                                             flex
                                                             flex-col
                                                             items-center
                                                             justify-center
+
+                                                            text-center
                                                             text-gray-500
                                                         ">
                                                         <div class="text-4xl mb-2">
                                                             📺
                                                         </div>
 
-                                                        <div>
+                                                        <div class="font-medium">
                                                             Sin video de YouTube
+                                                        </div>
+
+                                                        <div class="text-sm mt-1">
+                                                            No existe un enlace registrado.
                                                         </div>
                                                     </div>
                                                 @endif
@@ -440,30 +472,52 @@
                                                         <source
                                                             src="{{ asset('storage/' . $this->record->video_local) }}">
                                                     </video>
+
+                                                    <button
+                                                        class="
+                                                            mt-3
+                                                            w-full
+                                                            rounded-lg
+                                                            border
+                                                            border-gray-700
+                                                            py-2
+                                                            hover:border-primary-500
+                                                        "
+                                                        @click="
+                                                            videoModalType = 'local';
+                                                            videoModalUrl = '{{ asset('storage/' . $this->record->video_local) }}';
+                                                            videoModalOpen = true;
+                                                        ">
+                                                        🔍 Ver en grande
+                                                    </button>
                                                 @else
                                                     <div
                                                         class="
                                                             aspect-video
+
                                                             rounded-xl
                                                             border-2
                                                             border-dashed
                                                             border-gray-700
+
                                                             flex
                                                             flex-col
                                                             items-center
                                                             justify-center
+
+                                                            text-center
                                                             text-gray-500
                                                         ">
                                                         <div class="text-4xl mb-2">
                                                             🎬
                                                         </div>
 
-                                                        <div>
+                                                        <div class="font-medium">
                                                             Sin video local
                                                         </div>
 
-                                                        <div class="text-xs mt-1">
-                                                            No se ha cargado ningún archivo multimedia
+                                                        <div class="text-sm mt-1">
+                                                            No existe un archivo multimedia cargado.
                                                         </div>
                                                     </div>
                                                 @endif
@@ -723,7 +777,72 @@
 
                 </div>
 
-            </div>
+                {{-- MODAL VIDEO --}}
+
+                <div x-show="videoModalOpen" x-transition x-cloak
+                    class="
+                        fixed
+                        inset-0
+                        z-[9999]
+
+                        bg-black/95
+
+                        flex
+                        items-center
+                        justify-center
+
+                        p-6
+                    ">
+                    <div class="absolute inset-0" @click="videoModalOpen = false">
+                    </div>
+                    <button @click="videoModalOpen = false"
+                        class="
+                            absolute
+                            top-6
+                            right-8
+
+                            text-white
+                            text-5xl
+
+                            z-20
+                        ">
+                        ×
+                    </button>
+                    <div
+                        class="
+                        relative
+                        z-10
+
+                        w-full
+                        max-w-6xl
+                    ">
+
+                        <template x-if="videoModalType === 'youtube'">
+
+                            <iframe :src="videoModalUrl"
+                                class="
+                                    w-full
+                                    aspect-video
+                                    rounded-2xl
+                                "
+                                allowfullscreen></iframe>
+
+                        </template>
+
+                        <template x-if="videoModalType === 'local'">
+
+                            <video :src="videoModalUrl" controls autoplay
+                                class="
+                                    w-full
+                                    max-h-[90vh]
+                                    rounded-2xl
+                                "></video>
+
+                        </template>
+
+                    </div>
+
+                </div>
 
         @endif
 
@@ -1687,7 +1806,8 @@
                         </h3>
 
                         @if ($this->record->video_local)
-                            <video controls class="
+                            <video controls
+                                class="
                                     w-full
                                     rounded-xl
                                 ">
