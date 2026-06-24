@@ -975,6 +975,21 @@
 
                         <div class="space-y-3">
 
+                            @if ($this->record->frontendTecnologias->count())
+                                <div>
+                                    <div class="text-xs text-gray-500 mb-2">
+                                        Tecnologías
+                                    </div>
+                                    <div class="flex flex-wrap gap-2">
+                                        @foreach ($this->record->frontendTecnologias as $tecnologia)
+                                            <x-filament::badge color="primary">
+                                                {{ $tecnologia->nombre }}
+                                            </x-filament::badge>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
                             @php
                                 $tieneFrontend = $this->record->frontend_repo_url || $this->record->frontend_docs_url;
                             @endphp
@@ -1045,6 +1060,21 @@
                         </x-slot>
 
                         <div class="space-y-3">
+
+                            @if ($this->record->backendTecnologias->count())
+                                <div>
+                                    <div class="text-xs text-gray-500 mb-2">
+                                        Tecnologías
+                                    </div>
+                                    <div class="flex flex-wrap gap-2">
+                                        @foreach ($this->record->backendTecnologias as $tecnologia)
+                                            <x-filament::badge color="success">
+                                                {{ $tecnologia->nombre }}
+                                            </x-filament::badge>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
 
                             @php
                                 $tieneBackend = $this->record->backend_repo_url || $this->record->backend_docs_url;
@@ -1125,6 +1155,21 @@
                 @php
                     $tieneDatabase = $this->record->database_modelo_url || $this->record->database_docs_url;
                 @endphp
+
+                @if ($this->record->databaseTecnologias->count())
+                    <div class="mb-6">
+                        <div class="text-sm text-gray-500 mb-2">
+                            Tecnologías utilizadas
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach ($this->record->databaseTecnologias as $tecnologia)
+                                <x-filament::badge color="warning">
+                                    {{ $tecnologia->nombre }}
+                                </x-filament::badge>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
 
                 <div class="grid gap-6 lg:grid-cols-2">
 
@@ -1267,6 +1312,21 @@
                 <x-slot name="heading">
                     Infraestructura
                 </x-slot>
+
+                @if ($this->record->infraestructuraTecnologias->count())
+                    <div class="mb-6">
+                        <div class="text-sm text-gray-500 mb-2">
+                            Tecnologías utilizadas
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach ($this->record->infraestructuraTecnologias as $tecnologia)
+                                <x-filament::badge color="info">
+                                    {{ $tecnologia->nombre }}
+                                </x-filament::badge>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
 
                 <div class="grid gap-6">
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Proyectos\Schemas;
 
+use App\Models\Tecnologia;
 use App\Models\User;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
@@ -213,6 +214,15 @@ class ProyectoEditForm
                                                     ->label('Documentación')
                                                     ->url(),
 
+                                                Select::make('frontend_tecnologias')
+                                                    ->label('Tecnologías Frontend')
+                                                    ->options(
+                                                        Tecnologia::orderBy('nombre')
+                                                            ->pluck('nombre', 'id')
+                                                    )
+                                                    ->multiple()
+                                                    ->searchable()
+                                                    ->preload(),
                                             ]),
 
                                         Section::make('Backend')
@@ -241,6 +251,16 @@ class ProyectoEditForm
 
                                                     ->label('Documentación')
                                                     ->url(),
+
+                                                Select::make('backend_tecnologias')
+                                                    ->label('Tecnologías Backend')
+                                                    ->options(
+                                                        Tecnologia::orderBy('nombre')
+                                                            ->pluck('nombre', 'id')
+                                                    )
+                                                    ->multiple()
+                                                    ->searchable()
+                                                    ->preload(),
 
                                             ]),
 
@@ -271,6 +291,16 @@ class ProyectoEditForm
                                                     ->label('Documentación Base de Datos')
 
                                                     ->url(),
+
+                                                Select::make('database_tecnologias')
+                                                    ->label('Tecnologías Backend')
+                                                    ->options(
+                                                        Tecnologia::orderBy('nombre')
+                                                            ->pluck('nombre', 'id')
+                                                    )
+                                                    ->multiple()
+                                                    ->searchable()
+                                                    ->preload(),
 
                                                 Select::make('database_responsable_id')
 
@@ -315,6 +345,16 @@ class ProyectoEditForm
                                                     ->label('Documentación Infraestructura')
 
                                                     ->url(),
+
+                                                Select::make('infraestructura_tecnologias')
+                                                    ->label('Tecnologías Infraestructura')
+                                                    ->options(
+                                                        Tecnologia::orderBy('nombre')
+                                                            ->pluck('nombre', 'id')
+                                                    )
+                                                    ->multiple()
+                                                    ->searchable()
+                                                    ->preload(),
 
                                                 Select::make('infra_responsable_id')
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Proyectos\Schemas;
 
+use App\Models\Tecnologia;
 use App\Models\User;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
@@ -198,6 +199,16 @@ class ProyectoForm
                                                     'https://confluence.devioz.com/database/biblioteca'
                                                 ),
 
+                                            Select::make('database_tecnologias')
+                                                ->label('Tecnologías Backend')
+                                                ->options(
+                                                    Tecnologia::orderBy('nombre')
+                                                        ->pluck('nombre', 'id')
+                                                )
+                                                ->multiple()
+                                                ->searchable()
+                                                ->preload(),
+
                                             Select::make('database_responsable_id')
                                                 ->label('Responsable Database')
                                                 ->options(
@@ -237,6 +248,16 @@ class ProyectoForm
                                                 ->url()
                                                 ->placeholder('https://wiki.devioz.com/...'),
 
+                                            Select::make('frontend_tecnologias')
+                                                ->label('Tecnologías Frontend')
+                                                ->options(
+                                                    Tecnologia::orderBy('nombre')
+                                                        ->pluck('nombre', 'id')
+                                                )
+                                                ->multiple()
+                                                ->searchable()
+                                                ->preload(),
+
                                             Select::make('frontend_responsable_id')
                                                 ->label('Responsable Frontend')
                                                 ->options(
@@ -265,6 +286,16 @@ class ProyectoForm
                                                 ->label('Documentación Backend')
                                                 ->url()
                                                 ->placeholder('https://wiki.devioz.com/...'),
+
+                                            Select::make('backend_tecnologias')
+                                                ->label('Tecnologías Backend')
+                                                ->options(
+                                                    Tecnologia::orderBy('nombre')
+                                                        ->pluck('nombre', 'id')
+                                                )
+                                                ->multiple()
+                                                ->searchable()
+                                                ->preload(),
 
                                             Select::make('backend_responsable_id')
                                                 ->label('Responsable Backend')
@@ -310,6 +341,16 @@ class ProyectoForm
                                                 ->placeholder(
                                                     'https://wiki.devioz.com/devops/biblioteca'
                                                 ),
+
+                                            Select::make('infraestructura_tecnologias')
+                                                ->label('Tecnologías Infraestructura')
+                                                ->options(
+                                                    Tecnologia::orderBy('nombre')
+                                                        ->pluck('nombre', 'id')
+                                                )
+                                                ->multiple()
+                                                ->searchable()
+                                                ->preload(),
 
                                             Select::make('infra_responsable_id')
                                                 ->label('Responsable Infraestructura')

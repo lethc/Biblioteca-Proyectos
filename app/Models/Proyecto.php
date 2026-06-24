@@ -129,6 +129,39 @@ class Proyecto extends Model
         return $this->belongsToMany(Tecnologia::class);
     }
 
+    /* relaciones de tecnologia */
+    public function frontendTecnologias(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Tecnologia::class,
+            'proyecto_tecnologia_area'
+        )->wherePivot('area', 'frontend');
+    }
+
+    public function backendTecnologias(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Tecnologia::class,
+            'proyecto_tecnologia_area'
+        )->wherePivot('area', 'backend');
+    }
+
+    public function databaseTecnologias(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Tecnologia::class,
+            'proyecto_tecnologia_area'
+        )->wherePivot('area', 'database');
+    }
+
+    public function infraestructuraTecnologias(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Tecnologia::class,
+            'proyecto_tecnologia_area'
+        )->wherePivot('area', 'infraestructura');
+    }
+
     public function roadmapItems(): HasMany
     {
         return $this->hasMany(RoadmapItem::class);
