@@ -88,19 +88,6 @@ class ProyectosTable
 
                 EditAction::make(),
 
-                // Action::make('vista')
-                //
-                //     ->label('Vista')
-                //
-                //     ->icon('heroicon-o-book-open')
-                //
-                //     ->color('success')
-                //
-                //     ->url(fn ($record) => ProyectoResource::getUrl('vista', [
-                //         'record' => $record,
-                //     ])
-                //     ),
-
                 Action::make('gantt')
 
                     ->label('Gantt')

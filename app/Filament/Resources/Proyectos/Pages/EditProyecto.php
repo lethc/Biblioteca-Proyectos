@@ -100,17 +100,22 @@ class EditProyecto extends EditRecord
     {
         return [
 
+            Action::make('volver')
+                ->label('Proyectos')
+                ->icon('heroicon-o-arrow-left')
+                ->color('gray')
+                ->url(
+                    ProyectoResource::getUrl('index')
+                ),
+
             Action::make('vista')
-
                 ->label('Ver')
-
                 ->url(
                     fn () => ProyectoResource::getUrl(
                         'vista',
                         ['record' => $this->record]
                     )
                 )
-
                 ->icon('heroicon-o-eye'),
 
             DeleteAction::make(),
