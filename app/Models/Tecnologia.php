@@ -28,12 +28,14 @@ class Tecnologia extends Model
     public function getSimpleIconsSlugAttribute(): string
     {
         return match (strtolower($this->nombre)) {
-            'node.js' => 'nodedotjs',
+            'node.js' => 'nodejs',
             'c#' => 'csharp',
             'c++' => 'cplusplus',
             'github actions' => 'githubactions',
             'github' => 'github',
             'visual studio code' => 'visualstudiocode',
+            'visual studio code' => 'vscode',
+            'tailwind css' => 'tailwindcss',
             default => $this->slug
                 ?: str($this->nombre)
                     ->lower()
@@ -44,10 +46,13 @@ class Tecnologia extends Model
 
     public function getIconUrlAttribute(): string
     {
-        return 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/'
-            .$this->simple_icons_slug
-            .'/'
-            .$this->simple_icons_slug
-            .'-original.svg';
+        $slug = $this->simple_icons_slug;
+
+        return "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/{$slug}/{$slug}-original.svg";
+    }
+
+    public function getFallbackIconAttribute(): string
+    {
+        return '⚙️';
     }
 }

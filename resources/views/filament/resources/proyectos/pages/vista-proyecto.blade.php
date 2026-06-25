@@ -1,6 +1,24 @@
 <x-filament-panels::page>
 
-    <div class="flex flex-col gap-8">
+    <div class="-mt-6 mb-6 flex items-center gap-2 text-sm">
+
+        <a href="{{ route('filament.admin.resources.proyectos.index') }}"
+            class="text-gray-400 hover:text-white transition">
+            ← Volver
+        </a>
+
+        <span class="text-gray-600">
+            •
+        </span>
+
+        <a href="{{ route('filament.admin.resources.proyectos.edit', $this->record) }}"
+            class="text-primary-400 hover:text-primary-300 transition">
+            ✎ Editar proyecto
+        </a>
+
+    </div>
+
+    <div class="-mt-8 flex flex-col gap-8">
 
         {{-- HEADER --}}
 
@@ -549,7 +567,7 @@
                                         Responsable
                                     </div>
 
-                                    <div class="text-xl font-semibold">
+                                    <div class="text-1xl font-semibold">
                                         {{ $this->record->usuario?->name }}
                                     </div>
                                 </div>
@@ -559,7 +577,7 @@
                                         Estado
                                     </div>
 
-                                    <div class="text-xl">
+                                    <div class="text-1xl">
                                         {{ ucfirst($this->record->estado) }}
                                     </div>
                                 </div>
@@ -569,7 +587,7 @@
                                         Modalidad
                                     </div>
 
-                                    <div class="text-xl">
+                                    <div class="text-1xl">
                                         {{ ucfirst($this->record->tipo) }}
                                     </div>
                                 </div>
@@ -579,7 +597,7 @@
                                         Inicio
                                     </div>
 
-                                    <div class="text-xl">
+                                    <div class="text-1xl">
                                         {{ $this->record->fecha_inicio?->format('d/m/Y') ?? '—' }}
                                     </div>
                                 </div>
@@ -589,7 +607,7 @@
                                         Fin
                                     </div>
 
-                                    <div class="text-xl">
+                                    <div class="text-1xl">
                                         {{ $this->record->fecha_fin?->format('d/m/Y') ?? '—' }}
                                     </div>
                                 </div>
@@ -635,27 +653,78 @@
                                     </div>
 
                                 @endif
-
+                                @php
+                                    $tecnologiasProyecto = collect()
+                                        ->merge($this->record->frontendTecnologias)
+                                        ->merge($this->record->backendTecnologias)
+                                        ->merge($this->record->databaseTecnologias)
+                                        ->merge($this->record->infraestructuraTecnologias)
+                                        ->unique('id')
+                                        ->values();
+                                @endphp
                                 <div>
-                                    <div class="text-sm text-gray-500">
+                                    <div class="text-sm text-gray-500 mb-3">
                                         Tecnologías
                                     </div>
+                                    <div class="space-y-4">
+                                        {{-- Frontend --}}
+                                        @if ($this->record->frontendTecnologias->count())
+                                            <div>
+                                                <div class="text-xs text-gray-400 mb-2">
+                                                    💻 Frontend
+                                                </div>
+                                                <div class="flex flex-wrap gap-2">
+                                                    @foreach ($this->record->frontendTecnologias as $tecnologia)
+                                                        <x-tecnologia-mini-badge :tecnologia="$tecnologia" />
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                        @endif
 
-                                    <div class="flex flex-wrap gap-2 mt-2">
+                                        {{-- Backend --}}
+                                        @if ($this->record->backendTecnologias->count())
+                                            <div>
+                                                <div class="text-xs text-gray-400 mb-2">
+                                                    ⚙️ Backend
+                                                </div>
+                                                <div class="flex flex-wrap gap-2">
 
-                                        @forelse ($this->record->tecnologias as $tecnologia)
-                                            <x-filament::badge color="gray">
-                                                {{ $tecnologia->nombre }}
-                                            </x-filament::badge>
+                                                    @foreach ($this->record->backendTecnologias as $tecnologia)
+                                                        <x-tecnologia-mini-badge :tecnologia="$tecnologia" />
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                        @endif
 
-                                        @empty
+                                        {{-- Database --}}
+                                        @if ($this->record->databaseTecnologias->count())
+                                            <div>
+                                                <div class="text-xs text-gray-400 mb-2">
+                                                    🗄️ Database
+                                                </div>
+                                                <div class="flex flex-wrap gap-2">
+                                                    @foreach ($this->record->databaseTecnologias as $tecnologia)
+                                                        <x-tecnologia-mini-badge :tecnologia="$tecnologia" />
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                        @endif
 
-                                            <span class="text-gray-500">
-                                                Sin tecnologías registradas
-                                            </span>
-                                        @endforelse
-
+                                        {{-- Infraestructura --}}
+                                        @if ($this->record->infraestructuraTecnologias->count())
+                                            <div>
+                                                <div class="text-xs text-gray-400 mb-2">
+                                                    ☁️ Infraestructura
+                                                </div>
+                                                <div class="flex flex-wrap gap-2">
+                                                    @foreach ($this->record->infraestructuraTecnologias as $tecnologia)
+                                                        <x-tecnologia-mini-badge :tecnologia="$tecnologia" />
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                        @endif
                                     </div>
+
                                 </div>
 
                                 <div>
@@ -663,7 +732,7 @@
                                         Roadmap
                                     </div>
 
-                                    <div class="text-xl">
+                                    <div class="text-1xl">
                                         {{ $this->record->roadmapItems->count() }}
                                         tareas
                                     </div>
@@ -982,9 +1051,7 @@
                                     </div>
                                     <div class="flex flex-wrap gap-2">
                                         @foreach ($this->record->frontendTecnologias as $tecnologia)
-                                            <x-filament::badge color="primary">
-                                                {{ $tecnologia->nombre }}
-                                            </x-filament::badge>
+                                            <x-tecnologia-badge :tecnologia="$tecnologia" />
                                         @endforeach
                                     </div>
                                 </div>
@@ -1010,7 +1077,7 @@
 
                             @if ($this->record->frontend_repo_url)
                                 <a href="{{ $this->record->frontend_repo_url }}" target="_blank"
-                                    class="flex justify-between rounded-lg border border-gray-800 px-3 py-2">
+                                    class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
                                     <span>Repositorio</span>
 
                                     <span class="text-primary-400">
@@ -1022,7 +1089,7 @@
 
                             @if ($this->record->frontend_docs_url)
                                 <a href="{{ $this->record->frontend_docs_url }}" target="_blank"
-                                    class="flex justify-between rounded-lg border border-gray-800 px-3 py-2">
+                                    class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
                                     <span>Documentación</span>
 
                                     <span class="text-primary-400">
@@ -1068,11 +1135,10 @@
                                     </div>
                                     <div class="flex flex-wrap gap-2">
                                         @foreach ($this->record->backendTecnologias as $tecnologia)
-                                            <x-filament::badge color="success">
-                                                {{ $tecnologia->nombre }}
-                                            </x-filament::badge>
+                                            <x-tecnologia-badge :tecnologia="$tecnologia" />
                                         @endforeach
                                     </div>
+
                                 </div>
                             @endif
 
@@ -1096,7 +1162,7 @@
 
                             @if ($this->record->backend_repo_url)
                                 <a href="{{ $this->record->backend_repo_url }}" target="_blank"
-                                    class="flex justify-between rounded-lg border border-gray-800 px-3 py-2">
+                                    class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
                                     <span>Repositorio</span>
 
                                     <span class="text-primary-400">
@@ -1108,7 +1174,7 @@
 
                             @if ($this->record->backend_docs_url)
                                 <a href="{{ $this->record->backend_docs_url }}" target="_blank"
-                                    class="flex justify-between rounded-lg border border-gray-800 px-3 py-2">
+                                    class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
                                     <span>Documentación</span>
 
                                     <span class="text-primary-400">
@@ -1163,9 +1229,7 @@
                         </div>
                         <div class="flex flex-wrap gap-2">
                             @foreach ($this->record->databaseTecnologias as $tecnologia)
-                                <x-filament::badge color="warning">
-                                    {{ $tecnologia->nombre }}
-                                </x-filament::badge>
+                                <x-tecnologia-badge :tecnologia="$tecnologia" />
                             @endforeach
                         </div>
                     </div>
@@ -1183,14 +1247,15 @@
                         @if ($this->record->database_modelo_url)
                             <a href="{{ $this->record->database_modelo_url }}" target="_blank"
                                 class="
-                            flex
-                            justify-between
-                            rounded-lg
-                            border
-                            border-gray-800
-                            px-3
-                            py-2
-                        ">
+                                    flex
+                                    justify-between
+                                    rounded-lg
+                                    border
+                                    border-gray-800
+                                    px-3
+                                    py-2
+                                    hover:border-primary-500
+                                ">
                                 <span>🗄️ Modelo ER</span>
 
                                 <span class="text-primary-400">
@@ -1224,14 +1289,15 @@
                         @if ($this->record->database_docs_url)
                             <a href="{{ $this->record->database_docs_url }}" target="_blank"
                                 class="
-                            flex
-                            justify-between
-                            rounded-lg
-                            border
-                            border-gray-800
-                            px-3
-                            py-2
-                        ">
+                                    flex
+                                    justify-between
+                                    rounded-lg
+                                    border
+                                    border-gray-800
+                                    px-3
+                                    py-2
+                                    hover:border-primary-500
+                                ">
                                 <span>📚 Documentación BD</span>
 
                                 <span class="text-primary-400">
@@ -1241,14 +1307,14 @@
                         @else
                             <div
                                 class="
-                            rounded-lg
-                            border-2
-                            border-dashed
-                            border-gray-700
-                            p-6
-                            text-center
-                            text-gray-500
-                        ">
+                                    rounded-lg
+                                    border-2
+                                    border-dashed
+                                    border-gray-700
+                                    p-6
+                                    text-center
+                                    text-gray-500
+                                ">
                                 No existe documentación registrada
                             </div>
                         @endif
@@ -1320,9 +1386,7 @@
                         </div>
                         <div class="flex flex-wrap gap-2">
                             @foreach ($this->record->infraestructuraTecnologias as $tecnologia)
-                                <x-filament::badge color="info">
-                                    {{ $tecnologia->nombre }}
-                                </x-filament::badge>
+                                <x-tecnologia-badge :tecnologia="$tecnologia" />
                             @endforeach
                         </div>
                     </div>
@@ -1358,7 +1422,7 @@
 
                             @if ($this->record->infra_repo_url)
                                 <a href="{{ $this->record->infra_repo_url }}" target="_blank"
-                                    class="flex justify-between rounded-lg border border-gray-800 px-3 py-2">
+                                    class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
                                     <span>Repositorio</span>
 
                                     <span class="text-primary-400">
@@ -1370,7 +1434,7 @@
 
                             @if ($this->record->infra_docs_url)
                                 <a href="{{ $this->record->infra_docs_url }}" target="_blank"
-                                    class="flex justify-between rounded-lg border border-gray-800 px-3 py-2">
+                                    class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
                                     <span>Documentación</span>
 
                                     <span class="text-primary-400">
@@ -1419,7 +1483,7 @@
                     {{-- Wiki --}}
                     <div class="rounded-xl border border-gray-800">
 
-                        <div class="border-b border-gray-800 p-4 font-semibold">
+                        <div class="border-b border-gray-800 p-4 font-semibold ">
                             Wiki
                         </div>
 
@@ -1558,7 +1622,7 @@
                         {{-- PRODUCCION --}}
                         @if ($this->record->deploy_produccion)
                             <a href="{{ $this->record->deploy_produccion }}" target="_blank"
-                                class="flex justify-between rounded-lg border border-gray-800 px-3 py-2">
+                                class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
                                 <span>🚀 Producción</span>
 
                                 <span class="text-primary-400">
@@ -1571,7 +1635,7 @@
                         {{-- DESARROLLO --}}
                         @if ($this->record->deploy_desarrollo)
                             <a href="{{ $this->record->deploy_desarrollo }}" target="_blank"
-                                class="flex justify-between rounded-lg border border-gray-800 px-3 py-2">
+                                class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
                                 <span>🛠 Desarrollo</span>
 
                                 <span class="text-primary-400">
@@ -1584,7 +1648,7 @@
                         {{-- QA (Quality Assurance) --}}
                         @if ($this->record->deploy_qa)
                             <a href="{{ $this->record->deploy_qa }}" target="_blank"
-                                class="flex justify-between rounded-lg border border-gray-800 px-3 py-2">
+                                class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
                                 <span>🧪 QA</span>
 
                                 <span class="text-primary-400">
