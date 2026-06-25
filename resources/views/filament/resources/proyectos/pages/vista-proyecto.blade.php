@@ -1,6 +1,6 @@
 <x-filament-panels::page>
 
-    <div class="-mt-6 mb-6 flex items-center gap-2 text-sm">
+    {{-- <div class="-mt-6 mb-6 flex items-center gap-2 text-sm">
 
         <a href="{{ route('filament.admin.resources.proyectos.index') }}"
             class="text-gray-400 hover:text-white transition">
@@ -16,9 +16,10 @@
             ✎ Editar proyecto
         </a>
 
-    </div>
+    </div> --}}
 
-    <div class="-mt-8 flex flex-col gap-8">
+    {{-- <div class="-mt-8 flex flex-col gap-8"> --}}
+    <div class="flex flex-col gap-8">
 
         {{-- HEADER --}}
 

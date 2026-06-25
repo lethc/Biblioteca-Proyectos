@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Proyectos\Pages;
 
 use App\Filament\Resources\Proyectos\ProyectoResource;
+use Filament\Actions\Action;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
 
@@ -30,5 +31,52 @@ class VistaProyecto extends Page
     public function getBreadcrumb(): string
     {
         return 'vista';
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+
+            Action::make('volver')
+
+                ->label('Volver')
+
+                ->icon('heroicon-o-arrow-left')
+
+                ->url(
+                    ProyectoResource::getUrl('index')
+                )
+
+                ->color('gray'),
+
+            Action::make('editar')
+
+                ->label('Editar')
+
+                ->icon('heroicon-o-pencil-square')
+
+                ->url(
+                    ProyectoResource::getUrl(
+                        'edit',
+                        ['record' => $this->record]
+                    )
+                ),
+
+            Action::make('gantt')
+
+                ->label('Gantt')
+
+                ->icon('heroicon-o-chart-bar')
+
+                ->color('warning')
+
+                ->url(
+                    ProyectoResource::getUrl(
+                        'gantt',
+                        ['record' => $this->record]
+                    )
+                ),
+
+        ];
     }
 }

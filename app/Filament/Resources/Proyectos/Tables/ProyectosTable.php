@@ -39,10 +39,6 @@ class ProyectosTable
                     ->label('Equipo')
                     ->counts('miembros')
                     ->badge(),
-                // TextColumn::make('miembros.name')
-                //     ->label('Equipo')
-                //     ->badge()
-                //     ->separator(','),
 
                 TextColumn::make('estado')
                     ->badge()
@@ -60,12 +56,6 @@ class ProyectosTable
                     ->label('Fin')
                     ->date('d/m/y'),
 
-                // TextColumn::make('created_at')
-                //     ->label('Creado')
-                //     ->date(),
-                // TextColumn::make('created_at')
-                //     ->label('Creado')
-                //     ->since(),
                 TextColumn::make('created_at')
                     ->label('Creado')
                     ->since()
@@ -88,18 +78,18 @@ class ProyectosTable
 
                 EditAction::make(),
 
-                Action::make('gantt')
-
-                    ->label('Gantt')
-
-                    ->icon('heroicon-o-chart-bar')
-
-                    ->color('warning')
-
-                    ->url(fn ($record) => ProyectoResource::getUrl('gantt', [
-                        'record' => $record,
-                    ])
-                    ),
+                // Action::make('gantt')
+                //
+                //     ->label('Gantt')
+                //
+                //     ->icon('heroicon-o-chart-bar')
+                //
+                //     ->color('warning')
+                //
+                //     ->url(fn ($record) => ProyectoResource::getUrl('gantt', [
+                //         'record' => $record,
+                //     ])
+                //     ),
 
             ])
 
