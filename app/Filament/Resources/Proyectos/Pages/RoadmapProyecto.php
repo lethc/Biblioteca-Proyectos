@@ -2,15 +2,12 @@
 
 namespace App\Filament\Resources\Proyectos\Pages;
 
+use App\Filament\Resources\Proyectos\Forms\RoadmapItemForm;
 use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\RoadmapItem;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
@@ -18,11 +15,22 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 
 class RoadmapProyecto extends Page implements HasTable
 {
     use InteractsWithRecord;
     use InteractsWithTable;
+
+    public int $totalTareas = 0;
+
+    public int $pendientes = 0;
+
+    public int $enProgreso = 0;
+
+    public int $completadas = 0;
+
+    public int $avanceGeneral = 0;
 
     protected static string $resource = ProyectoResource::class;
 
@@ -32,6 +40,26 @@ class RoadmapProyecto extends Page implements HasTable
     public function mount(int|string $record): void
     {
         $this->record = $this->resolveRecord($record);
+
+        $items = $this->record->roadmapItems;
+
+        $this->totalTareas = $items->count();
+
+        $this->pendientes = $items
+            ->where('estado', 'pendiente')
+            ->count();
+
+        $this->enProgreso = $items
+            ->where('estado', 'en_progreso')
+            ->count();
+
+        $this->completadas = $items
+            ->where('estado', 'completado')
+            ->count();
+
+        $this->avanceGeneral = $this->totalTareas > 0
+            ? round($items->avg('progreso'))
+            : 0;
     }
 
     public function getRoadmapItems()
@@ -55,69 +83,125 @@ class RoadmapProyecto extends Page implements HasTable
             ->columns([
 
                 TextColumn::make('titulo')
+
+                    ->label('Tarea')
+
                     ->searchable()
-                    ->sortable(),
+
+                    ->sortable()
+
+                    ->weight('semibold')
+                    ->description(fn (RoadmapItem $record) => filled($record->descripcion)
+                            ? Str::limit(strip_tags($record->descripcion), 40)
+                            : null
+                    ),
 
                 TextColumn::make('responsable.name')
-                    ->label('Responsable'),
+
+                    ->label('Responsable')
+
+                    ->badge()
+
+                    ->color('primary')
+
+                    ->icon('heroicon-m-user'),
 
                 TextColumn::make('estado')
-                    ->badge(),
 
-                TextColumn::make('prioridad')
-                    ->badge(),
+                    ->label('Estado')
+
+                    ->badge()
+
+                    ->formatStateUsing(fn (string $state) => match ($state) {
+
+                        'pendiente' => 'Pendiente',
+
+                        'en_progreso' => 'En progreso',
+
+                        'completado' => 'Completado',
+
+                        default => ucfirst($state),
+
+                    })
+
+                    ->color(fn (string $state) => match ($state) {
+
+                        'pendiente' => 'gray',
+
+                        'en_progreso' => 'warning',
+
+                        'completado' => 'success',
+
+                        default => 'gray',
+
+                    })
+
+                    ->icon(fn (string $state) => match ($state) {
+
+                        'pendiente' => 'heroicon-m-clock',
+
+                        'en_progreso' => 'heroicon-m-play',
+
+                        'completado' => 'heroicon-m-check-circle',
+
+                        default => 'heroicon-m-question-mark-circle',
+
+                    }),
+
+                // TextColumn::make('prioridad')
+                //     ->badge(),
 
                 TextColumn::make('progreso')
-                    ->suffix('%')
+
+                    ->label('Progreso')
+
+                    ->html()
+
+                    ->formatStateUsing(function ($state) {
+
+                        return <<<HTML
+                        <div class="flex items-center gap-3 min-w-[130px]">
+                            <div class="h-2 flex-1 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+                                <div
+                                    class="h-full bg-primary-500"
+                                    style="width: {$state}%"
+                                ></div>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-400 w-9 text-right">
+                                {$state}%
+                            </span>
+                        </div>
+
+                        HTML;
+
+                    })
+
                     ->sortable(),
 
                 TextColumn::make('fecha_inicio')
-                    ->date(),
+
+                    ->label('Inicio')
+
+                    ->date('d M')
+
+                    ->placeholder('—'),
 
                 TextColumn::make('fecha_fin')
-                    ->date(),
+
+                    ->label('Entrega')
+
+                    ->date('d M')
+
+                    ->placeholder('—'),
 
             ])
             ->actions([
 
                 EditAction::make()
 
-                    ->schema([
-
-                        TextInput::make('titulo')
-                            ->required(),
-
-                        Textarea::make('descripcion'),
-
-                        Select::make('estado')
-
-                            ->options([
-                                'pendiente' => 'Pendiente',
-                                'en_progreso' => 'En progreso',
-                                'completado' => 'Completado',
-                            ])
-
-                            ->required(),
-
-                        Select::make('prioridad')
-
-                            ->options([
-                                'baja' => 'Baja',
-                                'media' => 'Media',
-                                'alta' => 'Alta',
-                            ])
-
-                            ->required(),
-
-                        TextInput::make('progreso')
-                            ->numeric()
-                            ->suffix('%'),
-
-                        DatePicker::make('fecha_inicio'),
-
-                        DatePicker::make('fecha_fin'),
-
-                    ]),
+                    ->schema(
+                        RoadmapItemForm::schema()
+                    ),
 
                 DeleteAction::make(),
 
@@ -134,42 +218,9 @@ class RoadmapProyecto extends Page implements HasTable
 
                 ->icon('heroicon-o-plus')
 
-                ->form([
-
-                    TextInput::make('titulo')
-                        ->required(),
-
-                    Textarea::make('descripcion'),
-
-                    Select::make('estado')
-
-                        ->options([
-                            'pendiente' => 'Pendiente',
-                            'en_progreso' => 'En progreso',
-                            'completado' => 'Completado',
-                        ])
-
-                        ->default('pendiente')
-
-                        ->required(),
-
-                    Select::make('prioridad')
-
-                        ->options([
-                            'baja' => 'Baja',
-                            'media' => 'Media',
-                            'alta' => 'Alta',
-                        ])
-
-                        ->default('media')
-
-                        ->required(),
-
-                    DatePicker::make('fecha_inicio'),
-
-                    DatePicker::make('fecha_fin'),
-
-                ])
+                ->form(
+                    RoadmapItemForm::schema()
+                )
 
                 ->action(function (array $data) {
 
