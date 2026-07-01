@@ -2,26 +2,24 @@
     {{-- ROADMAP --}}
     <x-filament::section>
 
-        <x-slot name="heading">
+        {{-- GANTT EXTERNO --}}
+        <div class="mb-6">
 
-            Roadmap del proyecto
-
-        </x-slot>
-
-        @if ($this->record->gantt_url)
-            <div class="mb-6">
+            @if ($this->record->gantt_url)
                 <div class="rounded-lg border border-gray-800 p-4">
 
                     <div class="flex items-center justify-between">
 
                         <div>
+
                             <div class="font-medium text-white">
-                                📊 Gantt Externo
+                                📊 Gantt
                             </div>
 
                             <div class="text-sm text-gray-400">
-                                Planificación y cronograma del proyecto
+                                Planificación y cronograma del proyecto.
                             </div>
+
                         </div>
 
                         <a href="{{ $this->record->gantt_url }}" target="_blank"
@@ -32,40 +30,39 @@
                     </div>
 
                 </div>
-            </div>
-        @endif
+            @else
+                <div class="rounded-lg border border-gray-800 p-6">
 
-        @if ($this->record->gantt_url)
-            <div class="border-t border-gray-800 my-6"></div>
-        @endif
+                    <div
+                        class="
+                    mx-auto
+                    flex
+                    h-32
+                    max-w-md
+                    flex-col
+                    items-center
+                    justify-center
+                    rounded-lg
+                    border
+                    border-dashed
+                    border-gray-700
+                    text-center
+                ">
 
-        <div class="mb-6">
-            <div class="rounded-lg border border-gray-800 p-4">
-
-                <div class="flex items-center justify-between">
-
-                    <div>
-                        <div class="font-medium text-white">
-                            📈 Gantt Interno
+                        <div class="text-3xl mb-2">
+                            📊
                         </div>
 
-                        <div class="text-sm text-gray-400">
-                            Cronograma generado dentro de Devioz
+                        <div class="text-gray-500">
+                            Gantt no configurado
                         </div>
+
                     </div>
 
-                    <a href="{{ route('filament.admin.resources.proyectos.gantt', $this->record) }}"
-                        class="text-primary-400 hover:text-primary-300">
-                        Abrir →
-                    </a>
-
                 </div>
+            @endif
 
-            </div>
         </div>
-
-        @include('filament.resources.proyectos.roadmap.roadmap-items')
-
     </x-filament::section>
 
 @endif

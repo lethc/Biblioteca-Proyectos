@@ -4,10 +4,13 @@ namespace App\Filament\Resources\Proyectos\Pages;
 
 use App\Filament\Resources\Proyectos\Forms\RoadmapItemForm;
 use App\Filament\Resources\Proyectos\ProyectoResource;
+use App\Models\ChecklistItem;
 use App\Models\RoadmapItem;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
@@ -31,6 +34,8 @@ class RoadmapProyecto extends Page implements HasTable
     public int $completadas = 0;
 
     public int $avanceGeneral = 0;
+
+    public ?RoadmapItem $tareaSeleccionada = null;
 
     protected static string $resource = ProyectoResource::class;
 
@@ -196,15 +201,25 @@ class RoadmapProyecto extends Page implements HasTable
 
             ])
             ->actions([
+                ViewAction::make()
+                    ->mountUsing(function (RoadmapItem $record) {
+                        $this->tareaSeleccionada = $record->load('checklistItems');
+                    })
+                    ->slideOver()
+                    ->modalHeading('Detalle de la tarea')
+                    ->modalWidth('4xl')
+                    ->modalContent(fn (RoadmapItem $record) => view(
+                        'filament.roadmap.detalle-tarea',
+                        [
+                            'tarea' => $record,
+                        ],
+                    )),
 
                 EditAction::make()
-
                     ->schema(
                         RoadmapItemForm::schema()
                     ),
-
                 DeleteAction::make(),
-
             ]);
     }
 
@@ -246,5 +261,45 @@ class RoadmapProyecto extends Page implements HasTable
                 }),
 
         ];
+    }
+
+    public function crearChecklistAction(): Action
+    {
+        return Action::make('crearChecklist')
+
+            ->label('Nueva subtarea')
+
+            ->icon('heroicon-m-plus')
+
+            ->modalHeading('Nueva subtarea')
+
+            ->form([
+
+                TextInput::make('titulo')
+                    ->label('Título')
+                    ->required()
+                    ->maxLength(255),
+
+            ])
+
+            ->action(function (array $data) {
+
+                ChecklistItem::create([
+
+                    'roadmap_item_id' => 1,
+
+                    'titulo' => $data['titulo'],
+
+                ]);
+
+                Notification::make()
+
+                    ->title('Subtarea creada')
+
+                    ->success()
+
+                    ->send();
+
+            });
     }
 }

@@ -6,6 +6,8 @@ use App\Filament\Resources\Users\UserResource;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
+use Illuminate\Support\Facades\Log;
+
 class EditUser extends EditRecord
 {
     protected static string $resource = UserResource::class;

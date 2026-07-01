@@ -33,6 +33,11 @@ class MiPerfil extends Page implements HasForms
 
     protected static ?string $title = 'Mi perfil';
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return ! Auth::user()?->hasRole('admin');
+    }
+
     public ?array $data = [];
 
     public function getMaxContentWidth(): ?string
@@ -62,11 +67,25 @@ class MiPerfil extends Page implements HasForms
             ->statePath('data')
             ->components([
                 Section::make('Perfil profesional')
+                    ->headerActions([
+
+                        Action::make('verPerfil')
+                            ->label('Ver')
+                            ->icon(Heroicon::OutlinedEye)
+                            ->color('gray')
+                            ->url(fn () => route(
+                                'filament.admin.resources.practicantes.view',
+                                Auth::id(),
+                            ))
+                            ->openUrlInNewTab(),
+
+                    ])
                     ->footerActions([
                         Action::make('save')
                             ->label('Guardar perfil')
                             ->submit('save')
-                            ->color('primary'), ])
+                            ->color('primary'),
+                    ])
                     ->compact()
                     ->schema([
 

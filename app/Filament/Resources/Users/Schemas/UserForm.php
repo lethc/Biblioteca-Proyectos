@@ -38,16 +38,14 @@ class UserForm
                             ->required(),
 
                         TextInput::make('password')
-
                             ->label('Contraseña')
-
                             ->password()
-
-                            ->required()
-
-                            ->dehydrateStateUsing(
-                                fn ($state) => Hash::make($state)
-                            ),
+                            ->afterStateHydrated(function ($component) {
+                                $component->state('');
+                            })
+                            ->required(fn (string $operation) => $operation === 'create')
+                            ->dehydrated(fn ($state) => filled($state))
+                            ->dehydrateStateUsing(fn ($state) => Hash::make($state)),
 
                         Select::make('grupo_id')
 

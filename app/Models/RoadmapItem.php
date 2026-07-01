@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RoadmapItem extends Model
 {
@@ -21,6 +22,14 @@ class RoadmapItem extends Model
         'prioridad',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'fecha_inicio' => 'date',
+            'fecha_fin' => 'date',
+        ];
+    }
+
     public function proyecto(): BelongsTo
     {
         return $this->belongsTo(Proyecto::class);
@@ -32,6 +41,12 @@ class RoadmapItem extends Model
             User::class,
             'responsable_id'
         );
+    }
+
+    public function checklistItems(): HasMany
+    {
+        return $this->hasMany(ChecklistItem::class)
+            ->orderBy('orden');
     }
 
     protected static function booted(): void

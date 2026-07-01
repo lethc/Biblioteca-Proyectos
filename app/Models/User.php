@@ -52,7 +52,7 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return ['email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            // 'password' => 'hashed',
             'avatar' => 'string',
         ];
     }
@@ -109,5 +109,29 @@ class User extends Authenticatable
             Proyecto::class,
             'proyecto_user'
         );
+    }
+
+    public function proyectosParticipando()
+    {
+        $responsable = $this->proyectos
+            ->map(function ($proyecto) {
+
+                $proyecto->rol_en_proyecto = 'Responsable';
+
+                return $proyecto;
+            });
+
+        $miembro = $this->proyectosAsignados
+            ->map(function ($proyecto) {
+
+                $proyecto->rol_en_proyecto = 'Miembro';
+
+                return $proyecto;
+            });
+
+        return $responsable
+            ->merge($miembro)
+            ->unique('id')
+            ->values();
     }
 }

@@ -43,14 +43,24 @@ class ProyectoEditForm
                                             ->schema([
 
                                                 TextInput::make('nombre')
-                                                    ->required(),
+                                                    ->required()
+                                                    ->placeholder('Sistema de Gestión de Biblioteca'),
 
-                                                Textarea::make('descripcion'),
+                                                Textarea::make('descripcion')
+                                                    ->placeholder(
+                                                        'Plataforma para administrar préstamos y devoluciones'
+                                                    ),
 
-                                                RichEditor::make('objetivo'),
+                                                RichEditor::make('objetivo')
+                                                    ->placeholder(
+                                                        'Plataforma para administrar préstamos y devoluciones'
+                                                    ),
 
                                                 TextInput::make('repositorio_url')
-                                                    ->url(),
+                                                    ->url()
+                                                    ->placeholder(
+                                                        'https://github.com/devioz/biblioteca'
+                                                    ),
 
                                             ]),
 
@@ -150,7 +160,10 @@ class ProyectoEditForm
 
                                                 TextInput::make('arquitectura_url')
                                                     ->label('URL del diagrama')
-                                                    ->url(),
+                                                    ->url()
+                                                    ->placeholder(
+                                                        'https://app.diagrams.net/...'
+                                                    ),
 
                                                 FileUpload::make('arquitectura_archivo')
 
@@ -168,7 +181,10 @@ class ProyectoEditForm
 
                                                     ->label('Descripción técnica')
 
-                                                    ->columnSpanFull(),
+                                                    ->columnSpanFull()
+                                                    ->placeholder(
+                                                        'Frontend → API Laravel → PostgreSQL'
+                                                    ),
 
                                             ]),
 
@@ -207,12 +223,14 @@ class ProyectoEditForm
                                                 TextInput::make('frontend_repo_url')
 
                                                     ->label('Repositorio')
-                                                    ->url(),
+                                                    ->url()
+                                                    ->placeholder('https://github.com/...'),
 
                                                 TextInput::make('frontend_docs_url')
 
                                                     ->label('Documentación')
-                                                    ->url(),
+                                                    ->url()
+                                                    ->placeholder('https://wiki.devioz.com/...'),
 
                                                 Select::make('frontend_tecnologias')
                                                     ->label('Tecnologías Frontend')
@@ -245,12 +263,14 @@ class ProyectoEditForm
                                                 TextInput::make('backend_repo_url')
 
                                                     ->label('Repositorio')
-                                                    ->url(),
+                                                    ->url()
+                                                    ->placeholder('https://github.com/...'),
 
                                                 TextInput::make('backend_docs_url')
 
                                                     ->label('Documentación')
-                                                    ->url(),
+                                                    ->url()
+                                                    ->placeholder('https://wiki.devioz.com/...'),
 
                                                 Select::make('backend_tecnologias')
                                                     ->label('Tecnologías Backend')
@@ -279,18 +299,17 @@ class ProyectoEditForm
 
                                         Section::make('Base de Datos')
                                             ->schema([
-
                                                 TextInput::make('database_modelo_url')
-
                                                     ->label('Modelo Entidad Relación')
-
-                                                    ->url(),
+                                                    ->url()
+                                                    ->placeholder('https://dbdiagram.io/d/biblioteca'),
 
                                                 TextInput::make('database_docs_url')
-
                                                     ->label('Documentación Base de Datos')
-
-                                                    ->url(),
+                                                    ->url()
+                                                    ->placeholder(
+                                                        'https://confluence.devioz.com/database/biblioteca'
+                                                    ),
 
                                                 Select::make('database_tecnologias')
                                                     ->label('Tecnologías Backend')
@@ -335,16 +354,18 @@ class ProyectoEditForm
                                             ->schema([
 
                                                 TextInput::make('infra_repo_url')
-
                                                     ->label('Repositorio Infraestructura')
-
-                                                    ->url(),
+                                                    ->url()
+                                                    ->placeholder(
+                                                        'https://github.com/devioz/biblioteca-infra'
+                                                    ),
 
                                                 TextInput::make('infra_docs_url')
-
                                                     ->label('Documentación Infraestructura')
-
-                                                    ->url(),
+                                                    ->url()
+                                                    ->placeholder(
+                                                        'https://wiki.devioz.com/devops/biblioteca'
+                                                    ),
 
                                                 Select::make('infraestructura_tecnologias')
                                                     ->label('Tecnologías Infraestructura')
@@ -383,29 +404,28 @@ class ProyectoEditForm
                                 ])
 
                                     ->schema([
-
                                         Section::make('Despliegue')
-
                                             ->schema([
-
                                                 TextInput::make('deploy_produccion')
-
                                                     ->label('URL Producción')
-
-                                                    ->url(),
+                                                    ->url()
+                                                    ->placeholder(
+                                                        'https://biblioteca.devioz.com'
+                                                    ),
 
                                                 TextInput::make('deploy_desarrollo')
-
                                                     ->label('URL Desarrollo')
-
-                                                    ->url(),
+                                                    ->url()
+                                                    ->placeholder(
+                                                        'https://dev-biblioteca.devioz.com'
+                                                    ),
 
                                                 TextInput::make('deploy_qa')
-
                                                     ->label('URL QA')
-
-                                                    ->url(),
-
+                                                    ->url()
+                                                    ->placeholder(
+                                                        'https://qa-biblioteca.devioz.com'
+                                                    ),
                                             ]),
 
                                     ]),
@@ -421,65 +441,45 @@ class ProyectoEditForm
                                 ])
 
                                     ->schema([
-
                                         Section::make('Documentación')
-
                                             ->schema([
-
                                                 TextInput::make('wiki_url')
-
                                                     ->label('Wiki del proyecto')
-
-                                                    ->url(),
+                                                    ->url()
+                                                    ->placeholder(
+                                                        'https://wiki.devioz.com/biblioteca'
+                                                    ),
 
                                                 FileUpload::make('manual_tecnico')
-
                                                     ->label('Manual técnico')
-
                                                     ->disk('public')
-
                                                     ->directory('proyectos/manuales')
-
                                                     ->downloadable()
-
                                                     ->openable(),
 
                                                 FileUpload::make('manual_usuario')
-
                                                     ->label('Manual usuario')
-
                                                     ->disk('public')
-
                                                     ->directory('proyectos/manuales')
-
                                                     ->downloadable()
-
                                                     ->openable(),
-
                                             ]),
 
                                         Section::make('Multimedia')
-
                                             ->schema([
-
                                                 TextInput::make('video_url')
-
                                                     ->label('Video YouTube')
-
-                                                    ->url(),
+                                                    ->url()
+                                                    ->placeholder(
+                                                        'https://youtube.com/watch?v=abc123'
+                                                    ),
 
                                                 FileUpload::make('video_local')
-
                                                     ->label('Video local')
-
                                                     ->disk('public')
-
                                                     ->directory('proyectos/videos')
-
                                                     ->downloadable()
-
                                                     ->openable(),
-
                                             ]),
 
                                     ]),
@@ -494,11 +494,8 @@ class ProyectoEditForm
                                         'La primera imagen de la lista será utilizada como banner principal.'
                                     )
                                     ->schema([
-
                                         Placeholder::make('banner_preview')
-
                                             ->label('Vista previa')
-
                                             ->content(function ($record) {
 
                                                 $imagen = $record
@@ -528,27 +525,18 @@ class ProyectoEditForm
                                             }),
 
                                         Placeholder::make('banner_info')
-
                                             ->label('Información')
-
                                             ->content(
                                                 '⭐ Arrastra cualquier imagen a la primera posición para convertirla en banner principal.'
                                             ),
-
                                     ]),
 
                                 Repeater::make('imagenes')
-
                                     ->relationship()
-
                                     ->orderColumn('orden')
-
                                     ->grid(4)
-
                                     ->label('Imágenes del proyecto')
-
                                     ->schema([
-
                                         FileUpload::make('ruta')
                                             ->image()
                                             ->imageEditor()
@@ -556,11 +544,8 @@ class ProyectoEditForm
                                             ->directory('proyectos/imagenes')
                                             ->required(),
                                     ])
-
                                     ->reorderable()
-
                                     // ->collapsible()
-
                                     // ->itemLabel(fn (array $state): ?string => 'Imagen #'.(($state['orden'] ?? 0) + 1)
                                     // )
                                     ->addActionLabel('📷 Agregar imagen'),
@@ -575,23 +560,17 @@ class ProyectoEditForm
                                     ->schema([
 
                                         TextInput::make('gantt_url')
-
                                             ->label('Gantt Externo')
-
                                             ->url()
-
                                             ->placeholder(
                                                 'https://app.clickup.com/...'
                                             )
-
                                             ->helperText(
                                                 'Enlace a ClickUp, Notion, Jira, Trello, GanttProject o cualquier herramienta externa.'
                                             ),
 
                                         Placeholder::make('gantt_preview')
-
                                             ->label('Acceso rápido')
-
                                             ->content(function ($record) {
 
                                                 if (! $record?->gantt_url) {
@@ -613,56 +592,46 @@ class ProyectoEditForm
                                                                 font-weight:600;
                                                             "
                                                         >
-                                                            📊 Abrir Gantt Externo
+                                                            📊 Abrir Gantt
                                                         </a>
                                                     '
                                                 );
                                             }),
 
                                     ]),
-                                Section::make('Roadmap Interno')
-
-                                    ->description(
-                                        'Gestiona tareas, responsables, progreso y fechas desde la vista avanzada.'
-                                    )
-
-                                    ->schema([
-
-                                        Placeholder::make('roadmap_manager')
-
-                                            ->hiddenLabel()
-
-                                            ->content(function ($record) {
-
-                                                return new HtmlString(
-                                                    '
-                                                    <a
-                                                        href="/admin/proyectos/'.$record->id.'/roadmap"
-                                                        style="
-                                                            display:inline-flex;
-                                                            align-items:center;
-                                                            gap:10px;
-                                                            padding:12px 20px;
-                                                            background:#0891b2;
-                                                            color:white;
-                                                            border-radius:10px;
-                                                            text-decoration:none;
-                                                            font-weight:600;
-                                                        "
-                                                    >
-                                                        🗂 Administrar Roadmap
-                                                    </a>
-                                                    '
-                                                );
-                                            }),
-
-                                    ]),
-
+                                // Section::make('Roadmap Interno')
+                                //     ->description(
+                                //         'Gestiona tareas, responsables, progreso y fechas desde la vista avanzada.'
+                                //     )
+                                //     ->schema([
+                                //         Placeholder::make('roadmap_manager')
+                                //             ->hiddenLabel()
+                                //             ->content(function ($record) {
+                                //                 return new HtmlString(
+                                //                     '
+                                //                     <a
+                                //                         href="/admin/proyectos/'.$record->id.'/roadmap"
+                                //                         style="
+                                //                             display:inline-flex;
+                                //                             align-items:center;
+                                //                             gap:10px;
+                                //                             padding:12px 20px;
+                                //                             background:#0891b2;
+                                //                             color:white;
+                                //                             border-radius:10px;
+                                //                             text-decoration:none;
+                                //                             font-weight:600;
+                                //                         "
+                                //                     >
+                                //                         🗂 Administrar Roadmap
+                                //                     </a>
+                                //                     '
+                                //                 );
+                                //             }),
+                                //     ]),
                             ]),
-
                     ])
                     ->columnSpanFull(),
-
             ]);
     }
 }

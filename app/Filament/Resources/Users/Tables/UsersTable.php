@@ -65,6 +65,10 @@ class UsersTable
                     ->relationship('grupo', 'nombre'),
 
             ])
+            ->recordUrl(fn ($record) => route(
+                'filament.admin.resources.practicantes.view',
+                ['record' => $record],
+            ))
             ->recordActions([
 
                 Action::make('ver')
