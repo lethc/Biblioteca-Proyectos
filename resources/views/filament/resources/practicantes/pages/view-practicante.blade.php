@@ -51,17 +51,37 @@
                             </p>
                         @endif
 
-                        <p class="mt-2 text-sm text-gray-400">
+                        <div class="mt-6 flex items-center gap-2 text-sm text-gray-400">
 
-                            {{ $record->email }}
+                            <x-heroicon-o-envelope class="h-4 w-4" />
 
-                        </p>
+                            <span>{{ $record->email }}</span>
+
+                        </div>
+                        @if ($record->telefono)
+                            <div class="mt-3 flex items-center gap-2">
+
+                                <x-heroicon-o-phone class="h-4 w-4 text-emerald-400" />
+
+                                <a href="https://wa.me/{{ preg_replace('/\D/', '', $record->telefono) }}"
+                                    target="_blank" class="text-sm text-emerald-400 hover:underline">
+                                    {{ $record->telefono }}
+                                </a>
+
+                            </div>
+                        @endif
 
                         @if ($record->github_url)
-                            <a href="{{ $record->github_url }}" target="_blank"
-                                class="mt-4 inline-block text-primary-400 underline">
-                                GitHub
-                            </a>
+                            <div class="mt-3 flex items-center gap-2">
+
+                                <x-heroicon-o-code-bracket class="h-4 w-4 text-gray-400" />
+
+                                <a href="{{ $record->github_url }}" target="_blank"
+                                    class="text-sm text-primary-400 hover:underline">
+                                    GitHub
+                                </a>
+
+                            </div>
                         @endif
 
 
@@ -198,11 +218,40 @@
                             p-6
                         ">
 
-                        <h3 class="text-lg font-semibold">
+                        <div class="flex items-start justify-between gap-4">
 
-                            {{ $proyecto->nombre }}
+                            <h3 class="text-lg font-semibold">
 
-                        </h3>
+                                {{ $proyecto->nombre }}
+
+                            </h3>
+
+                            @if (auth()->user()?->hasRole('admin'))
+                                {{-- <a href="{{ route('filament.admin.resources.proyectos.vista', $proyecto) }}"
+                                    class="
+                                        rounded-lg
+                                        p-2
+                                        text-primary-400
+                                        transition
+                                        hover:bg-primary-500/10
+                                    "
+                                    title="Ver proyecto"> --}}
+
+                                <a href="{{ \App\Support\FilamentUrl::withReturn('filament.admin.resources.proyectos.vista', [
+                                    'record' => $proyecto,
+                                ]) }}"
+                                    class="
+                                        rounded-lg
+                                        p-2
+                                        text-primary-400
+                                        transition
+                                        hover:bg-primary-500/10
+                                    ">
+                                    <x-heroicon-o-eye class="h-5 w-5" />
+                                </a>
+                            @endif
+
+                        </div>
 
                         <span class="text-xs text-gray-500">
 
@@ -250,17 +299,6 @@
                             {{ \Illuminate\Support\Str::limit($proyecto->descripcion ?: 'Sin descripción.', 120) }}
 
                         </p>
-
-                        {{--
-                        <div class="mt-6">
-
-                            <a href="/admin/proyectos/{{ $proyecto->id }}/vista"
-                                class="text-primary-400 hover:underline">
-                                Ver proyecto →
-                            </a>
-
-                        </div>
-                        --}}
                     </article>
 
                 @empty

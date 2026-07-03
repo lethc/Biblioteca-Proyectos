@@ -2,11 +2,13 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Filament\Resources\Users\UserResource;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
@@ -18,37 +20,48 @@ class UsersTable
 
             ->columns([
 
-                TextColumn::make('name')
-
+                ViewColumn::make('practicante')
                     ->label('Practicante')
+                    ->view('filament.tables.columns.practicante'),
 
-                    ->searchable()
+                ViewColumn::make('telefono')
+                    ->label('WhatsApp')
+                    ->view('filament.tables.columns.whatsapp-button'),
 
-                    ->sortable(),
-
-                TextColumn::make('email')
-
-                    ->label('Correo')
-
-                    ->searchable(),
-
-                TextColumn::make('grupo.nombre')
-
+                ViewColumn::make('grupo')
                     ->label('Grupo')
+                    ->view('filament.tables.columns.grupo-badge'),
 
-                    ->badge()
-
-                    ->color('warning'),
-
-                TextColumn::make('proyectos_count')
-
+                TextColumn::make('total_proyectos')
                     ->label('Proyectos')
+                    ->state(fn ($record) => $record->totalProyectos())
+                    ->description(fn ($record) => $record->totalProyectos() === 0
 
-                    ->counts('proyectos')
+                            ? null
 
+                            : $record->proyectosComoResponsable().'R · '
+                                .$record->proyectosComoMiembro().'M'
+                    )
                     ->badge()
-
                     ->color('success'),
+
+                TextColumn::make('perfil')
+                    ->label('Perfil')
+                    ->state(fn ($record) => $record->porcentajePerfil().'%')
+                    ->badge()
+                    ->color(fn ($record) => match (true) {
+                        $record->porcentajePerfil() >= 80 => 'success',
+                        $record->porcentajePerfil() >= 50 => 'warning',
+                        default => 'danger',
+                    })
+                    ->tooltip(function ($record) {
+                        $faltantes = $record->camposPerfilPendientes();
+                        if (empty($faltantes)) {
+                            return '✓ Perfil completo';
+                        }
+
+                        return "Falta completar:\n\n• ".implode("\n• ", $faltantes);
+                    }),
 
                 TextColumn::make('created_at')
                     ->label('Creado')
@@ -65,34 +78,34 @@ class UsersTable
                     ->relationship('grupo', 'nombre'),
 
             ])
-            ->recordUrl(fn ($record) => route(
-                'filament.admin.resources.practicantes.view',
-                ['record' => $record],
+            ->recordUrl(fn ($record) => UserResource::getUrl(
+                'view',
+                ['record' => $record]
             ))
             ->recordActions([
 
-                Action::make('ver')
-                    ->label('Ver')
-                    ->icon('heroicon-o-eye')
-                    ->url(
-                        fn ($record) => route(
-                            'filament.admin.resources.practicantes.view',
-                            ['record' => $record]
-                        )
-                    ),
+                // Action::make('ver')
+                //     ->label('Ver')
+                //     ->icon('heroicon-o-eye')
+                //     ->url(
+                //         fn ($record) => route(
+                //             'filament.admin.resources.practicantes.view',
+                //             ['record' => $record]
+                //         )
+                //     ),
 
                 EditAction::make(),
 
-            ])
-
-            ->toolbarActions([
-
-                BulkActionGroup::make([
-
-                    DeleteBulkAction::make(),
-
-                ]),
-
             ]);
+
+        // ->toolbarActions([
+        //
+        //     BulkActionGroup::make([
+        //
+        //         DeleteBulkAction::make(),
+        //
+        //     ]),
+        //
+        // ]);
     }
 }

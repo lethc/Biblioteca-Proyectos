@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
+use App\Support\RichTextRenderer;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +29,7 @@ class User extends Authenticatable
 
         'bio',
         'github_url',
+        'telefono',
         'experiencia',
         'avatar',
 
@@ -133,5 +135,93 @@ class User extends Authenticatable
             ->merge($miembro)
             ->unique('id')
             ->values();
+    }
+
+    public function totalProyectos(): int
+    {
+        return $this->proyectos()
+            ->count()
+
+            +
+
+            $this->proyectosAsignados()
+                ->whereNotIn(
+                    'proyectos.id',
+                    $this->proyectos()->select('id')
+                )
+                ->count();
+    }
+
+    public function proyectosComoResponsable(): int
+    {
+        return $this->proyectos()->count();
+    }
+
+    public function proyectosComoMiembro(): int
+    {
+        return $this->proyectosAsignados()
+            ->whereNotIn(
+                'proyectos.id',
+                $this->proyectos()->select('id')
+            )
+            ->count();
+    }
+
+    public function porcentajePerfil(): int
+    {
+        $porcentaje = 0;
+
+        if (filled($this->github_url)) {
+            $porcentaje += 15;
+        }
+
+        if (filled($this->telefono)) {
+            $porcentaje += 10;
+        }
+
+        if (! RichTextRenderer::isEmpty($this->bio)) {
+            $porcentaje += 20;
+        }
+
+        if (! RichTextRenderer::isEmpty($this->experiencia)) {
+            $porcentaje += 20;
+        }
+
+        if ($this->tecnologias()->exists()) {
+            $porcentaje += 20;
+        }
+
+        if ($this->totalProyectos() > 0) {
+            $porcentaje += 15;
+        }
+
+        return $porcentaje;
+    }
+
+    public function camposPerfilPendientes(): array
+    {
+        $faltantes = [];
+
+        if (blank($this->telefono)) {
+            $faltantes[] = 'WhatsApp';
+        }
+
+        if (blank($this->github_url)) {
+            $faltantes[] = 'GitHub';
+        }
+
+        if (blank(strip_tags($this->bio ?? ''))) {
+            $faltantes[] = 'Biografía';
+        }
+
+        if (blank(strip_tags($this->experiencia ?? ''))) {
+            $faltantes[] = 'Experiencia';
+        }
+
+        if ($this->tecnologias()->count() === 0) {
+            $faltantes[] = 'Tecnologías';
+        }
+
+        return $faltantes;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Resources\Practicantes\PracticanteResource;
 use App\Models\Tecnologia;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -54,7 +55,7 @@ class MiPerfil extends Page implements HasForms
             'github_url' => $user->github_url,
             'bio' => $user->bio,
             'experiencia' => $user->experiencia,
-
+            'telefono' => $user->telefono,
             'tecnologias' => $user->tecnologias
                 ->pluck('id')
                 ->toArray(),
@@ -67,19 +68,19 @@ class MiPerfil extends Page implements HasForms
             ->statePath('data')
             ->components([
                 Section::make('Perfil profesional')
-                    ->headerActions([
-
-                        Action::make('verPerfil')
-                            ->label('Ver')
-                            ->icon(Heroicon::OutlinedEye)
-                            ->color('gray')
-                            ->url(fn () => route(
-                                'filament.admin.resources.practicantes.view',
-                                Auth::id(),
-                            ))
-                            ->openUrlInNewTab(),
-
-                    ])
+                    // ->headerActions([
+                    //
+                    //     Action::make('verPerfil')
+                    //         ->label('Ver')
+                    //         ->icon(Heroicon::OutlinedEye)
+                    //         ->color('gray')
+                    //         ->url(fn () => route(
+                    //             'filament.admin.resources.practicantes.view',
+                    //             Auth::id(),
+                    //         )),
+                    //     // ->openUrlInNewTab(),
+                    //
+                    // ])
                     ->footerActions([
                         Action::make('save')
                             ->label('Guardar perfil')
@@ -105,6 +106,11 @@ class MiPerfil extends Page implements HasForms
                             ->label('GitHub')
                             ->url()
                             ->placeholder('https://github.com/usuario'),
+
+                        TextInput::make('telefono')
+                            ->label('WhatsApp')
+                            ->tel()
+                            ->placeholder('+51987654321'),
 
                         RichEditor::make('bio')
                             ->label('Biografía')
@@ -182,6 +188,7 @@ class MiPerfil extends Page implements HasForms
         $user->update([
             'avatar' => $avatar,
             'github_url' => $this->data['github_url'] ?? null,
+            'telefono' => $this->data['telefono'] ?? null,
             'bio' => $this->data['bio'] ?? null,
             'experiencia' => $this->data['experiencia'] ?? null,
         ]);
@@ -194,5 +201,29 @@ class MiPerfil extends Page implements HasForms
             ->title('Perfil actualizado')
             ->success()
             ->send();
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+
+            // Action::make('volver')
+            //     ->label('Volver')
+            //     ->icon('heroicon-o-arrow-left')
+            //     ->color('gray')
+            //     ->url(url()->previous()),
+
+            Action::make('verPerfil')
+                ->label('Ver perfil')
+                ->icon('heroicon-o-eye')
+                ->color('gray')
+                ->url(fn () => PracticanteResource::getUrl(
+                    'view',
+                    [
+                        'record' => auth()->user(),
+                    ]
+                )),
+
+        ];
     }
 }

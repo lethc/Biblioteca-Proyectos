@@ -23,6 +23,13 @@ class RichTextRenderer
         return ob_get_clean();
     }
 
+    public static function isEmpty(?string $json): bool
+    {
+        $html = self::render($json);
+
+        return blank(trim(strip_tags($html)));
+    }
+
     protected static function renderBlock(array $block): void
     {
         switch ($block['type']) {

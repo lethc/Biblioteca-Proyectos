@@ -16,6 +16,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 
 class PracticanteResource extends Resource
 {
@@ -89,8 +90,21 @@ class PracticanteResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()
-
+        $query = parent::getEloquentQuery()
             ->role('practicante');
+
+        // El administrador ve a todos
+        if (Auth::user()?->hasRole('admin')) {
+            return $query;
+        }
+
+        // Si el practicante todavía no pertenece a un grupo,
+        // no mostramos ningún compañero.
+        if (blank(Auth::user()->grupo_id)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query
+            ->where('grupo_id', Auth::user()->grupo_id);
     }
 }

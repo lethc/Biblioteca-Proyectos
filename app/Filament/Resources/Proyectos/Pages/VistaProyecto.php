@@ -33,6 +33,13 @@ class VistaProyecto extends Page
         return 'vista';
     }
 
+    protected function backUrl(): string
+    {
+        return request()->query('from')
+            ?? url()->previous()
+            ?? ProyectoResource::getUrl('index');
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -42,10 +49,8 @@ class VistaProyecto extends Page
                 ->label('Volver')
 
                 ->icon('heroicon-o-arrow-left')
-
-                ->url(
-                    ProyectoResource::getUrl('index')
-                )
+                // ->url(url()->previous())
+                ->url($this->backUrl())
 
                 ->color('gray'),
 
