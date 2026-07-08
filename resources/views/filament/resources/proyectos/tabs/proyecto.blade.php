@@ -566,6 +566,7 @@
 
                         </div>
 
+                        {{--
                         <div>
                             <div class="text-sm text-gray-500">
                                 Roadmap
@@ -576,6 +577,7 @@
                                 tareas
                             </div>
                         </div>
+                        --}}
 
                     </div>
 

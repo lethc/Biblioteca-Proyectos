@@ -43,9 +43,11 @@
                 </x-filament::badge>
             @endif
 
+            {{--
             <x-filament::badge color="info">
                 📋 {{ $this->record->roadmapItems->count() }}
             </x-filament::badge>
+            --}}
 
         </div>
 

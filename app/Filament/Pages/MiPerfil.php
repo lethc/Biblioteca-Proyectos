@@ -2,7 +2,6 @@
 
 namespace App\Filament\Pages;
 
-use App\Filament\Resources\Practicantes\PracticanteResource;
 use App\Models\Tecnologia;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -217,13 +216,15 @@ class MiPerfil extends Page implements HasForms
                 ->label('Ver perfil')
                 ->icon('heroicon-o-eye')
                 ->color('gray')
-                ->url(fn () => PracticanteResource::getUrl(
-                    'view',
-                    [
-                        'record' => auth()->user(),
-                    ]
-                )),
+                ->url(route('filament.admin.pages.mi-perfil-vista')),
+        ];
+    }
 
+    public static function getNavigationItemActiveRoutePattern(): string|array
+    {
+        return [
+            static::getRouteName(),
+            'filament.admin.pages.mi-perfil-vista',
         ];
     }
 }
