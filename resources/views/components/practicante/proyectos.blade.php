@@ -24,30 +24,19 @@
 
                     </h3>
 
-                    @if (auth()->user()?->hasRole('admin'))
-                        {{-- <a href="{{ route('filament.admin.resources.proyectos.vista', $proyecto) }}"
-                            class="
-                                rounded-lg
-                                p-2
-                                text-primary-400
-                                transition
-                                hover:bg-primary-500/10
-                            "
-                            title="Ver proyecto"> --}}
-
-                        <a href="{{ \App\Support\FilamentUrl::withReturn('filament.admin.resources.proyectos.vista', [
-                            'record' => $proyecto,
-                        ]) }}"
-                            class="
-                                rounded-lg
-                                p-2
-                                text-primary-400
-                                transition
-                                hover:bg-primary-500/10
-                            ">
-                            <x-heroicon-o-eye class="h-5 w-5" />
-                        </a>
-                    @endif
+                    <a href="{{ \App\Support\FilamentUrl::withReturn('filament.admin.resources.proyectos.vista', [
+                        'record' => $proyecto,
+                    ]) }}"
+                        title="Ver proyecto" aria-label="Ver proyecto {{ $proyecto->nombre }}"
+                        class="
+                            rounded-lg
+                            p-2
+                            text-primary-400
+                            transition
+                            hover:bg-primary-500/10
+                        ">
+                        <x-heroicon-o-eye class="h-5 w-5" />
+                    </a>
 
                 </div>
 

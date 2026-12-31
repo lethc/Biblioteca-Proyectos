@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Proyectos\Schemas;
 
+use App\Models\Proyecto;
 use App\Models\Tecnologia;
 use App\Models\User;
 use Filament\Forms\Components\DatePicker;
@@ -17,6 +18,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
 
 class ProyectoEditForm
@@ -71,7 +73,8 @@ class ProyectoEditForm
                                                 Section::make('Equipo')
 
                                                     ->hidden(
-                                                        fn ($get) => $get('tipo') === 'individual'
+                                                        fn ($get, Proyecto $record) => $get('tipo') === 'individual'
+                                                            || ! Auth::user()->can('gestionarEquipo', $record)
                                                     )
                                                     ->schema([
                                                         Grid::make(2)

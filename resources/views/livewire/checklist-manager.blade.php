@@ -23,6 +23,7 @@
         </div>
 
     </div>
+    @if ($puedeEditar)
     <form wire:submit="crearSubtarea" class="flex gap-2">
 
         <input type="text" wire:model.live="titulo" placeholder="Nueva subtarea..."
@@ -53,6 +54,7 @@
         </button>
 
     </form>
+    @endif
 
     @error('titulo')
         <div class="text-sm text-danger-600">
@@ -62,7 +64,7 @@
         </div>
     @enderror
 
-    <div id="checklist-sortable">
+    <div @if ($puedeEditar) id="checklist-sortable" @endif>
 
         @forelse ($roadmapItem->checklistItems as $item)
             <div wire:key="checklist-item-{{ $item->id }}"
@@ -84,7 +86,7 @@
                     <div class="flex items-center gap-3">
 
                         <input type="checkbox" wire:key="checkbox-{{ $item->id }}"
-                            wire:change="toggleChecklist({{ $item->id }})" @checked($item->completado)
+                            wire:change="toggleChecklist({{ $item->id }})" @checked($item->completado) @disabled(! $puedeEditar)
                             class="rounded border-gray-300">
 
                         @if ($subtareaEditando === $item->id)
@@ -102,7 +104,7 @@
                                 w-full
                             ">
                         @else
-                            <button type="button" wire:click="editarSubtarea({{ $item->id }})" class="text-left">
+                            <button type="button" wire:click="editarSubtarea({{ $item->id }})" class="text-left" @disabled(! $puedeEditar)>
                                 <span @class([
                                     'line-through text-gray-500' => $item->completado,
                                 ])>
@@ -113,6 +115,7 @@
 
                     </div>
 
+                    @if ($puedeEditar)
                     <button type="button" wire:click="eliminarSubtarea({{ $item->id }})"
                         class="
                         rounded-md
@@ -127,6 +130,7 @@
                         <x-filament::icon icon="heroicon-m-trash" class="h-4 w-4" />
 
                     </button>
+                    @endif
 
                 </div>
 

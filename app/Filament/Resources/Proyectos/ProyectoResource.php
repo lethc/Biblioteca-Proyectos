@@ -16,8 +16,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 
 class ProyectoResource extends Resource
 {
@@ -30,31 +28,6 @@ class ProyectoResource extends Resource
         'Trabajo';
 
     protected static ?string $recordTitleAttribute = 'nombre';
-
-    public static function getEloquentQuery(): Builder
-    {
-        $user = Auth::user();
-
-        if ($user->hasRole('admin')) {
-
-            return parent::getEloquentQuery();
-
-        }
-
-        return parent::getEloquentQuery()
-
-            ->where(function ($query) use ($user) {
-
-                $query->where('user_id', $user->id)
-
-                    ->orWhereHas('miembros', function ($query) use ($user) {
-
-                        $query->where('users.id', $user->id);
-
-                    });
-
-            });
-    }
 
     public static function form(Schema $schema): Schema
     {

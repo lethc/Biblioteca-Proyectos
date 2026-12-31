@@ -3,10 +3,14 @@
 namespace App\Livewire;
 
 use App\Models\RoadmapItem;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class ChecklistManager extends Component
 {
+    use AuthorizesRequests;
+
     public RoadmapItem $roadmapItem;
 
     public string $titulo = '';
@@ -44,6 +48,8 @@ class ChecklistManager extends Component
 
     public function crearSubtarea(): void
     {
+        $this->authorize('update', $this->roadmapItem);
+
         $this->validate([
             'titulo' => ['required', 'min:3'],
         ]);
@@ -93,6 +99,8 @@ class ChecklistManager extends Component
 
     public function toggleChecklist(int $itemId): void
     {
+        $this->authorize('update', $this->roadmapItem);
+
         $item = $this->roadmapItem
             ->checklistItems()
             ->findOrFail($itemId);
@@ -109,6 +117,8 @@ class ChecklistManager extends Component
 
     public function editarSubtarea(int $itemId): void
     {
+        $this->authorize('update', $this->roadmapItem);
+
         $item = $this->roadmapItem
             ->checklistItems()
             ->findOrFail($itemId);
@@ -120,6 +130,8 @@ class ChecklistManager extends Component
 
     public function guardarEdicion(): void
     {
+        $this->authorize('update', $this->roadmapItem);
+
         if (! $this->subtareaEditando) {
             return;
         }
@@ -149,6 +161,8 @@ class ChecklistManager extends Component
 
     public function eliminarSubtarea(int $itemId): void
     {
+        $this->authorize('update', $this->roadmapItem);
+
         $this->roadmapItem
             ->checklistItems()
             ->findOrFail($itemId)
@@ -159,6 +173,8 @@ class ChecklistManager extends Component
 
     public function reordenarSubtareas(array $items): void
     {
+        $this->authorize('update', $this->roadmapItem);
+
         foreach ($items as $index => $itemId) {
 
             $this->roadmapItem
@@ -175,6 +191,8 @@ class ChecklistManager extends Component
 
     public function render()
     {
-        return view('livewire.checklist-manager');
+        return view('livewire.checklist-manager', [
+            'puedeEditar' => Auth::user()->can('update', $this->roadmapItem),
+        ]);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -74,6 +75,7 @@ class Proyecto extends Model
     protected function casts(): array
     {
         return [
+            'user_id' => 'integer',
             'fecha_inicio' => 'date',
             'fecha_fin' => 'date',
         ];
@@ -122,6 +124,22 @@ class Proyecto extends Model
             User::class,
             'proyecto_user'
         );
+    }
+
+    /**
+     * Proyectos donde alguien es responsable o miembro.
+     */
+    public function scopeDondeParticipa(Builder $query, User $user): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->where('user_id', $user->id)
+            ->orWhereHas('miembros', fn (Builder $query) => $query->whereKey($user->id)));
+    }
+
+    public function participa(User $user): bool
+    {
+        return $this->user_id === $user->id
+            || $this->miembros()->whereKey($user->id)->exists();
     }
 
     public function tecnologias(): BelongsToMany

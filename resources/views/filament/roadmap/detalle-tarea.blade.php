@@ -121,11 +121,6 @@
 
             <span>Checklist</span>
 
-            <button
-                class="text-sm text-primary-600 hover:text-primary-500">
-                + Nueva subtarea
-            </button>
-
         </div>
 
     </x-slot>

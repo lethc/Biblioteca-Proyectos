@@ -4,13 +4,11 @@ namespace App\Filament\Resources\Proyectos\Pages;
 
 use App\Filament\Resources\Proyectos\Forms\RoadmapItemForm;
 use App\Filament\Resources\Proyectos\ProyectoResource;
-use App\Models\ChecklistItem;
 use App\Models\RoadmapItem;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
@@ -18,6 +16,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 class RoadmapProyecto extends Page implements HasTable
@@ -231,6 +230,8 @@ class RoadmapProyecto extends Page implements HasTable
 
                 ->label('Nueva tarea')
 
+                ->authorize(fn () => Auth::user()->can('update', $this->record))
+
                 ->icon('heroicon-o-plus')
 
                 ->form(
@@ -261,45 +262,5 @@ class RoadmapProyecto extends Page implements HasTable
                 }),
 
         ];
-    }
-
-    public function crearChecklistAction(): Action
-    {
-        return Action::make('crearChecklist')
-
-            ->label('Nueva subtarea')
-
-            ->icon('heroicon-m-plus')
-
-            ->modalHeading('Nueva subtarea')
-
-            ->form([
-
-                TextInput::make('titulo')
-                    ->label('Título')
-                    ->required()
-                    ->maxLength(255),
-
-            ])
-
-            ->action(function (array $data) {
-
-                ChecklistItem::create([
-
-                    'roadmap_item_id' => 1,
-
-                    'titulo' => $data['titulo'],
-
-                ]);
-
-                Notification::make()
-
-                    ->title('Subtarea creada')
-
-                    ->success()
-
-                    ->send();
-
-            });
     }
 }

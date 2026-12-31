@@ -6,6 +6,7 @@ use App\Filament\Resources\Proyectos\ProyectoResource;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
+use Illuminate\Support\Facades\Auth;
 
 class VistaProyecto extends Page
 {
@@ -57,6 +58,8 @@ class VistaProyecto extends Page
             Action::make('editar')
 
                 ->label('Editar')
+
+                ->authorize(fn () => Auth::user()->can('update', $this->record))
 
                 ->icon('heroicon-o-pencil-square')
 
