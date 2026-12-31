@@ -91,7 +91,8 @@ class PracticanteResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery()
-            ->role('practicante');
+            ->role('practicante')
+            ->whereNotNull('aprobado_at');
 
         // El administrador ve a todos
         if (Auth::user()?->hasRole('admin')) {

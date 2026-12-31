@@ -1,0 +1,209 @@
+<?php
+
+use App\Filament\Pages\Auth\Login;
+use App\Filament\Resources\Practicantes\Pages\EditPracticante;
+use App\Filament\Resources\Users\Pages\EditUser;
+use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Models\Grupo;
+use App\Models\User;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\Testing\TestAction;
+use Filament\Auth\Pages\Register;
+use Filament\Facades\Filament;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Livewire\Livewire;
+
+beforeEach(fn () => Filament::setCurrentPanel('admin'));
+
+function admin(): User
+{
+    return tap(User::factory()->create())->syncRoles('admin');
+}
+
+test('el registro web cifra la contraseña y deja la cuenta pendiente', function () {
+    $this->post(route('register.store'), [
+        'name' => 'Ana',
+        'email' => 'ana@example.com',
+        'password' => 'secreta-123',
+        'password_confirmation' => 'secreta-123',
+    ])->assertSessionHasNoErrors();
+
+    $ana = User::firstWhere('email', 'ana@example.com');
+
+    expect($ana->getRawOriginal('password'))->not->toBe('secreta-123')
+        ->and(Hash::check('secreta-123', $ana->password))->toBeTrue()
+        ->and($ana->hasRole('practicante'))->toBeTrue()
+        ->and($ana->estaAprobado())->toBeFalse();
+});
+
+test('el registro del panel cifra una sola vez y deja la cuenta pendiente', function () {
+    Livewire::test(Register::class)
+        ->fillForm([
+            'name' => 'Ana',
+            'email' => 'ana@example.com',
+            'password' => 'secreta-123',
+            'passwordConfirmation' => 'secreta-123',
+        ])
+        ->call('register')
+        ->assertHasNoFormErrors();
+
+    $ana = User::firstWhere('email', 'ana@example.com');
+
+    expect(Hash::check('secreta-123', $ana->password))->toBeTrue()
+        ->and($ana->estaAprobado())->toBeFalse();
+
+    $this->get('/admin')->assertRedirect(route('dashboard'));
+});
+
+test('recuperar la contraseña la guarda cifrada', function () {
+    $user = User::factory()->create();
+
+    $this->post(route('password.update'), [
+        'token' => Password::createToken($user),
+        'email' => $user->email,
+        'password' => 'nueva-clave-1',
+        'password_confirmation' => 'nueva-clave-1',
+    ])->assertSessionHasNoErrors();
+
+    expect(Hash::check('nueva-clave-1', $user->refresh()->password))->toBeTrue();
+});
+
+test('una cuenta pendiente ve la espera en lugar del panel', function () {
+    $this->actingAs(User::factory()->pendiente()->create());
+
+    $this->get('/admin')->assertRedirect(route('dashboard'));
+    $this->get('/admin/proyectos')->assertRedirect(route('dashboard'));
+    $this->get(route('dashboard'))->assertOk()->assertSee('pendiente de aprobación');
+});
+
+test('el login explica que la cuenta espera aprobación solo si la contraseña es correcta', function () {
+    $user = User::factory()->pendiente()->create();
+
+    Livewire::test(Login::class)
+        ->fillForm(['email' => $user->email, 'password' => 'password'])
+        ->call('authenticate')
+        ->assertHasErrors(['data.email' => 'Tu cuenta todavía espera la aprobación de un administrador.']);
+
+    Livewire::test(Login::class)
+        ->fillForm(['email' => $user->email, 'password' => 'otra'])
+        ->call('authenticate')
+        ->assertHasErrors(['data.email' => __('filament-panels::auth/pages/login.messages.failed')]);
+
+    $this->assertGuest();
+});
+
+test('una cuenta aprobada entra al panel también en producción', function () {
+    config(['app.env' => 'production']);
+
+    $this->actingAs(User::factory()->create())->get('/admin')->assertOk();
+    $this->actingAs(admin())->get('/admin')->assertOk();
+});
+
+test('las cuentas que crea un administrador ya están aprobadas', function () {
+    $this->actingAs(admin());
+
+    $user = User::create(['name' => 'Ana', 'email' => 'ana@example.com', 'password' => 'secreta-123']);
+
+    expect($user->estaAprobado())->toBeTrue();
+});
+
+test('nadie se aprueba a sí mismo rellenando el formulario', function () {
+    $user = User::create([
+        'name' => 'Ana',
+        'email' => 'ana@example.com',
+        'password' => 'secreta-123',
+        'aprobado_at' => now(),
+    ]);
+
+    expect($user->refresh()->estaAprobado())->toBeFalse();
+});
+
+test('el administrador aprueba, cambia el rol y retira el acceso', function () {
+    $user = User::factory()->pendiente()->create();
+    $this->actingAs(admin());
+
+    Livewire::test(ListUsers::class)
+        ->set('activeTab', 'pendientes')
+        ->assertCanSeeTableRecords([$user])
+        ->callAction(TestAction::make('aprobar')->table($user));
+    expect($user->refresh()->estaAprobado())->toBeTrue();
+
+    Livewire::test(ListUsers::class)
+        ->callAction(TestAction::make('cambiarRol')->table($user), ['rol' => 'admin']);
+    expect($user->refresh()->getRoleNames()->all())->toBe(['admin']);
+
+    Livewire::test(ListUsers::class)
+        ->set('activeTab', 'administradores')
+        ->callAction(TestAction::make('cambiarRol')->table($user), ['rol' => 'practicante']);
+    expect($user->refresh()->getRoleNames()->all())->toBe(['practicante'])
+        ->and($user->estaAprobado())->toBeTrue();
+
+    Livewire::test(ListUsers::class)
+        ->callAction(TestAction::make('retirarAcceso')->table($user));
+    expect($user->refresh()->estaAprobado())->toBeFalse();
+});
+
+test('un administrador no puede quitarse el rol ni borrarse', function () {
+    $this->actingAs($admin = admin());
+
+    Livewire::test(ListUsers::class)
+        ->set('activeTab', 'administradores')
+        ->assertActionHidden(TestAction::make('cambiarRol')->table($admin));
+
+    Livewire::test(EditUser::class, ['record' => $admin->id])
+        ->assertActionHidden(DeleteAction::class);
+});
+
+test('un practicante no puede editar ni borrar a un compañero', function () {
+    $grupo = Grupo::create(['nombre' => 'Desarrollo']);
+    [$ana, $luis] = User::factory()->count(2)->create(['grupo_id' => $grupo->id]);
+    $this->actingAs($ana);
+
+    $this->get("/admin/practicantes/{$luis->id}")->assertOk();
+    $this->get("/admin/practicantes/{$luis->id}/edit")->assertForbidden();
+    Livewire::test(EditPracticante::class, ['record' => $luis->id])->assertForbidden();
+    $this->get('/admin/practicantes/create')->assertForbidden();
+});
+
+test('un practicante no entra en la gestión de usuarios ni de grupos', function () {
+    $grupo = Grupo::create(['nombre' => 'Desarrollo']);
+    [$ana, $luis] = User::factory()->count(2)->create();
+    $this->actingAs($ana);
+
+    foreach ([
+        '/admin/users', '/admin/users/create', "/admin/users/{$luis->id}", "/admin/users/{$luis->id}/edit",
+        '/admin/grupos', '/admin/grupos/create', "/admin/grupos/{$grupo->id}/edit",
+    ] as $url) {
+        $this->get($url)->assertForbidden();
+    }
+});
+
+test('el administrador abre todas las pantallas de cuentas', function () {
+    $grupo = Grupo::create(['nombre' => 'Desarrollo']);
+    $luis = User::factory()->create(['grupo_id' => $grupo->id]);
+    $this->actingAs(admin());
+
+    foreach ([
+        '/admin/users', '/admin/users/create', "/admin/users/{$luis->id}", "/admin/users/{$luis->id}/edit",
+        '/admin/grupos', "/admin/grupos/{$grupo->id}/edit", '/admin/practicantes', "/admin/practicantes/{$luis->id}",
+    ] as $url) {
+        $this->get($url)->assertOk();
+    }
+});
+
+test('la migración aprueba las cuentas existentes y cifra las contraseñas en claro', function () {
+    $migracion = require database_path('migrations/2026_12_30_120000_add_aprobado_at_to_users_table.php');
+    $claro = User::factory()->create();
+    $cifrado = User::factory()->create();
+    $hash = $cifrado->getRawOriginal('password');
+    $migracion->down();
+    DB::table('users')->where('id', $claro->id)->update(['password' => 'en-claro-1']);
+
+    $migracion->up();
+
+    expect(Hash::check('en-claro-1', $claro->refresh()->password))->toBeTrue()
+        ->and($claro->estaAprobado())->toBeTrue()
+        ->and($cifrado->refresh()->getRawOriginal('password'))->toBe($hash);
+});

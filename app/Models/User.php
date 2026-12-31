@@ -6,16 +6,20 @@ namespace App\Models;
 
 use App\Support\RichTextRenderer;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
@@ -37,6 +41,13 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
+        // Las cuentas que crea un administrador no necesitan aprobación.
+        static::creating(function (User $user) {
+            if (blank($user->aprobado_at) && Auth::user()?->hasRole('admin')) {
+                $user->aprobado_at = now();
+            }
+        });
+
         static::created(function ($user) {
 
             if (! $user->hasRole('admin')) {
@@ -54,9 +65,31 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return ['email_verified_at' => 'datetime',
+            'aprobado_at' => 'datetime',
             'password' => 'hashed',
             'avatar' => 'string',
         ];
+    }
+
+    /**
+     * Una cuenta nueva no entra al panel hasta que un administrador la aprueba.
+     */
+    public function estaAprobado(): bool
+    {
+        return filled($this->aprobado_at) || $this->hasRole('admin');
+    }
+
+    /**
+     * Cuentas que esperan la aprobación de un administrador.
+     */
+    public function scopePendientes(Builder $query): void
+    {
+        $query->whereNull('aprobado_at')->withoutRole('admin');
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->estaAprobado();
     }
 
     /**

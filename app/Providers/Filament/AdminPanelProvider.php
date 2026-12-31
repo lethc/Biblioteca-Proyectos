@@ -2,7 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
+use App\Http\Middleware\RedirigirCuentaPendiente;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -34,7 +36,7 @@ class AdminPanelProvider extends PanelProvider
                     resource_path('js/filament/checklist-sortable.js'),
                 ),
             ])
-            ->login()
+            ->login(Login::class)
             ->registration()
             ->brandName('DEVIOZ')
             ->brandLogo(asset('images/logo-devioz-light.png'))
@@ -144,6 +146,7 @@ class AdminPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                RedirigirCuentaPendiente::class,
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,

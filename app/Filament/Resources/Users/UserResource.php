@@ -15,7 +15,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 
 class UserResource extends Resource
@@ -35,11 +34,11 @@ class UserResource extends Resource
         return Auth::user()?->hasRole('admin') ?? false;
     }
 
-    protected static ?string $navigationLabel = 'Practicantes';
+    protected static ?string $navigationLabel = 'Usuarios';
 
-    protected static ?string $modelLabel = 'Practicante';
+    protected static ?string $modelLabel = 'Usuario';
 
-    protected static ?string $pluralModelLabel = 'Practicantes';
+    protected static ?string $pluralModelLabel = 'Usuarios';
 
     /**
      * Ocultar el menú no basta: sin esto se entra escribiendo la dirección.
@@ -47,6 +46,21 @@ class UserResource extends Resource
     public static function canAccess(): bool
     {
         return Auth::user()?->hasRole('admin') ?? false;
+    }
+
+    /**
+     * Cuentas que esperan aprobación.
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        $pendientes = User::pendientes()->count();
+
+        return $pendientes > 0 ? (string) $pendientes : null;
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Cuentas por aprobar';
     }
 
     public static function form(Schema $schema): Schema
@@ -74,12 +88,5 @@ class UserResource extends Resource
             'view' => ViewUser::route('/{record}'),
             'edit' => EditUser::route('/{record}/edit'),
         ];
-    }
-
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()
-
-            ->role('practicante');
     }
 }
