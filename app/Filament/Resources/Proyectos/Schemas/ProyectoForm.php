@@ -206,7 +206,7 @@ class ProyectoForm
                                                 ),
 
                                             Select::make('database_tecnologias')
-                                                ->label('Tecnologías Backend')
+                                                ->label('Tecnologías de la base de datos')
                                                 ->options(
                                                     Tecnologia::orderBy('nombre')
                                                         ->pluck('nombre', 'id')
