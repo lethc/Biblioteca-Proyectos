@@ -17,9 +17,11 @@ export default defineConfig({
             fonts: [
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
+                    preload: [{ weight: 400 }, { weight: 500 }],
                 }),
                 bunny('Encode Sans Expanded', {
                     weights: [500, 600],
+                    preload: [{ weight: 600 }],
                 }),
             ],
         }),

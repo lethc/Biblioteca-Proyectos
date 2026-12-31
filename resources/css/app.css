@@ -9,30 +9,32 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+    --font-titulo: 'Encode Sans Expanded', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-zinc-50: #fafafa;
-    --color-zinc-100: #f5f5f5;
-    --color-zinc-200: #e5e5e5;
-    --color-zinc-300: #d4d4d4;
-    --color-zinc-400: #a3a3a3;
-    --color-zinc-500: #737373;
-    --color-zinc-600: #525252;
-    --color-zinc-700: #404040;
-    --color-zinc-800: #262626;
-    --color-zinc-900: #171717;
-    --color-zinc-950: #0a0a0a;
+    --color-zinc-50: oklch(0.985 0.003 197);
+    --color-zinc-100: oklch(0.967 0.005 197);
+    --color-zinc-200: oklch(0.92 0.008 197);
+    --color-zinc-300: oklch(0.871 0.011 197);
+    --color-zinc-400: oklch(0.705 0.016 197);
+    --color-zinc-500: oklch(0.552 0.018 197);
+    --color-zinc-600: oklch(0.442 0.018 197);
+    --color-zinc-700: oklch(0.37 0.018 197);
+    --color-zinc-800: oklch(0.274 0.018 197);
+    --color-zinc-900: oklch(0.21 0.018 197);
+    --color-zinc-950: oklch(0.141 0.014 197);
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
+    /* El verde azulado del logo, como en el panel. */
+    --color-accent: #006b6f;
+    --color-accent-content: #006b6f;
     --color-accent-foreground: var(--color-white);
 }
 
 @layer theme {
     .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        --color-accent: #2bc2bc;
+        --color-accent-content: #2bc2bc;
+        --color-accent-foreground: #011b1a;
     }
 }
 
@@ -52,6 +54,10 @@
     .dark ::file-selector-button {
         border-color: var(--gray-900, currentColor);
     }
+}
+
+[data-flux-heading]:is(h1, .text-2xl) {
+    font-family: var(--font-titulo);
 }
 
 [data-flux-field]:not(ui-radio, ui-checkbox) {
@@ -127,7 +133,7 @@ select:focus[data-flux-control] {
     }
 
     & h1 {
-        font-family: 'Encode Sans Expanded', var(--font-sans);
+        font-family: var(--font-titulo);
         font-size: clamp(2rem, 1.3rem + 2.9vw, 3.5rem);
         font-weight: 600;
         line-height: 1.1;
@@ -185,7 +191,7 @@ select:focus[data-flux-control] {
         background: var(--hoja);
 
         & h2 {
-            font-family: 'Encode Sans Expanded', var(--font-sans);
+            font-family: var(--font-titulo);
             font-size: 1.375rem;
             font-weight: 500;
         }

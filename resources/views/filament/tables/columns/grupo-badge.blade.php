@@ -1,7 +1,7 @@
 @if ($getRecord()->grupo)
 
     <span
-        class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium text-[color-mix(in_oklab,var(--grupo)_55%,black)] dark:text-(--grupo)"
+        class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium text-[color-mix(in_oklab,var(--grupo)_55%,black)] dark:text-[color-mix(in_oklab,var(--grupo)_75%,white)]"
         style="
             --grupo: {{ $getRecord()->grupo->color }};
             background-color: {{ $getRecord()->grupo->color }}20;

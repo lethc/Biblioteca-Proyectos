@@ -7,18 +7,21 @@ use App\Filament\Pages\Dashboard;
 use App\Http\Middleware\RedirigirCuentaPendiente;
 use App\Support\AvatarDeIniciales;
 use Filament\Actions\Action;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -45,7 +48,25 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('images/favicon.png'))
             ->darkMode(true)
             ->unsavedChangesAlerts()
+            // Las mismas letras que la portada, servidas desde aquí.
+            ->font('Instrument Sans', provider: LocalFontProvider::class)
+            ->renderHook(PanelsRenderHook::HEAD_START, fn (): string => Blade::render('@fonts'))
             ->colors([
+                // La claridad de los grises de Filament, con el tono del logo.
+                'gray' => [
+                    50 => 'oklch(0.985 0.003 197)',
+                    100 => 'oklch(0.967 0.005 197)',
+                    200 => 'oklch(0.92 0.008 197)',
+                    300 => 'oklch(0.871 0.011 197)',
+                    400 => 'oklch(0.705 0.016 197)',
+                    500 => 'oklch(0.552 0.018 197)',
+                    600 => 'oklch(0.442 0.018 197)',
+                    700 => 'oklch(0.37 0.018 197)',
+                    800 => 'oklch(0.274 0.018 197)',
+                    900 => 'oklch(0.21 0.018 197)',
+                    950 => 'oklch(0.141 0.014 197)',
+                ],
+
                 'primary' => [
                     50 => '#E6FAFA',
                     100 => '#C0F2F1',

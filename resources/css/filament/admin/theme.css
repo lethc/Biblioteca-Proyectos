@@ -6,6 +6,37 @@
 @source '../../../../resources/views/filament/**/*';
 @source '../../../../resources/views/components/**/*';
 
+@theme {
+    --font-titulo: 'Encode Sans Expanded', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Los títulos llevan la letra ancha del logotipo; los datos, la de lectura. */
+.tarjeta-proyecto .portada,
+.fi-wi-stats-overview-stat-value,
+.fi-header-heading,
+.fi-simple-header-heading,
+.fi-section-header-heading,
+.fi-ta-header-heading,
+.fi-modal-heading {
+    font-family: var(--font-titulo);
+    font-weight: 600;
+}
+
+/* Es más ancha que la de serie: un punto menos ocupa lo mismo. */
+.fi-header-heading {
+    font-size: var(--text-xl);
+
+    @variant sm {
+        font-size: var(--text-2xl);
+    }
+}
+
+.fi-section-header-heading,
+.fi-ta-header-heading,
+.fi-modal-heading {
+    font-size: .9375rem;
+}
+
 /* Documentación de los proyectos */
 .documento {
     overflow-wrap: anywhere;
@@ -97,6 +128,7 @@
 /* Proyectos en galería: la portada llega a los bordes de la tarjeta */
 .fi-ta-content-grid .fi-ta-record:has(.tarjeta-proyecto) {
     overflow: hidden;
+    padding-inline: 0;
 
     & .fi-ta-record-content-ctn {
         padding-top: 0;
@@ -122,6 +154,10 @@
             color: color-mix(in oklab, var(--categoria) 75%, white);
             background: color-mix(in oklab, var(--categoria) 22%, var(--gray-900));
         }
+    }
+
+    & .fi-ta-record-content-ctn > .fi-ta-actions {
+        padding-inline: 1rem;
     }
 
     /* La casilla de elegir va sobre la portada, para no quitarle ancho. */

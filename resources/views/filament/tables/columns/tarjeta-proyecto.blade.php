@@ -57,13 +57,14 @@
                 </div>
             @endif
 
-            <div class="flex items-center justify-between gap-3 text-xs text-gray-500 dark:text-gray-400">
-                <span class="flex min-w-0 items-center gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                <span class="flex max-w-full items-center gap-1.5">
                     @if ($proyecto->usuario)
                         <x-foto-persona :user="$proyecto->usuario" class="size-6 text-[0.625rem]" />
-                        <span class="truncate">
-                            {{ $proyecto->usuario->name }}@if ($proyecto->miembros_count) y {{ $proyecto->miembros_count }} más @endif
-                        </span>
+                        <span class="truncate">{{ $proyecto->usuario->name }}</span>
+                        @if ($proyecto->miembros_count)
+                            <span class="shrink-0">y {{ $proyecto->miembros_count }} más</span>
+                        @endif
                     @endif
                 </span>
 
