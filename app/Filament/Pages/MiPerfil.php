@@ -136,10 +136,10 @@ class MiPerfil extends Page implements HasForms
                                             $tecnologia->id => '
                                                 <div class="flex items-center gap-2">
                                                     <img
-                                                        src="'.$tecnologia->icon_url.'"
+                                                        src="'.e($tecnologia->icon_url).'"
                                                         class="h-4 w-4"
                                                     >
-                                                    <span>'.$tecnologia->nombre.'</span>
+                                                    <span>'.e($tecnologia->nombre).'</span>
                                                 </div>
                                             ',
                                         ];

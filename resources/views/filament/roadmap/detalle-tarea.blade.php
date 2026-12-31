@@ -160,7 +160,7 @@
         @if (filled($tarea->descripcion))
             <div class="prose dark:prose-invert max-w-none">
 
-                {!! $tarea->descripcion !!}
+                {!! str($tarea->descripcion)->sanitizeHtml() !!}
 
             </div>
         @else

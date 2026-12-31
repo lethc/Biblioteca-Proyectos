@@ -72,7 +72,7 @@
             prose-invert
             max-w-none
         ">
-                {!! $this->record->arquitectura_descripcion !!}
+                {!! str($this->record->arquitectura_descripcion)->sanitizeHtml() !!}
             </div>
         @else
             <div

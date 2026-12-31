@@ -583,7 +583,7 @@ class ProyectoEditForm
                                                 return new HtmlString(
                                                     '
                                                         <a
-                                                            href="'.$record->gantt_url.'"
+                                                            href="'.e($record->gantt_url).'"
                                                             target="_blank"
                                                             style="
                                                                 display:inline-block;

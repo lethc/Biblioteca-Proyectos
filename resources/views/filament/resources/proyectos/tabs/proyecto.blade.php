@@ -13,7 +13,7 @@
         $youtubeId = null;
 
         if ($this->record->video_url) {
-            preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&]+)/', $this->record->video_url, $matches);
+            preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/', $this->record->video_url, $matches);
 
             $youtubeId = $matches[1] ?? null;
         }
@@ -82,7 +82,7 @@
 
                                     pr-2
                                 ">
-                                {!! $this->record->objetivo !!}
+                                {!! str($this->record->objetivo)->sanitizeHtml() !!}
                             </div>
                         @else
                             <div
