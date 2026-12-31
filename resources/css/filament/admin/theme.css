@@ -37,6 +37,28 @@
     font-size: .9375rem;
 }
 
+/* Fotos del equipo: cada una pisa a la anterior, con un borde del color del fondo. */
+.fotos-equipo {
+    --fondo: white;
+
+    @variant dark {
+        --fondo: var(--gray-900);
+
+        .tarjeta-proyecto & {
+            --fondo: color-mix(in oklab, white 5%, var(--gray-900));
+        }
+    }
+
+    & > * {
+        border-radius: 9999px;
+        box-shadow: 0 0 0 2px var(--fondo);
+
+        & + * {
+            margin-inline-start: -.375rem;
+        }
+    }
+}
+
 /* Gráficos del Escritorio */
 .grafico {
     --alto: 7rem;
@@ -227,6 +249,10 @@
             align-items: baseline;
             column-gap: .75rem;
             padding-block: .125rem;
+
+            &:has(.fotos-equipo) {
+                align-items: center;
+            }
         }
 
         & > .fi-ta-cell:not(.fi-ta-selection-cell) > .fi-ta-cell-label {

@@ -40,7 +40,7 @@ test('los proyectos se ven como tarjetas con lo principal', function () {
     $this->get('/admin/proyectos')
         ->assertOk()
         ->assertSee(['Control de inventario', 'Cliente', 'Laravel', '75 %', 'Entrega 04/01/27', 'Ver como tabla'])
-        ->assertSeeTextInOrder(['Ana Torres', 'y 2 más'])
+        ->assertSeeTextInOrder(['Responsable: Ana Torres', ', con '])
         ->assertSee(route('archivos.ver', 'proyectos/imagenes/a.png'), false)
         ->assertDontSee(route('archivos.ver', 'proyectos/imagenes/b.png'), false)
         ->assertSeeText('AC');

@@ -57,16 +57,8 @@
                 </div>
             @endif
 
-            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-                <span class="flex max-w-full items-center gap-1.5">
-                    @if ($proyecto->usuario)
-                        <x-foto-persona :user="$proyecto->usuario" class="size-6 text-[0.625rem]" />
-                        <span class="truncate">{{ $proyecto->usuario->name }}</span>
-                        @if ($proyecto->miembros_count)
-                            <span class="shrink-0">y {{ $proyecto->miembros_count }} más</span>
-                        @endif
-                    @endif
-                </span>
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-xs text-gray-500 dark:text-gray-400">
+                <x-fotos-equipo :proyecto="$proyecto" />
 
                 @if ($proyecto->fecha_fin)
                     <span class="shrink-0">Entrega {{ $proyecto->fecha_fin->format('d/m/y') }}</span>

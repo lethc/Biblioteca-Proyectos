@@ -7,7 +7,7 @@
             <p class="text-sm text-gray-600 dark:text-gray-300">{{ $proyecto->descripcion }}</p>
         @endif
 
-        <div class="flex shrink-0 flex-wrap gap-2">
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
             <x-filament::badge :color="$proyecto->estado?->getColor() ?? 'gray'" :icon="$proyecto->estado?->getIcon()">
                 {{ $proyecto->estado?->getLabel() ?? 'Sin estado' }}
             </x-filament::badge>
@@ -18,15 +18,7 @@
                 </x-filament::badge>
             @endif
 
-            <x-filament::badge color="primary" icon="heroicon-m-user">
-                {{ $proyecto->usuario?->name }}
-            </x-filament::badge>
-
-            @if ($proyecto->isGrupal())
-                <x-filament::badge color="gray" icon="heroicon-m-user-group">
-                    {{ $proyecto->miembros->count() + 1 }} personas
-                </x-filament::badge>
-            @endif
+            <x-fotos-equipo :proyecto="$proyecto" class="text-sm" />
         </div>
 
     </div>

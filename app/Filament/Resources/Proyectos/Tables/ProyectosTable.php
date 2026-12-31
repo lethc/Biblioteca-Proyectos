@@ -28,10 +28,9 @@ class ProyectosTable
 
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query
-                ->with(['categoria', 'usuario'])
+                ->with(['categoria', 'usuario', 'miembros'])
                 ->when($enGaleria, fn (Builder $query) => $query
-                    ->with(['imagenes', 'tecnologias', 'roadmapItems:id,proyecto_id,estado,progreso,fecha_fin'])
-                    ->withCount('miembros')))
+                    ->with(['imagenes', 'tecnologias', 'roadmapItems:id,proyecto_id,estado,progreso,fecha_fin'])))
             ->defaultSort('created_at', 'desc')
             ->searchPlaceholder('Buscar proyectos')
             ->contentGrid($enGaleria ? ['md' => 2, 'xl' => 3] : null)
@@ -53,18 +52,13 @@ class ProyectosTable
                     ->placeholder('Sin categoría'),
 
                 TextColumn::make('usuario.name')
-                    ->label('Responsable')
+                    ->label('Equipo')
+                    ->view('filament.tables.columns.equipo')
                     ->searchable()
                     ->sortable(),
 
                 TextColumn::make('estado')
                     ->badge(),
-
-                TextColumn::make('miembros_count')
-                    ->label('Equipo')
-                    ->counts('miembros')
-                    ->badge()
-                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('fecha_inicio')
                     ->label('Inicio')

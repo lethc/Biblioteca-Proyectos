@@ -42,10 +42,17 @@
 
             @if ($proyecto->isGrupal())
                 <x-ficha.dato nombre="Equipo">
-                    <ul class="space-y-1">
-                        <li>{{ $proyecto->usuario?->name }} <span class="font-normal text-gray-500 dark:text-gray-400">(responsable)</span></li>
-                        @foreach ($proyecto->miembros->sortBy('name') as $miembro)
-                            <li>{{ $miembro->name }}</li>
+                    <ul class="space-y-2">
+                        @foreach ($proyecto->miembros->sortBy('name')->prepend($proyecto->usuario)->filter() as $persona)
+                            <li class="flex items-center gap-2">
+                                <x-foto-persona :user="$persona" class="size-7 text-[0.625rem]" />
+                                <span class="min-w-0">
+                                    {{ $persona->name }}
+                                    @if ($loop->first)
+                                        <span class="font-normal text-gray-500 dark:text-gray-400">(responsable)</span>
+                                    @endif
+                                </span>
+                            </li>
                         @endforeach
                     </ul>
                 </x-ficha.dato>
