@@ -148,7 +148,7 @@
                                     <div class="flex items-center justify-between">
 
                                         <div class="font-medium">
-                                            💻 Git Repository
+                                            💻 Repositorio Git
                                         </div>
 
                                         <div class="text-primary-400">
