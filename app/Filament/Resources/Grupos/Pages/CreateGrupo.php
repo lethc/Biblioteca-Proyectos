@@ -8,4 +8,6 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateGrupo extends CreateRecord
 {
     protected static string $resource = GrupoResource::class;
+
+    protected static ?string $title = 'Crear grupo';
 }

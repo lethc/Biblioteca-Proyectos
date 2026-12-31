@@ -37,9 +37,9 @@ class UserResource extends Resource
 
     protected static ?string $navigationLabel = 'Usuarios';
 
-    protected static ?string $modelLabel = 'Usuario';
+    protected static ?string $modelLabel = 'usuario';
 
-    protected static ?string $pluralModelLabel = 'Usuarios';
+    protected static ?string $pluralModelLabel = 'usuarios';
 
     /**
      * Ocultar el menú no basta: sin esto se entra escribiendo la dirección.

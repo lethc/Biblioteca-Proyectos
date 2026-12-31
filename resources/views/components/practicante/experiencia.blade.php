@@ -11,7 +11,7 @@
     @endphp
 
     @if (blank(trim(strip_tags($experiencia))))
-        <p class="italic text-gray-500">
+        <p class="italic text-gray-500 dark:text-gray-400">
 
             Este practicante todavía no ha registrado su experiencia.
 

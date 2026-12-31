@@ -7,7 +7,7 @@
     </h2>
 
     @if (blank($record->objetivos))
-        <p class="italic text-gray-500">
+        <p class="italic text-gray-500 dark:text-gray-400">
             Este practicante todavía no ha escrito sus objetivos.
         </p>
     @else

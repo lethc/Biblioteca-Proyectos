@@ -40,7 +40,7 @@
 
                 </div>
 
-                <span class="text-xs text-gray-500">
+                <span class="text-xs text-gray-500 dark:text-gray-400">
 
                     {{ $proyecto->estado?->getLabel() }}
 
@@ -90,7 +90,7 @@
 
         @empty
 
-            <p class="text-sm text-gray-500">
+            <p class="text-sm text-gray-500 dark:text-gray-400">
 
                 Este practicante todavía no participa en ningún proyecto.
 

@@ -12,6 +12,8 @@ class CreateProyecto extends CreateRecord
 {
     protected static string $resource = ProyectoResource::class;
 
+    protected static ?string $title = 'Crear proyecto';
+
     protected static bool $canCreateAnother = false;
 
     protected function mutateFormDataBeforeCreate(array $data): array

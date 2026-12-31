@@ -13,7 +13,7 @@
 
 @else
 
-    <span class="text-gray-500 text-sm">
+    <span class="text-gray-500 dark:text-gray-400 text-sm">
         —
     </span>
 

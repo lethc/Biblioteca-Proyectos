@@ -62,7 +62,7 @@ class ProyectosTable
                     ->toggleable(),
 
                 TextColumn::make('fecha_fin')
-                    ->label('Fin')
+                    ->label('Entrega')
                     ->date('d/m/y')
                     ->placeholder('—')
                     ->toggleable(),

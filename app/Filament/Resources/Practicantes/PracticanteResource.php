@@ -27,9 +27,9 @@ class PracticanteResource extends Resource
 
     protected static ?string $navigationLabel = 'Compañeros';
 
-    protected static ?string $modelLabel = 'Compañero';
+    protected static ?string $modelLabel = 'compañero';
 
-    protected static ?string $pluralModelLabel = 'Compañeros';
+    protected static ?string $pluralModelLabel = 'compañeros';
 
     protected static ?string $recordTitleAttribute = 'name';
 

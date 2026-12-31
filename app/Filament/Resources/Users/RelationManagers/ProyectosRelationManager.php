@@ -44,7 +44,7 @@ class ProyectosRelationManager extends RelationManager
 
                 TextColumn::make('fecha_fin')
 
-                    ->label('Fin')
+                    ->label('Entrega')
 
                     ->date(),
 
