@@ -17,7 +17,7 @@
 
         </p>
     @else
-        <div class="prose prose-invert max-w-none">
+        <div class="fi-prose max-w-none">
 
             {!! $experiencia !!}
 

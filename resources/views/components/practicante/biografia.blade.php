@@ -15,7 +15,7 @@
             Este practicante todavía no ha agregado una biografía.
         </p>
     @else
-        <div class="prose prose-invert max-w-none">
+        <div class="fi-prose max-w-none">
             {!! $bio !!}
         </div>
     @endif
