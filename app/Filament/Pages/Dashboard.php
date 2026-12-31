@@ -8,7 +8,10 @@ use App\Filament\Widgets\EstadisticasGenerales;
 use App\Filament\Widgets\MisEstadisticas;
 use App\Filament\Widgets\MisTareas;
 use App\Filament\Widgets\PrimerosPasos;
+use App\Filament\Widgets\ProximasEntregas;
+use App\Filament\Widgets\ProyectosPorCategoria;
 use App\Filament\Widgets\TareasPendientes;
+use App\Filament\Widgets\TareasPorEstado;
 use App\Filament\Widgets\UltimosProyectos;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Support\Icons\Heroicon;
@@ -36,7 +39,10 @@ class Dashboard extends BaseDashboard
             CuentasPorAprobar::class,
             PrimerosPasos::class,
             EstadisticasGenerales::class,
+            ProximasEntregas::class,
             TareasPendientes::class,
+            TareasPorEstado::class,
+            ProyectosPorCategoria::class,
             UltimosProyectos::class,
             MisEstadisticas::class,
             MisTareas::class,

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Estado;
+use App\Enums\Plazo;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -127,6 +128,22 @@ class RoadmapItem extends Model
     public function scopeAtrasadas(Builder $query): void
     {
         $query->abiertas()->whereDate('fecha_fin', '<', self::hoy());
+    }
+
+    public function scopeConPlazo(Builder $query, Plazo $plazo): void
+    {
+        if ($plazo === Plazo::Atrasada) {
+            $query->atrasadas();
+
+            return;
+        }
+
+        [$desde, $hasta] = $plazo->limites();
+
+        $query
+            ->when($desde, fn (Builder $query) => $query->whereDate('fecha_fin', '>=', $desde))
+            ->when($hasta, fn (Builder $query) => $query->whereDate('fecha_fin', '<=', $hasta))
+            ->when(! $desde && ! $hasta, fn (Builder $query) => $query->whereNull('fecha_fin'));
     }
 
     /**

@@ -128,7 +128,7 @@ test('se pueden filtrar las tareas atrasadas', function () {
     $this->actingAs($this->jefe);
 
     Livewire::test(Seguimiento::class)
-        ->filterTable('atrasadas')
+        ->filterTable('entrega', 'atrasada')
         ->assertCanSeeTableRecords([$atrasada])
         ->assertCanNotSeeTableRecords([$hoy, $cancelada]);
 

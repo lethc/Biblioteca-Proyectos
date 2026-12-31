@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\Estado;
+use App\Enums\Plazo;
 use App\Filament\Actions\NuevaTareaAction;
 use App\Filament\Actions\VerTareaAction;
 use App\Filament\Columns\EntregaColumn;
@@ -16,12 +17,12 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Url;
 use UnitEnum;
 
 /**
@@ -30,6 +31,10 @@ use UnitEnum;
 class Seguimiento extends Page implements HasTable
 {
     use InteractsWithTable;
+
+    /** En la dirección, para que los gráficos del Escritorio abran la lista ya filtrada. */
+    #[Url(as: 'filters')]
+    public ?array $tableFilters = null;
 
     protected string $view = 'filament.pages.seguimiento';
 
@@ -148,10 +153,12 @@ class Seguimiento extends Page implements HasTable
                         ->pluck('name', 'id'))
                     ->searchable(),
 
-                Filter::make('atrasadas')
-                    ->label('Solo atrasadas')
-                    ->query(fn (Builder $query) => $query->atrasadas())
-                    ->toggle(),
+                SelectFilter::make('entrega')
+                    ->options(Plazo::class)
+                    ->query(fn (Builder $query, array $data) => $query->when(
+                        Plazo::tryFrom($data['value'] ?? ''),
+                        fn (Builder $query, Plazo $plazo) => $query->conPlazo($plazo),
+                    )),
             ])
             ->recordAction('view')
             ->recordActions([VerTareaAction::make()])
