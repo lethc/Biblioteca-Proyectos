@@ -10,7 +10,7 @@
 
         <img
             src="{{ $avatar }}"
-            class="h-11 w-11 rounded-full object-cover border border-gray-700"
+            class="h-11 w-11 rounded-full object-cover border border-gray-300 dark:border-gray-700"
         >
 
     @else
@@ -24,8 +24,8 @@
                 justify-center
                 rounded-full
                 border
-                border-gray-700
-                bg-gray-900
+                border-gray-300 dark:border-gray-700
+                bg-gray-100 dark:bg-gray-900
                 text-sm
                 font-semibold
             "

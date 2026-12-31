@@ -37,15 +37,15 @@
              </x-slot>
 
              <div class="grid gap-6 lg:grid-cols-3">
-                 <div class="rounded-xl border border-gray-800 p-6">
+                 <div class="rounded-xl border border-gray-200 dark:border-gray-800 p-6">
 
-                     <div class="text-sm text-gray-400 mb-2">
+                     <div class="text-sm text-gray-500 dark:text-gray-400 mb-2">
                          Repositorio principal
                      </div>
 
                      @if ($this->record->repositorio_url)
                          <a href="{{ $this->record->repositorio_url }}" target="_blank"
-                             class="text-primary-400 hover:underline">
+                             class="text-primary-600 dark:text-primary-400 hover:underline">
                              💻 Abrir repositorio →
                          </a>
                      @else
@@ -61,7 +61,7 @@
                          class="
                             rounded-xl
                             border
-                            border-gray-800
+                            border-gray-200 dark:border-gray-800
                             overflow-hidden
                         ">
                          @if ($this->record->imagenes->count())
@@ -118,7 +118,7 @@
                                      class="
                                         rounded-lg
                                         border
-                                        border-gray-800
+                                        border-gray-200 dark:border-gray-800
 
                                         h-32
                                         w-full
@@ -137,7 +137,7 @@
                      </div>
                  @endif
 
-                 <div class="rounded-xl border border-gray-800 p-6">
+                 <div class="rounded-xl border border-gray-200 dark:border-gray-800 p-6">
 
                      <h3 class="font-semibold mb-4">
                          📺 YouTube
@@ -157,7 +157,7 @@
                                 rounded-lg
 
                                 border
-                                border-gray-700
+                                border-gray-300 dark:border-gray-700
 
                                 py-2
 
@@ -177,7 +177,7 @@
                              rounded-xl
                              border-2
                              border-dashed
-                             border-gray-700
+                             border-gray-300 dark:border-gray-700
 
                              flex
                              items-center
@@ -191,7 +191,7 @@
                      @endif
 
                  </div>
-                 <div class="rounded-xl border border-gray-800 p-6">
+                 <div class="rounded-xl border border-gray-200 dark:border-gray-800 p-6">
 
                      <h3 class="font-semibold mb-4">
                          🎬 Video Local
@@ -213,7 +213,7 @@
                                 rounded-lg
 
                                 border
-                                border-gray-700
+                                border-gray-300 dark:border-gray-700
 
                                 py-2
 
@@ -233,7 +233,7 @@
                              rounded-xl
                              border-2
                              border-dashed
-                             border-gray-700
+                             border-gray-300 dark:border-gray-700
 
                              flex
                              items-center

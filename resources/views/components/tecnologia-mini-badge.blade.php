@@ -16,7 +16,7 @@
         text-xs
         font-medium
 
-        text-primary-300
+        text-primary-700 dark:text-primary-300
     "
 >
     {{ $tecnologia->nombre }}

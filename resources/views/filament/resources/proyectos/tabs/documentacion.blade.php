@@ -55,9 +55,9 @@
         <div class="grid gap-6 md:grid-cols-3">
 
             {{-- Wiki --}}
-            <div class="rounded-xl border border-gray-800">
+            <div class="rounded-xl border border-gray-200 dark:border-gray-800">
 
-                <div class="border-b border-gray-800 p-4 font-semibold ">
+                <div class="border-b border-gray-200 dark:border-gray-800 p-4 font-semibold ">
                     Wiki
                 </div>
 
@@ -65,7 +65,7 @@
 
                     @if ($this->record->wiki_url)
                         <a href="{{ $this->record->wiki_url }}" target="_blank"
-                            class="text-primary-400 hover:underline">
+                            class="text-primary-600 dark:text-primary-400 hover:underline">
                             Abrir Wiki →
                         </a>
                     @else
@@ -74,7 +74,7 @@
                         rounded-lg
                         border-2
                         border-dashed
-                        border-gray-700
+                        border-gray-300 dark:border-gray-700
                         p-6
                         text-center
                         text-gray-500
@@ -91,9 +91,9 @@
                 </div>
 
             </div>
-            <div class="rounded-xl border border-gray-800">
+            <div class="rounded-xl border border-gray-200 dark:border-gray-800">
 
-                <div class="border-b border-gray-800 p-4 font-semibold">
+                <div class="border-b border-gray-200 dark:border-gray-800 p-4 font-semibold">
                     Manual Técnico
                 </div>
 
@@ -101,7 +101,7 @@
 
                     @if ($this->record->manual_tecnico)
                         <a href="{{ route('archivos.ver', $this->record->manual_tecnico) }}" target="_blank"
-                            class="text-primary-400 hover:underline">
+                            class="text-primary-600 dark:text-primary-400 hover:underline">
                             Descargar →
                         </a>
                     @else
@@ -110,7 +110,7 @@
                         rounded-lg
                         border-2
                         border-dashed
-                        border-gray-700
+                        border-gray-300 dark:border-gray-700
                         p-6
                         text-center
                         text-gray-500
@@ -127,9 +127,9 @@
                 </div>
 
             </div>
-            <div class="rounded-xl border border-gray-800">
+            <div class="rounded-xl border border-gray-200 dark:border-gray-800">
 
-                <div class="border-b border-gray-800 p-4 font-semibold">
+                <div class="border-b border-gray-200 dark:border-gray-800 p-4 font-semibold">
                     Manual Usuario
                 </div>
 
@@ -137,7 +137,7 @@
 
                     @if ($this->record->manual_usuario)
                         <a href="{{ route('archivos.ver', $this->record->manual_usuario) }}" target="_blank"
-                            class="text-primary-400 hover:underline">
+                            class="text-primary-600 dark:text-primary-400 hover:underline">
                             Descargar →
                         </a>
                     @else
@@ -146,7 +146,7 @@
                         rounded-lg
                         border-2
                         border-dashed
-                        border-gray-700
+                        border-gray-300 dark:border-gray-700
                         p-6
                         text-center
                         text-gray-500

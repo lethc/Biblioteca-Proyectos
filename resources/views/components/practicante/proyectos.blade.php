@@ -11,8 +11,8 @@
                 class="
                     rounded-xl
                     border
-                    border-gray-800
-                    bg-gray-900/40
+                    border-gray-200 dark:border-gray-800
+                    bg-gray-50 dark:bg-gray-900/40
                     p-6
                 ">
 
@@ -31,7 +31,7 @@
                         class="
                             rounded-lg
                             p-2
-                            text-primary-400
+                            text-primary-600 dark:text-primary-400
                             transition
                             hover:bg-primary-500/10
                         ">
@@ -58,7 +58,7 @@
                                 py-1
                                 text-xs
                                 font-medium
-                                text-emerald-400
+                                text-emerald-700 dark:text-emerald-400
                             ">
                             Responsable
                         </span>
@@ -73,7 +73,7 @@
                                 py-1
                                 text-xs
                                 font-medium
-                                text-sky-400
+                                text-sky-700 dark:text-sky-400
                             ">
                             Miembro
                         </span>
@@ -81,7 +81,7 @@
 
                 </div>
 
-                <p class="mt-3 text-sm text-gray-400">
+                <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">
 
                     {{ \Illuminate\Support\Str::limit($proyecto->descripcion ?: 'Sin descripción.', 120) }}
 

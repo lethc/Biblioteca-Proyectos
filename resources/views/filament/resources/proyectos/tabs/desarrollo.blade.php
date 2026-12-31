@@ -38,7 +38,7 @@
                     @if ($this->record->tipo === 'grupal')
                         <div class="flex justify-between">
 
-                            <span class="text-gray-400">
+                            <span class="text-gray-500 dark:text-gray-400">
                                 Responsable
                             </span>
 
@@ -51,10 +51,10 @@
 
                     @if ($this->record->frontend_repo_url)
                         <a href="{{ $this->record->frontend_repo_url }}" target="_blank"
-                            class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
+                            class="flex justify-between rounded-lg border border-gray-200 dark:border-gray-800 px-3 py-2 hover:border-primary-500">
                             <span>Repositorio</span>
 
-                            <span class="text-primary-400">
+                            <span class="text-primary-600 dark:text-primary-400">
                                 Abrir
                             </span>
 
@@ -63,10 +63,10 @@
 
                     @if ($this->record->frontend_docs_url)
                         <a href="{{ $this->record->frontend_docs_url }}" target="_blank"
-                            class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
+                            class="flex justify-between rounded-lg border border-gray-200 dark:border-gray-800 px-3 py-2 hover:border-primary-500">
                             <span>Documentación</span>
 
-                            <span class="text-primary-400">
+                            <span class="text-primary-600 dark:text-primary-400">
                                 Abrir
                             </span>
 
@@ -79,7 +79,7 @@
                             rounded-lg
                             border-2
                             border-dashed
-                            border-gray-700
+                            border-gray-300 dark:border-gray-700
 
                             p-6
 
@@ -123,7 +123,7 @@
                     @if ($this->record->tipo === 'grupal')
                         <div class="flex justify-between">
 
-                            <span class="text-gray-400">
+                            <span class="text-gray-500 dark:text-gray-400">
                                 Responsable
                             </span>
 
@@ -136,10 +136,10 @@
 
                     @if ($this->record->backend_repo_url)
                         <a href="{{ $this->record->backend_repo_url }}" target="_blank"
-                            class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
+                            class="flex justify-between rounded-lg border border-gray-200 dark:border-gray-800 px-3 py-2 hover:border-primary-500">
                             <span>Repositorio</span>
 
-                            <span class="text-primary-400">
+                            <span class="text-primary-600 dark:text-primary-400">
                                 Abrir
                             </span>
 
@@ -148,10 +148,10 @@
 
                     @if ($this->record->backend_docs_url)
                         <a href="{{ $this->record->backend_docs_url }}" target="_blank"
-                            class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
+                            class="flex justify-between rounded-lg border border-gray-200 dark:border-gray-800 px-3 py-2 hover:border-primary-500">
                             <span>Documentación</span>
 
-                            <span class="text-primary-400">
+                            <span class="text-primary-600 dark:text-primary-400">
                                 Abrir
                             </span>
 
@@ -164,7 +164,7 @@
                                 rounded-lg
                                 border-2
                                 border-dashed
-                                border-gray-700
+                                border-gray-300 dark:border-gray-700
 
                                 p-6
 

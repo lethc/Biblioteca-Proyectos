@@ -39,14 +39,14 @@
                             justify-between
                             rounded-lg
                             border
-                            border-gray-800
+                            border-gray-200 dark:border-gray-800
                             px-3
                             py-2
                             hover:border-primary-500
                         ">
                         <span>🗄️ Modelo ER</span>
 
-                        <span class="text-primary-400">
+                        <span class="text-primary-600 dark:text-primary-400">
                             Abrir
                         </span>
                     </a>
@@ -56,7 +56,7 @@
                     rounded-lg
                     border-2
                     border-dashed
-                    border-gray-700
+                    border-gray-300 dark:border-gray-700
                     p-6
                     text-center
                     text-gray-500
@@ -81,14 +81,14 @@
                             justify-between
                             rounded-lg
                             border
-                            border-gray-800
+                            border-gray-200 dark:border-gray-800
                             px-3
                             py-2
                             hover:border-primary-500
                         ">
                         <span>📚 Documentación BD</span>
 
-                        <span class="text-primary-400">
+                        <span class="text-primary-600 dark:text-primary-400">
                             Abrir
                         </span>
                     </a>
@@ -98,7 +98,7 @@
                             rounded-lg
                             border-2
                             border-dashed
-                            border-gray-700
+                            border-gray-300 dark:border-gray-700
                             p-6
                             text-center
                             text-gray-500
@@ -136,7 +136,7 @@
                     rounded-xl
                     border-2
                     border-dashed
-                    border-gray-700
+                    border-gray-300 dark:border-gray-700
                     p-8
                     text-center
                     text-gray-500

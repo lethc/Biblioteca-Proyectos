@@ -24,7 +24,7 @@
             py-1
             text-sm
             font-medium
-            text-emerald-400
+            text-emerald-700 dark:text-emerald-400
             transition
             hover:bg-emerald-500/20
         "

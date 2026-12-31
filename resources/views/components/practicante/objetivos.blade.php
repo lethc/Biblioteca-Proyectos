@@ -17,7 +17,7 @@
                     @if ($objetivo['cumplido'] ?? false)
                         <x-heroicon-s-check-circle class="mt-0.5 h-5 w-5 shrink-0 text-success-600 dark:text-success-400" aria-hidden="true" />
                     @else
-                        <x-heroicon-o-minus-circle class="mt-0.5 h-5 w-5 shrink-0 text-gray-400" aria-hidden="true" />
+                        <x-heroicon-o-minus-circle class="mt-0.5 h-5 w-5 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                     @endif
                     <span>
                         {{ $objetivo['texto'] }}

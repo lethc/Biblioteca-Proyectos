@@ -1,7 +1,7 @@
 {{-- Tecnología --}}
 <div>
 
-    <h3 class="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-400">
+    <h3 class="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
         Tecnologías
     </h3>
 
@@ -15,7 +15,7 @@
                     gap-1.5
                     rounded-md
                     border
-                    border-gray-700
+                    border-gray-300 dark:border-gray-700
                     px-2.5
                     py-1.5
                 ">

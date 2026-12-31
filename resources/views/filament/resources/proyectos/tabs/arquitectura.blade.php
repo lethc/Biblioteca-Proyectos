@@ -16,7 +16,7 @@
 
             rounded-xl
             border
-            border-gray-800
+            border-gray-200 dark:border-gray-800
 
             p-4
 
@@ -27,7 +27,7 @@
                     🏗️ Diagrama de arquitectura
                 </span>
 
-                <span class="text-primary-400">
+                <span class="text-primary-600 dark:text-primary-400">
                     Abrir →
                 </span>
 
@@ -46,7 +46,7 @@
 
                     rounded-xl
                     border
-                    border-gray-800
+                    border-gray-200 dark:border-gray-800
 
                     p-4
                 ">
@@ -55,7 +55,7 @@
                 </span>
 
                 <a href="{{ route('archivos.ver', $this->record->arquitectura_archivo) }}" target="_blank"
-                    class="text-primary-400">
+                    class="text-primary-600 dark:text-primary-400">
                     Abrir →
                 </a>
 
@@ -69,7 +69,7 @@
             mt-6
 
             prose
-            prose-invert
+            dark:prose-invert
             max-w-none
         ">
                 {!! str($this->record->arquitectura_descripcion)->sanitizeHtml() !!}
@@ -82,7 +82,7 @@
                     rounded-xl
                     border-2
                     border-dashed
-                    border-gray-700
+                    border-gray-300 dark:border-gray-700
 
                     p-10
 

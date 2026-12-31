@@ -25,8 +25,8 @@
                                 justify-center
                                 rounded-full
                                 border
-                                border-gray-700
-                                bg-gray-900
+                                border-gray-300 dark:border-gray-700
+                                bg-gray-100 dark:bg-gray-900
                                 text-5xl
                                 font-bold
                             ">
@@ -44,14 +44,14 @@
                         </h2>
 
                         @if ($record->grupo)
-                            <p class="mt-2 text-sm text-gray-400">
+                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
 
                                 {{ $record->grupo->nombre }}
 
                             </p>
                         @endif
 
-                        <div class="mt-6 flex items-center gap-2 text-sm text-gray-400">
+                        <div class="mt-6 flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
 
                             <x-heroicon-o-envelope class="h-4 w-4" />
 
@@ -61,10 +61,10 @@
                         @if ($record->telefono)
                             <div class="mt-3 flex items-center gap-2">
 
-                                <x-heroicon-o-phone class="h-4 w-4 text-emerald-400" />
+                                <x-heroicon-o-phone class="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
 
                                 <a href="https://wa.me/{{ preg_replace('/\D/', '', $record->telefono) }}"
-                                    target="_blank" class="text-sm text-emerald-400 hover:underline">
+                                    target="_blank" class="text-sm text-emerald-700 dark:text-emerald-400 hover:underline">
                                     {{ $record->telefono }}
                                 </a>
 
@@ -74,10 +74,10 @@
                         @if ($record->github_url)
                             <div class="mt-3 flex items-center gap-2">
 
-                                <x-heroicon-o-code-bracket class="h-4 w-4 text-gray-400" />
+                                <x-heroicon-o-code-bracket class="h-4 w-4 text-gray-500 dark:text-gray-400" />
 
                                 <a href="{{ $record->github_url }}" target="_blank"
-                                    class="text-sm text-primary-400 hover:underline">
+                                    class="text-sm text-primary-600 dark:text-primary-400 hover:underline">
                                     GitHub
                                 </a>
 
@@ -88,12 +88,12 @@
                     </div>
 
 
-                    <div class="border-t border-gray-800 pt-8">
+                    <div class="border-t border-gray-200 dark:border-gray-800 pt-8">
 
                         {{-- Tecnología --}}
                         <div>
 
-                            <h3 class="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-400">
+                            <h3 class="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                                 Tecnologías
                             </h3>
 
@@ -107,7 +107,7 @@
                                             gap-1.5
                                             rounded-md
                                             border
-                                            border-gray-700
+                                            border-gray-300 dark:border-gray-700
                                             px-2.5
                                             py-1.5
                                         ">
@@ -215,8 +215,8 @@
                         class="
                             rounded-xl
                             border
-                            border-gray-800
-                            bg-gray-900/40
+                            border-gray-200 dark:border-gray-800
+                            bg-gray-50 dark:bg-gray-900/40
                             p-6
                         ">
 
@@ -233,7 +233,7 @@
                                     class="
                                         rounded-lg
                                         p-2
-                                        text-primary-400
+                                        text-primary-600 dark:text-primary-400
                                         transition
                                         hover:bg-primary-500/10
                                     "
@@ -245,7 +245,7 @@
                                     class="
                                         rounded-lg
                                         p-2
-                                        text-primary-400
+                                        text-primary-600 dark:text-primary-400
                                         transition
                                         hover:bg-primary-500/10
                                     ">
@@ -273,7 +273,7 @@
                                         py-1
                                         text-xs
                                         font-medium
-                                        text-emerald-400
+                                        text-emerald-700 dark:text-emerald-400
                                     ">
                                     Responsable
                                 </span>
@@ -288,7 +288,7 @@
                                         py-1
                                         text-xs
                                         font-medium
-                                        text-sky-400
+                                        text-sky-700 dark:text-sky-400
                                     ">
                                     Miembro
                                 </span>
@@ -296,7 +296,7 @@
 
                         </div>
 
-                        <p class="mt-3 text-sm text-gray-400">
+                        <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">
 
                             {{ \Illuminate\Support\Str::limit($proyecto->descripcion ?: 'Sin descripción.', 120) }}
 

@@ -25,10 +25,10 @@
                 {{-- PRODUCCION --}}
                 @if ($this->record->deploy_produccion)
                     <a href="{{ $this->record->deploy_produccion }}" target="_blank"
-                        class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
+                        class="flex justify-between rounded-lg border border-gray-200 dark:border-gray-800 px-3 py-2 hover:border-primary-500">
                         <span>🚀 Producción</span>
 
-                        <span class="text-primary-400">
+                        <span class="text-primary-600 dark:text-primary-400">
                             Abrir
                         </span>
 
@@ -38,10 +38,10 @@
                 {{-- DESARROLLO --}}
                 @if ($this->record->deploy_desarrollo)
                     <a href="{{ $this->record->deploy_desarrollo }}" target="_blank"
-                        class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
+                        class="flex justify-between rounded-lg border border-gray-200 dark:border-gray-800 px-3 py-2 hover:border-primary-500">
                         <span>🛠 Desarrollo</span>
 
-                        <span class="text-primary-400">
+                        <span class="text-primary-600 dark:text-primary-400">
                             Abrir
                         </span>
 
@@ -51,10 +51,10 @@
                 {{-- QA (Quality Assurance) --}}
                 @if ($this->record->deploy_qa)
                     <a href="{{ $this->record->deploy_qa }}" target="_blank"
-                        class="flex justify-between rounded-lg border border-gray-800 px-3 py-2 hover:border-primary-500">
+                        class="flex justify-between rounded-lg border border-gray-200 dark:border-gray-800 px-3 py-2 hover:border-primary-500">
                         <span>🧪 QA</span>
 
-                        <span class="text-primary-400">
+                        <span class="text-primary-600 dark:text-primary-400">
                             Abrir
                         </span>
 
@@ -69,7 +69,7 @@
                             rounded-lg
                             border-2
                             border-dashed
-                            border-gray-700
+                            border-gray-300 dark:border-gray-700
 
                             p-6
 

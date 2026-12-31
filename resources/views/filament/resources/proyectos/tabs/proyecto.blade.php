@@ -46,20 +46,6 @@
                             Objetivo del proyecto
                         </x-slot>
 
-                        {{--
-                        <div
-                            class="
-                                prose
-                                prose-invert
-                                max-w-none
-                                prose-headings:text-white
-                                prose-p:text-gray-300
-                                prose-strong:text-white
-                                prose-li:text-gray-300
-                                prose-a:text-primary-400
-                            ">
-                            --}}
-
                         @if ($this->record->tiene_objetivo)
                             <div
                                 class="
@@ -68,14 +54,11 @@
                                     max-h-[40rem]
 
                                     prose
-                                    prose-invert
+                                    dark:prose-invert
                                     max-w-none
 
-                                    prose-headings:text-white
-                                    prose-p:text-gray-300
-                                    prose-strong:text-white
-                                    prose-li:text-gray-300
-                                    prose-a:text-primary-400
+                                    prose-a:text-primary-600
+                                    dark:prose-a:text-primary-400
 
                                     pr-2
                                 ">
@@ -133,7 +116,7 @@
                                         block
                                         rounded-xl
                                         border
-                                        border-gray-800
+                                        border-gray-200 dark:border-gray-800
 
                                         p-4
 
@@ -151,7 +134,7 @@
                                             💻 Repositorio Git
                                         </div>
 
-                                        <div class="text-primary-400">
+                                        <div class="text-primary-600 dark:text-primary-400">
                                             Abrir →
                                         </div>
 
@@ -167,7 +150,7 @@
                                     @click=" currentImage = 0; openImage = true; ">
                             @else
                                 <div
-                                    class=" h-56 rounded-xl border-2 border-dashed border-gray-700 flex flex-col items-center justify-center text-center text-gray-500 ">
+                                    class=" h-56 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-700 flex flex-col items-center justify-center text-center text-gray-500 ">
                                     <div class="text-4xl mb-2">
                                         🖼️
                                     </div>
@@ -196,7 +179,7 @@
                                                     rounded-lg
                                                     object-cover
                                                     border
-                                                    border-gray-700
+                                                    border-gray-300 dark:border-gray-700
                                                     cursor-pointer
                                                     hover:border-primary-500
                                                 ">
@@ -211,7 +194,7 @@
                                         rounded-lg
                                         border
                                         border-dashed
-                                        border-gray-700
+                                        border-gray-300 dark:border-gray-700
                                         p-3
                                         text-center
                                         text-sm
@@ -225,16 +208,16 @@
 
                             {{-- TABS MULTIMEDIA --}}
 
-                            <div class="rounded-xl border border-gray-800 overflow-hidden">
+                            <div class="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
 
                                 {{-- Cabecera tabs --}}
-                                <div class="flex border-b border-gray-800">
+                                <div class="flex border-b border-gray-200 dark:border-gray-800">
 
                                     <button class="flex-1 px-3 py-2 text-sm"
                                         :class="mediaTab === 'youtube'
                                             ?
                                             'bg-primary-600 text-white' :
-                                            'text-gray-400'"
+                                            'text-gray-500 dark:text-gray-400'"
                                         @click="mediaTab = 'youtube'">
                                         📺 YouTube
                                     </button>
@@ -243,7 +226,7 @@
                                         :class="mediaTab === 'local'
                                             ?
                                             'bg-primary-600 text-white' :
-                                            'text-gray-400'"
+                                            'text-gray-500 dark:text-gray-400'"
                                         @click="mediaTab = 'local'">
                                         🎬 Video Local
                                     </button>
@@ -270,7 +253,7 @@
                                                     w-full
                                                     rounded-lg
                                                     border
-                                                    border-gray-700
+                                                    border-gray-300 dark:border-gray-700
                                                     py-2
                                                     hover:border-primary-500
                                                 "
@@ -289,7 +272,7 @@
                                                     rounded-xl
                                                     border-2
                                                     border-dashed
-                                                    border-gray-700
+                                                    border-gray-300 dark:border-gray-700
 
                                                     flex
                                                     flex-col
@@ -333,7 +316,7 @@
                                                     w-full
                                                     rounded-lg
                                                     border
-                                                    border-gray-700
+                                                    border-gray-300 dark:border-gray-700
                                                     py-2
                                                     hover:border-primary-500
                                                 "
@@ -352,7 +335,7 @@
                                                     rounded-xl
                                                     border-2
                                                     border-dashed
-                                                    border-gray-700
+                                                    border-gray-300 dark:border-gray-700
 
                                                     flex
                                                     flex-col
@@ -516,7 +499,7 @@
                                 {{-- Frontend --}}
                                 @if ($this->record->frontendTecnologias->count())
                                     <div>
-                                        <div class="text-xs text-gray-400 mb-2">
+                                        <div class="text-xs text-gray-500 dark:text-gray-400 mb-2">
                                             💻 Frontend
                                         </div>
                                         <div class="flex flex-wrap gap-2">
@@ -530,7 +513,7 @@
                                 {{-- Backend --}}
                                 @if ($this->record->backendTecnologias->count())
                                     <div>
-                                        <div class="text-xs text-gray-400 mb-2">
+                                        <div class="text-xs text-gray-500 dark:text-gray-400 mb-2">
                                             ⚙️ Backend
                                         </div>
                                         <div class="flex flex-wrap gap-2">
@@ -545,7 +528,7 @@
                                 {{-- Database --}}
                                 @if ($this->record->databaseTecnologias->count())
                                     <div>
-                                        <div class="text-xs text-gray-400 mb-2">
+                                        <div class="text-xs text-gray-500 dark:text-gray-400 mb-2">
                                             🗄️ Base de datos
                                         </div>
                                         <div class="flex flex-wrap gap-2">
@@ -559,7 +542,7 @@
                                 {{-- Infraestructura --}}
                                 @if ($this->record->infraestructuraTecnologias->count())
                                     <div>
-                                        <div class="text-xs text-gray-400 mb-2">
+                                        <div class="text-xs text-gray-500 dark:text-gray-400 mb-2">
                                             ☁️ Infraestructura
                                         </div>
                                         <div class="flex flex-wrap gap-2">
