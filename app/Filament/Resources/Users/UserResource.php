@@ -41,6 +41,14 @@ class UserResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Practicantes';
 
+    /**
+     * Ocultar el menú no basta: sin esto se entra escribiendo la dirección.
+     */
+    public static function canAccess(): bool
+    {
+        return Auth::user()?->hasRole('admin') ?? false;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return UserForm::configure($schema);
