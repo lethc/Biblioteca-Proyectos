@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Filament\Actions\Action;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -25,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->protegerFormularios();
 
         // Los formularios muestran los archivos con la misma dirección, que exige sesión.
         Storage::disk('archivos')->buildTemporaryUrlsUsing(
@@ -52,5 +54,20 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Un clic fuera o la tecla Escape cerraban la ventana y se perdía lo escrito.
+     * Si hay un formulario, solo se cierra con sus botones.
+     */
+    protected function protegerFormularios(): void
+    {
+        $seEscribe = fn (Action $action): bool => ! $action->isSchemaDisabled()
+            && $action->getLivewire()->mountedActionHasSchema($action);
+
+        Action::configureUsing(fn (Action $action) => $action
+            ->closeModalByClickingAway(fn (Action $action) => ! $seEscribe($action))
+            ->closeModalByEscaping(fn (Action $action) => ! $seEscribe($action))
+            ->unsavedChangesAlert(fn (Action $action) => $seEscribe($action)));
     }
 }

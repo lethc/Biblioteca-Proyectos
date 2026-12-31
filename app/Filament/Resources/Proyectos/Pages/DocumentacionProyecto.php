@@ -120,8 +120,6 @@ class DocumentacionProyecto extends Page
                 ->schema(fn () => $this->campos())
                 ->slideOver()
                 ->modalWidth('5xl')
-                ->closeModalByClickingAway(false)
-                ->closeModalByEscaping(false)
                 ->modalSubmitActionLabel('Crear página')
                 ->action(function (array $data): void {
                     $pagina = $this->record->paginas()->create($data);
@@ -151,8 +149,6 @@ class DocumentacionProyecto extends Page
             })
             ->slideOver()
             ->modalWidth('5xl')
-            ->closeModalByClickingAway(false)
-            ->closeModalByEscaping(false)
             ->modalSubmitActionLabel('Guardar')
             ->action(function (array $data, Action $action): void {
                 $pagina = $this->paginaActual();

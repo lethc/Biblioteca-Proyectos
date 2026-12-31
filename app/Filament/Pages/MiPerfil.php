@@ -12,6 +12,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
+use Filament\Pages\Concerns\HasUnsavedDataChangesAlert;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Auth;
 
 class MiPerfil extends Page implements HasForms
 {
+    use HasUnsavedDataChangesAlert;
     use InteractsWithForms;
 
     protected string $view = 'filament.pages.mi-perfil';
@@ -189,6 +191,8 @@ class MiPerfil extends Page implements HasForms
         $user->tecnologias()->sync(
             $validados['tecnologias'] ?? []
         );
+
+        $this->rememberData();
 
         Notification::make()
             ->title('Perfil actualizado')

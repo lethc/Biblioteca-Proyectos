@@ -67,3 +67,11 @@ test('no se crean en producción', function () {
 
     expect(User::count())->toBe(0);
 });
+
+test('los textos de prueba están como los guarda el editor', function () {
+    // Si no, el editor los reescribe al abrirlos y la página avisa de cambios que nadie ha hecho.
+    $this->artisan('datos:prueba')->assertSuccessful();
+
+    expect(Proyecto::where('objetivo', 'like', '%<li>%')->pluck('objetivo'))->not->toBeEmpty()
+        ->each->not->toMatch('/<li>(?!<p>)/');
+});

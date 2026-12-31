@@ -42,6 +42,7 @@ class AdminPanelProvider extends PanelProvider
             ->darkModeBrandLogo(asset('images/logo-devioz.webp'))
             ->favicon(asset('images/favicon.png'))
             ->darkMode(true)
+            ->unsavedChangesAlerts()
             ->colors([
                 'primary' => [
                     50 => '#E6FAFA',

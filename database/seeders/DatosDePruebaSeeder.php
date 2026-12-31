@@ -157,7 +157,7 @@ class DatosDePruebaSeeder extends Seeder
                 'grupo_id' => $grupo ? $grupos[$grupo]->id : null,
                 'bio' => $bio ? self::textoDelEditor("<p>{$bio}</p>") : null,
                 'experiencia' => $bio
-                    ? self::textoDelEditor('<ul><li>Proyectos de clase</li><li>Prácticas en Devioz</li></ul>')
+                    ? self::textoDelEditor('<ul><li><p>Proyectos de clase</p></li><li><p>Prácticas en Devioz</p></li></ul>')
                     : null,
                 'objetivos' => collect($objetivos)
                     ->map(fn (bool $cumplido, string $texto) => compact('texto', 'cumplido'))
@@ -183,7 +183,7 @@ class DatosDePruebaSeeder extends Seeder
         $biblioteca = $this->proyecto('ana', ['luis', 'marta'], [
             'nombre' => 'Biblioteca digital',
             'descripcion' => 'Préstamos y devoluciones de los libros de una biblioteca.',
-            'objetivo' => '<ul><li>Saber en todo momento quién tiene cada libro.</li><li>Avisar antes de que venza un préstamo.</li></ul>',
+            'objetivo' => '<ul><li><p>Saber en todo momento quién tiene cada libro.</p></li><li><p>Avisar antes de que venza un préstamo.</p></li></ul>',
             'estado' => Estado::EnProgreso,
             'arquitectura_descripcion' => '<p>Una sola aplicación Laravel, con las pantallas en Livewire.</p>',
             'repositorio_url' => 'https://example.com/biblioteca-digital',
