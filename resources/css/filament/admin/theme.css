@@ -6,6 +6,57 @@
 @source '../../../../resources/views/filament/**/*';
 @source '../../../../resources/views/components/**/*';
 
+/* Documentación de los proyectos */
+.documento {
+    overflow-wrap: anywhere;
+
+    & :is(code, blockquote p)::before,
+    & :is(code, blockquote p)::after {
+        content: none !important;
+    }
+
+    & :not(pre) > code,
+    & pre {
+        border-radius: .375rem;
+        background: color-mix(in oklab, currentColor 9%, transparent);
+    }
+
+    & :not(pre) > code {
+        padding: .125rem .375rem;
+    }
+
+    & pre {
+        padding: .875rem 1rem;
+        overflow-x: auto;
+        overflow-wrap: normal;
+    }
+
+    & blockquote {
+        font-style: normal;
+    }
+
+    & table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    & li:has(> input[type='checkbox']) {
+        list-style: none;
+        margin-inline-start: -1.25rem;
+    }
+
+    & input[type='checkbox'] {
+        margin-inline-end: .5rem;
+        vertical-align: -.125rem;
+    }
+
+    & img {
+        max-width: 100%;
+        height: auto;
+        border-radius: .5rem;
+    }
+}
+
 /* cambiar tamaño logo */
 .fi-logo {
     height: 48px !important;
