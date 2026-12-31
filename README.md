@@ -62,6 +62,29 @@ php artisan tinker --execute='App\Models\User::firstWhere("email", "tu@correo.co
 
 Los siguientes administradores se nombran desde el panel, en **Usuarios → Cambiar rol**.
 
+### Datos de prueba
+
+Para probar la aplicación sin escribir nada, esta orden crea once cuentas, ocho proyectos con tareas en todos los estados y su documentación. Las fechas son relativas al día en que se ejecuta:
+
+```bash
+php artisan datos:prueba
+```
+
+| Cuenta | Para probar |
+|---|---|
+| `carla@prueba.test` | El administrador, con dos cuentas por aprobar |
+| `ana@prueba.test` | Una practicante que lleva un proyecto y participa en otro |
+| `pablo@prueba.test` | Un practicante sin grupo ni proyectos |
+| `sara@prueba.test` | Una cuenta que espera aprobación |
+
+La contraseña de todas está en [DatosDePruebaSeeder.php](database/seeders/DatosDePruebaSeeder.php). Para quitarlo todo, junto con los proyectos que lleven esas cuentas:
+
+```bash
+php artisan datos:prueba --borrar
+```
+
+En producción la orden no funciona.
+
 ## Desarrollo
 
 | Orden | Para qué |
