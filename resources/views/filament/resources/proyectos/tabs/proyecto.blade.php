@@ -417,7 +417,7 @@
                             </div>
 
                             <div class="text-1xl">
-                                {{ ucfirst($this->record->estado) }}
+                                {{ $this->record->estado?->getLabel() }}
                             </div>
                         </div>
 

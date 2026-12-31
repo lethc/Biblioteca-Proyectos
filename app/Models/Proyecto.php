@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Estado;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -76,6 +77,7 @@ class Proyecto extends Model
     {
         return [
             'user_id' => 'integer',
+            'estado' => Estado::class,
             'fecha_inicio' => 'date',
             'fecha_fin' => 'date',
         ];
@@ -142,6 +144,28 @@ class Proyecto extends Model
             || $this->miembros()->whereKey($user->id)->exists();
     }
 
+    /**
+     * Cuántas tareas hay en cada estado y el avance medio.
+     * Las canceladas no cuentan para el total ni para el avance.
+     *
+     * @return array{total: int, avance: int, estados: array<string, int>}
+     */
+    public function resumenTareas(): array
+    {
+        $tareas = $this->roadmapItems()->get(['estado', 'progreso']);
+        $vigentes = $tareas->reject(fn (RoadmapItem $tarea) => $tarea->estado === Estado::Cancelado);
+
+        return [
+            'total' => $vigentes->count(),
+            'avance' => (int) round($vigentes->avg('progreso') ?? 0),
+            'estados' => collect(Estado::cases())
+                ->mapWithKeys(fn (Estado $estado) => [
+                    $estado->value => $tareas->where('estado', $estado)->count(),
+                ])
+                ->all(),
+        ];
+    }
+
     public function tecnologias(): BelongsToMany
     {
         return $this->belongsToMany(Tecnologia::class);
@@ -203,6 +227,7 @@ class Proyecto extends Model
 
     protected $attributes = [
         'tipo' => 'individual',
+        'estado' => 'pendiente',
     ];
 
     public function hasContent(?string $value): bool

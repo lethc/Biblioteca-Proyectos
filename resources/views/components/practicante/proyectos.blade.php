@@ -42,7 +42,7 @@
 
                 <span class="text-xs text-gray-500">
 
-                    {{ \Illuminate\Support\Str::headline($proyecto->estado) }}
+                    {{ $proyecto->estado?->getLabel() }}
 
                 </span>
                 <div class="mt-2">

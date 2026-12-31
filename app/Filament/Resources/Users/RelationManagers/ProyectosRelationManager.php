@@ -3,13 +3,10 @@
 namespace App\Filament\Resources\Users\RelationManagers;
 
 use App\Filament\Resources\Proyectos\ProyectoResource;
-
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-
 use Filament\Resources\RelationManagers\RelationManager;
-
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -37,19 +34,7 @@ class ProyectosRelationManager extends RelationManager
 
                 TextColumn::make('estado')
 
-                    ->badge()
-
-                    ->color(fn (string $state): string => match ($state) {
-
-                        'pendiente' => 'gray',
-
-                        'en_progreso' => 'warning',
-
-                        'completado' => 'success',
-
-                        default => 'gray',
-
-                    }),
+                    ->badge(),
 
                 TextColumn::make('fecha_inicio')
 

@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Las fechas se guardan en UTC; esta decide qué día es «hoy» para el equipo.
+    'zona_horaria' => env('APP_ZONA_HORARIA', 'America/Lima'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

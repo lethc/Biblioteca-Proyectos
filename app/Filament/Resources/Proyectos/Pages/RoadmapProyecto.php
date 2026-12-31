@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Proyectos\Pages;
 
+use App\Enums\Estado;
 use App\Filament\Resources\Proyectos\Forms\RoadmapItemForm;
 use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\RoadmapItem;
@@ -15,6 +16,7 @@ use Filament\Resources\Pages\Page;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -24,19 +26,11 @@ class RoadmapProyecto extends Page implements HasTable
     use InteractsWithRecord;
     use InteractsWithTable;
 
-    public int $totalTareas = 0;
-
-    public int $pendientes = 0;
-
-    public int $enProgreso = 0;
-
-    public int $completadas = 0;
-
-    public int $avanceGeneral = 0;
-
     public ?RoadmapItem $tareaSeleccionada = null;
 
     protected static string $resource = ProyectoResource::class;
+
+    protected static ?string $title = 'Hoja de ruta';
 
     protected string $view =
         'filament.resources.proyectos.pages.roadmap-proyecto';
@@ -44,35 +38,6 @@ class RoadmapProyecto extends Page implements HasTable
     public function mount(int|string $record): void
     {
         $this->record = $this->resolveRecord($record);
-
-        $items = $this->record->roadmapItems;
-
-        $this->totalTareas = $items->count();
-
-        $this->pendientes = $items
-            ->where('estado', 'pendiente')
-            ->count();
-
-        $this->enProgreso = $items
-            ->where('estado', 'en_progreso')
-            ->count();
-
-        $this->completadas = $items
-            ->where('estado', 'completado')
-            ->count();
-
-        $this->avanceGeneral = $this->totalTareas > 0
-            ? round($items->avg('progreso'))
-            : 0;
-    }
-
-    public function getRoadmapItems()
-    {
-        return $this->record
-            ->roadmapItems()
-            ->with('responsable')
-            ->latest()
-            ->get();
     }
 
     public function table(Table $table): Table
@@ -114,46 +79,7 @@ class RoadmapProyecto extends Page implements HasTable
 
                     ->label('Estado')
 
-                    ->badge()
-
-                    ->formatStateUsing(fn (string $state) => match ($state) {
-
-                        'pendiente' => 'Pendiente',
-
-                        'en_progreso' => 'En progreso',
-
-                        'completado' => 'Completado',
-
-                        default => ucfirst($state),
-
-                    })
-
-                    ->color(fn (string $state) => match ($state) {
-
-                        'pendiente' => 'gray',
-
-                        'en_progreso' => 'warning',
-
-                        'completado' => 'success',
-
-                        default => 'gray',
-
-                    })
-
-                    ->icon(fn (string $state) => match ($state) {
-
-                        'pendiente' => 'heroicon-m-clock',
-
-                        'en_progreso' => 'heroicon-m-play',
-
-                        'completado' => 'heroicon-m-check-circle',
-
-                        default => 'heroicon-m-question-mark-circle',
-
-                    }),
-
-                // TextColumn::make('prioridad')
-                //     ->badge(),
+                    ->badge(),
 
                 TextColumn::make('progreso')
 
@@ -198,7 +124,28 @@ class RoadmapProyecto extends Page implements HasTable
 
                     ->placeholder('—'),
 
+                TextColumn::make('inicio_real')
+
+                    ->label('Empezó')
+
+                    ->date('d M')
+
+                    ->placeholder('—'),
+
+                TextColumn::make('fin_real')
+
+                    ->label('Terminó')
+
+                    ->date('d M')
+
+                    ->placeholder('—'),
+
             ])
+            ->filters([
+                SelectFilter::make('estado')
+                    ->options(Estado::class),
+            ])
+            ->emptyStateHeading('Todavía no hay tareas')
             ->actions([
                 ViewAction::make()
                     ->mountUsing(function (RoadmapItem $record) {
@@ -247,8 +194,6 @@ class RoadmapProyecto extends Page implements HasTable
                         'proyecto_id' => $this->record->id,
 
                         'responsable_id' => $this->record->user_id,
-
-                        'progreso' => 0,
 
                     ]);
 

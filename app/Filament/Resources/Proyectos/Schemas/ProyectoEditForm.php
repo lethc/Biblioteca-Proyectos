@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Proyectos\Schemas;
 
+use App\Enums\Estado;
 use App\Models\Proyecto;
 use App\Models\Tecnologia;
 use App\Models\User;
@@ -127,11 +128,9 @@ class ProyectoEditForm
 
                                                         Select::make('estado')
 
-                                                            ->options([
-                                                                'pendiente' => 'Pendiente',
-                                                                'en_progreso' => 'En progreso',
-                                                                'completado' => 'Completado',
-                                                            ]),
+                                                            ->options(Estado::class)
+                                                            ->selectablePlaceholder(false)
+                                                            ->required(),
 
                                                         DatePicker::make('fecha_inicio'),
 

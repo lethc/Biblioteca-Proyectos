@@ -2,13 +2,15 @@
 
 namespace App\Filament\Resources\Proyectos\Forms;
 
+use App\Enums\Estado;
+use App\Models\RoadmapItem;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Slider;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 
 class RoadmapItemForm
 {
@@ -31,25 +33,13 @@ class RoadmapItemForm
                             'orderedList',
                             'link',
                         ])
-                        // ->extraInputAttributes([
-                        //     'style' => 'min-height:120px;',
-                        // ])
                         ->columnSpanFull(),
                 ]),
 
-            Section::make('Seguimiento')
+            Section::make('Previsión')
                 ->schema([
-                    Grid::make(2)
+                    Grid::make(3)
                         ->schema([
-                            Select::make('estado')
-                                ->required()
-                                ->options([
-                                    'pendiente' => 'Pendiente',
-                                    'en_progreso' => 'En progreso',
-                                    'completado' => 'Completado',
-                                ])
-                                ->default('pendiente'),
-
                             Select::make('prioridad')
                                 ->required()
                                 ->options([
@@ -59,23 +49,75 @@ class RoadmapItemForm
                                 ])
                                 ->default('media'),
 
-                            DatePicker::make('fecha_inicio'),
-                            DatePicker::make('fecha_fin'),
+                            DatePicker::make('fecha_inicio')
+                                ->label('Inicio previsto'),
 
-                            TextInput::make('progreso')
-                                ->numeric()
-                                ->suffix('%')
-                                ->default(0)
-                                ->minValue(0)
-                                ->maxValue(100),
-                            // Slider::make('progreso')
-                            //     ->columnSpanFull()
-                            //     ->minValue(0)
-                            //     ->maxValue(100)
-                            //     ->step(5)
-                            //     ->default(0),
+                            DatePicker::make('fecha_fin')
+                                ->label('Entrega prevista')
+                                ->afterOrEqual('fecha_inicio'),
                         ]),
                 ]),
+
+            Section::make('Seguimiento')
+                ->schema([
+                    Grid::make(2)->schema(self::seguimiento()),
+                ]),
         ];
+    }
+
+    /**
+     * Estado, progreso y fechas reales: lo que también se actualiza desde «Mis tareas».
+     */
+    public static function seguimiento(): array
+    {
+        return [
+            Select::make('estado')
+                ->label('Estado')
+                ->options(Estado::class)
+                ->default(Estado::Pendiente)
+                ->selectablePlaceholder(false)
+                ->live()
+                ->required(),
+
+            TextInput::make('progreso')
+                ->label('Progreso')
+                ->numeric()
+                ->integer()
+                ->suffix('%')
+                ->default(0)
+                ->minValue(0)
+                ->maxValue(100)
+                ->required()
+                ->hidden(fn (Get $get) => in_array(self::estado($get), [Estado::Pendiente, Estado::Completado], true)),
+
+            ...self::fechasReales(),
+        ];
+    }
+
+    private static function fechasReales(): array
+    {
+        return [
+            DatePicker::make('inicio_real')
+                ->label('Se empezó el')
+                ->helperText(fn (Get $get) => self::estado($get) === Estado::EnProgreso
+                    ? 'Si la empiezas ahora, déjalo vacío: se pone hoy.'
+                    : 'Déjalo vacío si no se sabe.')
+                ->maxDate(fn () => RoadmapItem::hoy())
+                ->hidden(fn (Get $get) => self::estado($get) === Estado::Pendiente),
+
+            DatePicker::make('fin_real')
+                ->label('Se terminó el')
+                ->helperText('Si la terminas ahora, déjalo vacío: se pone hoy.')
+                ->afterOrEqual('inicio_real')
+                ->maxDate(fn () => RoadmapItem::hoy())
+                ->visible(fn (Get $get) => self::estado($get) === Estado::Completado),
+        ];
+    }
+
+    private static function estado(Get $get): ?Estado
+    {
+        $estado = $get('estado');
+
+        return $estado instanceof Estado ? $estado : Estado::tryFrom((string) $estado);
     }
 }

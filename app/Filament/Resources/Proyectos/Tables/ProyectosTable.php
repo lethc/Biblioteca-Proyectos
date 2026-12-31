@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Proyectos\Tables;
 
 use App\Filament\Resources\Proyectos\ProyectoResource;
-use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -41,12 +40,7 @@ class ProyectosTable
                     ->badge(),
 
                 TextColumn::make('estado')
-                    ->badge()
-                    ->colors([
-                        'gray' => 'pendiente',
-                        'warning' => 'en_progreso',
-                        'success' => 'completado',
-                    ]),
+                    ->badge(),
 
                 TextColumn::make('fecha_inicio')
                     ->label('Inicio')
@@ -77,19 +71,6 @@ class ProyectosTable
             ->recordActions([
 
                 EditAction::make(),
-
-                // Action::make('gantt')
-                //
-                //     ->label('Gantt')
-                //
-                //     ->icon('heroicon-o-chart-bar')
-                //
-                //     ->color('warning')
-                //
-                //     ->url(fn ($record) => ProyectoResource::getUrl('gantt', [
-                //         'record' => $record,
-                //     ])
-                //     ),
 
             ])
 

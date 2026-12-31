@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Proyectos\Schemas;
 
+use App\Enums\Estado;
 use App\Models\Tecnologia;
 use App\Models\User;
 use Filament\Forms\Components\DatePicker;
@@ -121,12 +122,10 @@ class ProyectoForm
                                                 ->schema([
                                                     Select::make('estado')
                                                         ->label('Estado')
-                                                        ->options([
-                                                            'pendiente' => 'Pendiente',
-                                                            'en_progreso' => 'En progreso',
-                                                            'completado' => 'Completado',
-                                                        ])
-                                                        ->default('pendiente'),
+                                                        ->options(Estado::class)
+                                                        ->selectablePlaceholder(false)
+                                                        ->required()
+                                                        ->default(Estado::Pendiente),
 
                                                     TextInput::make('gantt_url')
                                                         ->label('Gantt Externo')

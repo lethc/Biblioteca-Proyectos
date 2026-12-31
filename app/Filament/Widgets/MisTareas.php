@@ -2,10 +2,12 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\Estado;
+use App\Filament\Resources\Proyectos\Forms\RoadmapItemForm;
+use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\RoadmapItem;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -31,7 +33,9 @@ class MisTareas extends TableWidget
             CASE estado
                 WHEN 'pendiente' THEN 1
                 WHEN 'en_progreso' THEN 2
-                WHEN 'completado' THEN 3
+                WHEN 'pausado' THEN 3
+                WHEN 'completado' THEN 4
+                ELSE 5
             END
         ")
             )
@@ -50,20 +54,7 @@ class MisTareas extends TableWidget
                     ->searchable(),
 
                 TextColumn::make('estado')
-                    ->badge()
-                    ->colors([
-                        'gray' => 'pendiente',
-                        'warning' => 'en_progreso',
-                        'success' => 'completado',
-                    ]),
-
-                // TextColumn::make('prioridad')
-                //     ->badge()
-                //     ->colors([
-                //         'success' => 'baja',
-                //         'warning' => 'media',
-                //         'danger' => 'alta',
-                //     ]),
+                    ->badge(),
 
                 TextColumn::make('progreso')
                     ->suffix('%')
@@ -71,9 +62,14 @@ class MisTareas extends TableWidget
 
                 TextColumn::make('fecha_fin')
                     ->label('Entrega')
-                    ->date(),
+                    ->date('d/m/Y')
+                    ->placeholder('—'),
 
             ])
+            ->recordUrl(fn (RoadmapItem $record) => ProyectoResource::getUrl(
+                'roadmap',
+                ['record' => $record->proyecto_id],
+            ))
             ->recordActions([
 
                 Action::make('Actualizar')
@@ -84,53 +80,14 @@ class MisTareas extends TableWidget
 
                     ->color('primary')
 
-                    ->form([
+                    ->schema(RoadmapItemForm::seguimiento())
 
-                        Select::make('estado')
+                    ->fillForm(fn (RoadmapItem $record) => $record->only([
+                        'estado', 'progreso', 'inicio_real', 'fin_real',
+                    ]))
 
-                            ->options([
-                                'pendiente' => 'Pendiente',
-                                'en_progreso' => 'En progreso',
-                                'completado' => 'Completado',
-                            ])
+                    ->action(fn (RoadmapItem $record, array $data) => $record->update($data)),
 
-                            ->required(),
-
-                        TextInput::make('progreso')
-
-                            ->numeric()
-
-                            ->minValue(0)
-
-                            ->maxValue(100)
-
-                            ->suffix('%')
-
-                            ->required(),
-
-                    ])
-
-                    ->fillForm(fn (RoadmapItem $record) => [
-
-                        'estado' => $record->estado,
-
-                        'progreso' => $record->progreso,
-
-                    ])
-
-                    ->action(function (
-                        RoadmapItem $record,
-                        array $data
-                    ) {
-
-                        if ((int) $data['progreso'] >= 100) {
-
-                            $data['estado'] = 'completado';
-                        }
-
-                        $record->update($data);
-
-                    }),
                 Action::make('completar')
 
                     ->label('Completar')
@@ -139,23 +96,25 @@ class MisTareas extends TableWidget
 
                     ->color('success')
 
-                    ->hidden(
-                        fn (RoadmapItem $record) => $record->estado === 'completado'
-                    )
+                    ->hidden(fn (RoadmapItem $record) => in_array(
+                        $record->estado,
+                        [Estado::Completado, Estado::Cancelado],
+                        true,
+                    ))
 
                     ->requiresConfirmation()
 
-                    ->action(function (RoadmapItem $record) {
+                    ->schema(fn (RoadmapItem $record) => $record->inicio_real ? [] : [
+                        DatePicker::make('inicio_real')
+                            ->label('¿Cuándo la empezaste?')
+                            ->helperText('Déjalo vacío si no te acuerdas.')
+                            ->maxDate(fn () => RoadmapItem::hoy()),
+                    ])
 
-                        $record->update([
-
-                            'estado' => 'completado',
-
-                            'progreso' => 100,
-
-                        ]);
-
-                    }),
+                    ->action(fn (RoadmapItem $record, array $data) => $record->update([
+                        ...$data,
+                        'estado' => Estado::Completado,
+                    ])),
 
             ]);
     }

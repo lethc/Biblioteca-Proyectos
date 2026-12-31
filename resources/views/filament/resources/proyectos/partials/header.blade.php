@@ -29,8 +29,8 @@
                 👤 {{ $this->record->usuario?->name }}
             </x-filament::badge>
 
-            <x-filament::badge color="warning">
-                {{ ucfirst($this->record->estado) }}
+            <x-filament::badge :color="$this->record->estado?->getColor() ?? 'gray'" :icon="$this->record->estado?->getIcon()">
+                {{ $this->record->estado?->getLabel() ?? 'Sin estado' }}
             </x-filament::badge>
 
             @if ($this->record->tipo === 'grupal')

@@ -22,18 +22,8 @@
 
                 <div class="flex items-center gap-3">
 
-                    <x-filament::badge :color="match ($tarea->estado) {
-                        'pendiente' => 'gray',
-
-                        'en_progreso' => 'warning',
-
-                        'completado' => 'success',
-
-                        default => 'gray',
-                    }">
-
-                        {{ ucfirst(str_replace('_', ' ', $tarea->estado)) }}
-
+                    <x-filament::badge :color="$tarea->estado->getColor()" :icon="$tarea->estado->getIcon()">
+                        {{ $tarea->estado->getLabel() }}
                     </x-filament::badge>
 
                     <x-filament::badge :color="match ($tarea->prioridad) {
@@ -92,17 +82,20 @@
 
                 </div>
 
-                <div>
+                <div class="flex items-start gap-2 text-sm">
 
-                    <div class="flex items-center gap-2 text-sm">
+                    <x-filament::icon :icon="Heroicon::OutlinedCalendarDays" class="h-5 w-5 shrink-0 text-gray-500" />
 
-                        <x-filament::icon :icon="Heroicon::OutlinedCalendarDays" class="h-5 w-5 text-gray-500" />
-
-                        <span class="font-medium">
-                            {{ $tarea->fecha_fin?->format('d/m/Y') ?? '—' }}
-                        </span>
-
-                    </div>
+                    <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                        <dt class="text-gray-500 dark:text-gray-400">Previsto</dt>
+                        <dd class="font-medium">
+                            {{ $tarea->fecha_inicio?->format('d/m/Y') ?? '—' }} al {{ $tarea->fecha_fin?->format('d/m/Y') ?? '—' }}
+                        </dd>
+                        <dt class="text-gray-500 dark:text-gray-400">Real</dt>
+                        <dd class="font-medium">
+                            {{ $tarea->inicio_real?->format('d/m/Y') ?? '—' }} al {{ $tarea->fin_real?->format('d/m/Y') ?? '—' }}
+                        </dd>
+                    </dl>
 
                 </div>
 
