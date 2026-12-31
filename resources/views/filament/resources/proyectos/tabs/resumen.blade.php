@@ -1,8 +1,16 @@
 @php
     $proyecto = $this->record;
     $tecnologias = $proyecto->tecnologias->unique('id')->sortBy('nombre');
+    $tareas = $proyecto->roadmapItems()->porUrgencia()->with('responsable')->get();
+    $proyecto->setRelation('roadmapItems', $tareas);
+    $abiertas = $tareas->whereIn('estado', \App\Enums\Estado::abiertos())->values();
     $hayMultimedia = $proyecto->imagenes->isNotEmpty() || $proyecto->video_url || $proyecto->video_local;
-    $hayContenido = $proyecto->tiene_objetivo || $hayMultimedia;
+    $hayContenido = $proyecto->tiene_objetivo || $tareas->isNotEmpty() || $hayMultimedia;
+    $enlaces = array_filter([
+        'Código' => $proyecto->repositorio_url,
+        'Aplicación' => $proyecto->deploy_produccion,
+        'Versión de pruebas' => $proyecto->deploy_qa,
+    ]);
 @endphp
 
 @if ($pendiente)
@@ -17,17 +25,23 @@
     </x-filament::section>
 @endif
 
-<div class="grid items-start gap-6 lg:grid-cols-3">
+@include('filament.resources.proyectos.partials.cifras')
+
+<div class="grid items-start gap-x-8 gap-y-6 lg:grid-cols-3">
 
     @if ($hayContenido)
-        <div class="min-w-0 space-y-6 lg:col-span-2">
+        <div class="min-w-0 space-y-8 lg:col-span-2">
 
             @if ($proyecto->tiene_objetivo)
-                <x-filament::section heading="Objetivo">
-                    <div class="prose max-w-none dark:prose-invert prose-a:text-primary-600 dark:prose-a:text-primary-400">
+                <x-ficha.apartado titulo="Objetivo">
+                    <div class="objetivo prose prose-sm max-w-prose dark:prose-invert prose-a:text-primary-600 dark:prose-a:text-primary-400">
                         {!! str($proyecto->objetivo)->sanitizeHtml() !!}
                     </div>
-                </x-filament::section>
+                </x-ficha.apartado>
+            @endif
+
+            @if ($tareas->isNotEmpty())
+                @include('filament.resources.proyectos.partials.tareas-abiertas', ['total' => $tareas->count()])
             @endif
 
             @if ($hayMultimedia)
@@ -37,42 +51,34 @@
         </div>
     @endif
 
-    <x-filament::section heading="Información" @class(['min-w-0', 'lg:col-span-3' => ! $hayContenido])>
-        <dl @class(['grid gap-4 text-sm', 'sm:grid-cols-2 lg:grid-cols-3' => ! $hayContenido])>
+    <x-filament::section @class(['min-w-0', 'lg:col-span-3' => ! $hayContenido]) aria-label="Datos del proyecto">
+        <dl @class(['datos-ficha text-sm', 'en-columnas' => ! $hayContenido])>
 
-            @if ($proyecto->isGrupal())
-                <x-ficha.dato nombre="Equipo">
-                    <ul class="space-y-2">
-                        @foreach ($proyecto->miembros->sortBy('name')->prepend($proyecto->usuario)->filter() as $persona)
-                            <li class="flex items-center gap-2">
-                                <x-foto-persona :user="$persona" class="size-7 text-[0.625rem]" />
-                                <span class="min-w-0">
-                                    {{ $persona->name }}
-                                    @if ($loop->first)
-                                        <span class="font-normal text-gray-500 dark:text-gray-400">(responsable)</span>
-                                    @endif
-                                </span>
-                            </li>
-                        @endforeach
-                    </ul>
-                </x-ficha.dato>
-            @else
-                <x-ficha.dato nombre="Responsable">{{ $proyecto->usuario?->name }}</x-ficha.dato>
-            @endif
+            <x-ficha.dato :nombre="$proyecto->isGrupal() ? 'Equipo' : 'Responsable'">
+                <ul class="mt-2 space-y-2">
+                    @foreach ($proyecto->miembros->sortBy('name')->prepend($proyecto->usuario)->filter()->unique('id') as $persona)
+                        <li class="flex items-center gap-2">
+                            <x-foto-persona :user="$persona" class="size-7 text-[0.625rem]" />
+                            <span class="min-w-0">
+                                {{ $persona->name }}
+                                @if ($loop->first && $proyecto->isGrupal())
+                                    <span class="font-normal text-gray-500 dark:text-gray-400">(responsable)</span>
+                                @endif
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+            </x-ficha.dato>
 
-            <x-ficha.dato nombre="Categoría">{{ $proyecto->categoria?->nombre ?? 'Sin categoría' }}</x-ficha.dato>
-
-            @if ($proyecto->fecha_inicio)
+            @if ($proyecto->fecha_inicio && $proyecto->fecha_fin)
+                <x-ficha.dato nombre="Fechas">Del {{ $proyecto->fecha_inicio->format('d/m/Y') }} al {{ $proyecto->fecha_fin->format('d/m/Y') }}</x-ficha.dato>
+            @elseif ($proyecto->fecha_inicio)
                 <x-ficha.dato nombre="Inicio">{{ $proyecto->fecha_inicio->format('d/m/Y') }}</x-ficha.dato>
-            @endif
-
-            @if ($proyecto->fecha_fin)
-                <x-ficha.dato nombre="Entrega">{{ $proyecto->fecha_fin->format('d/m/Y') }}</x-ficha.dato>
             @endif
 
             @if ($tecnologias->isNotEmpty())
                 <x-ficha.dato nombre="Tecnologías">
-                    <div class="flex flex-wrap gap-2">
+                    <div class="mt-2 flex flex-wrap gap-2">
                         @foreach ($tecnologias as $tecnologia)
                             <x-tecnologia-mini-badge :tecnologia="$tecnologia" />
                         @endforeach
@@ -80,9 +86,15 @@
                 </x-ficha.dato>
             @endif
 
-            @if ($proyecto->repositorio_url)
-                <x-ficha.dato nombre="Código">
-                    <x-ficha.enlace :href="$proyecto->repositorio_url">Repositorio principal</x-ficha.enlace>
+            @if ($enlaces)
+                <x-ficha.dato nombre="Enlaces">
+                    <div class="mt-2 flex flex-col items-start gap-2">
+                        @foreach ($enlaces as $nombre => $enlace)
+                            <x-filament::link :href="$enlace" target="_blank" rel="noopener" icon="heroicon-m-arrow-top-right-on-square" icon-position="after">
+                                {{ $nombre }}
+                            </x-filament::link>
+                        @endforeach
+                    </div>
                 </x-ficha.dato>
             @endif
 

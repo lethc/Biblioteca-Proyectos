@@ -54,7 +54,7 @@ test('el equipo se ve en la galería, en la tabla y en la ficha', function () {
         ->searchTable('zoe')
         ->assertCanSeeTableRecords([$this->proyecto]);
 
-    $this->get("/admin/proyectos/{$this->proyecto->id}/vista")->assertOk()->assertSee('title="Luis Rojas"', false);
+    $this->get("/admin/proyectos/{$this->proyecto->id}/vista")->assertOk()->assertSee(['Equipo', 'Luis Rojas']);
 });
 
 test('la tabla no consulta la base de datos por cada equipo', function () {

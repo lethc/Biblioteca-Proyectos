@@ -1,4 +1,11 @@
-@include('filament.resources.proyectos.roadmap.roadmap-items')
+@if ($this->record->roadmapItems()->exists())
+    @include('filament.resources.proyectos.partials.linea-de-tiempo', [
+        'proyecto' => $this->record,
+        'linea' => new \App\Support\LineaDeTiempo($this->record),
+    ])
+@else
+    <x-ficha.vacio icono="heroicon-o-map">Este proyecto todavía no tiene tareas.</x-ficha.vacio>
+@endif
 
 <div class="flex flex-wrap gap-3">
 

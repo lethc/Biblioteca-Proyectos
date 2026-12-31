@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -200,6 +201,40 @@ class Proyecto extends Model
                 ])
                 ->all(),
         ];
+    }
+
+    /**
+     * Cuánto falta para la entrega, si el proyecto sigue abierto.
+     */
+    public function avisoEntrega(): ?string
+    {
+        if (! $this->fecha_fin || ! in_array($this->estado, Estado::abiertos(), true)) {
+            return null;
+        }
+
+        $dias = (int) Carbon::parse(RoadmapItem::hoy())->diffInDays($this->fecha_fin->toDateString(), false);
+
+        return match (true) {
+            $dias < 0 => trans_choice('{1} Venció ayer|[2,*] Venció hace :count días', -$dias),
+            $dias === 0 => 'Es hoy',
+            $dias === 1 => 'Es mañana',
+            default => "Quedan {$dias} días",
+        };
+    }
+
+    /**
+     * Qué parte del plazo ha pasado ya, si el proyecto sigue abierto y tiene las dos fechas.
+     */
+    public function plazoGastado(): ?int
+    {
+        if (! $this->fecha_inicio || ! $this->fecha_fin || ! in_array($this->estado, Estado::abiertos(), true)) {
+            return null;
+        }
+
+        $total = $this->fecha_inicio->diffInDays($this->fecha_fin, false);
+        $pasados = $this->fecha_inicio->diffInDays(RoadmapItem::hoy(), false);
+
+        return $total > 0 && $pasados >= 0 ? (int) min(100, round($pasados / $total * 100)) : null;
     }
 
     /**

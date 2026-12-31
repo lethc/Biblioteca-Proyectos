@@ -3,7 +3,7 @@
     $hayVideo = $proyecto->video_url || $proyecto->video_local;
 @endphp
 
-<x-filament::section :heading="$imagenes->isEmpty() ? 'Video' : ($hayVideo ? 'Imágenes y video' : 'Imágenes')">
+<x-ficha.apartado :titulo="$imagenes->isEmpty() ? 'Video' : ($hayVideo ? 'Imágenes y video' : 'Imágenes')">
     <div class="space-y-4"
         x-data="{
             actual: null,
@@ -14,18 +14,12 @@
         }"
         x-on:keydown.escape.window="actual = null" x-on:keydown.arrow-right.window="mover(1)" x-on:keydown.arrow-left.window="mover(-1)">
 
-        @foreach ($imagenes->take(1) as $imagen)
-            <button type="button" class="block w-full overflow-hidden rounded-xl" x-on:click="actual = 0" aria-label="Ampliar la imagen 1">
-                <img src="{{ $imagen }}" alt="Imagen principal de {{ $proyecto->nombre }}" class="max-h-96 w-full object-cover transition hover:opacity-90">
-            </button>
-        @endforeach
-
-        @if ($imagenes->count() > 1)
-            <div class="grid grid-cols-3 gap-3 sm:grid-cols-5">
-                @foreach ($imagenes->skip(1) as $orden => $imagen)
-                    <button type="button" class="overflow-hidden rounded-lg border border-gray-200 transition hover:border-primary-500 dark:border-white/10"
-                        x-on:click="actual = {{ $orden }}" aria-label="Ampliar la imagen {{ $orden + 1 }}">
-                        <img src="{{ $imagen }}" alt="" loading="lazy" class="h-20 w-full object-cover">
+        @if ($imagenes->isNotEmpty())
+            <div @class(['grid gap-3', 'grid-cols-2' => $imagenes->count() > 1, 'sm:grid-cols-3' => $imagenes->count() > 2])>
+                @foreach ($imagenes as $orden => $imagen)
+                    <button type="button" aria-label="Ampliar la imagen {{ $orden + 1 }}" x-on:click="actual = {{ $orden }}"
+                        class="overflow-hidden rounded-lg border border-gray-200 transition hover:border-primary-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:border-white/10">
+                        <img src="{{ $imagen }}" alt="" loading="lazy" class="aspect-video max-h-96 w-full object-cover object-top">
                     </button>
                 @endforeach
             </div>
@@ -64,4 +58,4 @@
         </div>
 
     </div>
-</x-filament::section>
+</x-ficha.apartado>
