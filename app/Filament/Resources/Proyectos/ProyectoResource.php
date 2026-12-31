@@ -16,6 +16,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class ProyectoResource extends Resource
 {
@@ -28,6 +30,32 @@ class ProyectoResource extends Resource
         'Trabajo';
 
     protected static ?string $recordTitleAttribute = 'nombre';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['nombre', 'descripcion', 'usuario.name', 'categoria.nombre'];
+    }
+
+    public static function getGlobalSearchEloquentQuery(): Builder
+    {
+        return parent::getGlobalSearchEloquentQuery()->with(['usuario', 'categoria']);
+    }
+
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        return array_filter([
+            'Responsable' => $record->usuario?->name,
+            'Categoría' => $record->categoria?->nombre,
+        ]);
+    }
+
+    /**
+     * Todos pueden leer los proyectos: se abre la ficha, no la edición.
+     */
+    public static function getGlobalSearchResultUrl(Model $record): ?string
+    {
+        return static::getUrl('vista', ['record' => $record]);
+    }
 
     public static function form(Schema $schema): Schema
     {

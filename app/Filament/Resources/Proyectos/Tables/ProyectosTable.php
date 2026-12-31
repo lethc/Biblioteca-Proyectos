@@ -2,66 +2,129 @@
 
 namespace App\Filament\Resources\Proyectos\Tables;
 
+use App\Enums\Estado;
 use App\Filament\Resources\Proyectos\ProyectoResource;
+use App\Models\Grupo;
+use App\Models\Proyecto;
+use App\Models\Tecnologia;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Support\Colors\Color;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class ProyectosTable
 {
     public static function configure(Table $table): Table
     {
         return $table
-
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['categoria', 'usuario']))
+            ->defaultSort('created_at', 'desc')
+            ->searchPlaceholder('Buscar proyectos')
             ->columns([
 
                 TextColumn::make('nombre')
                     ->label('Proyecto')
-                    ->searchable()
+                    ->description(fn (Proyecto $record) => str($record->descripcion)->limit(80))
+                    ->wrap()
+                    ->searchable(['nombre', 'descripcion'])
                     ->sortable(),
 
-                TextColumn::make('tipo')
-                    ->label('Tipo')
+                TextColumn::make('categoria.nombre')
+                    ->label('Categoría')
                     ->badge()
-                    ->colors([
-                        'primary' => 'individual',
-                        'warning' => 'grupal',
-                    ]),
+                    ->color(fn (Proyecto $record) => Color::hex($record->categoria->color))
+                    ->placeholder('Sin categoría'),
 
                 TextColumn::make('usuario.name')
                     ->label('Responsable')
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('miembros_count')
-                    ->label('Equipo')
-                    ->counts('miembros')
-                    ->badge(),
 
                 TextColumn::make('estado')
                     ->badge(),
 
+                TextColumn::make('tipo')
+                    ->label('Tipo')
+                    ->formatStateUsing(fn (string $state) => ucfirst($state))
+                    ->badge()
+                    ->colors([
+                        'primary' => 'individual',
+                        'warning' => 'grupal',
+                    ])
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                TextColumn::make('miembros_count')
+                    ->label('Equipo')
+                    ->counts('miembros')
+                    ->badge()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
                 TextColumn::make('fecha_inicio')
                     ->label('Inicio')
-                    ->date('d/m/y'),
+                    ->date('d/m/y')
+                    ->placeholder('—')
+                    ->toggleable(),
 
                 TextColumn::make('fecha_fin')
                     ->label('Fin')
-                    ->date('d/m/y'),
+                    ->date('d/m/y')
+                    ->placeholder('—')
+                    ->toggleable(),
 
                 TextColumn::make('created_at')
                     ->label('Creado')
                     ->since()
                     ->tooltip(
                         fn ($record) => $record->created_at->format('d/m/Y H:i')
-                    ),
+                    )
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
             ])
 
             ->filters([
-                //
-            ])
+                SelectFilter::make('categoria')
+                    ->label('Categoría')
+                    ->relationship('categoria', 'nombre', hasEmptyOption: true)
+                    ->emptyRelationshipOptionLabel('Sin categoría')
+                    ->multiple()
+                    ->preload(),
+
+                SelectFilter::make('tecnologia')
+                    ->label('Tecnología')
+                    ->options(fn () => Tecnologia::whereHas('proyectos')->orderBy('nombre')->pluck('nombre', 'id'))
+                    ->query(fn (Builder $query, array $data) => $query->when(
+                        $data['values'],
+                        fn (Builder $query, array $ids) => $query->whereHas(
+                            'tecnologias',
+                            fn (Builder $query) => $query->whereKey($ids),
+                        ),
+                    ))
+                    ->multiple()
+                    ->searchable(),
+
+                SelectFilter::make('grupo')
+                    ->label('Grupo')
+                    ->options(fn () => Grupo::orderBy('nombre')->pluck('nombre', 'id'))
+                    ->query(fn (Builder $query, array $data) => $query->when(
+                        $data['value'],
+                        fn (Builder $query, $grupo) => $query->deGrupo($grupo),
+                    )),
+
+                SelectFilter::make('estado')
+                    ->label('Estado')
+                    ->options(Estado::class)
+                    ->multiple(),
+            ], layout: FiltersLayout::AboveContent)
+            ->filtersFormColumns(['default' => 2, 'xl' => 4])
+            ->deferFilters(false)
+            ->emptyStateHeading('No hay proyectos que mostrar')
+            ->emptyStateDescription('Prueba a quitar algún filtro o a mirar en «Todos los proyectos».')
             ->recordUrl(
                 fn ($record) => ProyectoResource::getUrl(
                     'vista',

@@ -17,7 +17,7 @@ class Tecnologia extends Model
 
     public function proyectos(): BelongsToMany
     {
-        return $this->belongsToMany(Proyecto::class);
+        return $this->belongsToMany(Proyecto::class, 'proyecto_tecnologia_area');
     }
 
     public function usuarios(): BelongsToMany
