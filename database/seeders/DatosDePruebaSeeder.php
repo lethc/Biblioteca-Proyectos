@@ -317,7 +317,6 @@ class DatosDePruebaSeeder extends Seeder
             $proyecto = Proyecto::create([
                 ...$datos,
                 'user_id' => $this->personas[$responsable]->id,
-                'tipo' => $equipo ? 'grupal' : 'individual',
                 'categoria_id' => Categoria::where('nombre', $categoria)->value('id'),
                 'fecha_inicio' => $this->dia($dias[0]),
                 'fecha_fin' => $this->dia($dias[1]),

@@ -111,7 +111,7 @@
 
         </div>
 
-        @if ($this->record->tipo === 'grupal')
+        @if ($this->record->isGrupal())
             <div class="mt-6">
 
                 <x-filament::section compact>

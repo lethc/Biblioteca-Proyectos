@@ -19,7 +19,6 @@ class Proyecto extends Model
 
         'user_id',
         'categoria_id',
-        'tipo',
 
         'nombre',
         'descripcion',
@@ -297,18 +296,29 @@ class Proyecto extends Model
             ->orderBy('orden');
     }
 
-    public function isIndividual(): bool
-    {
-        return $this->tipo === 'individual';
-    }
-
+    /**
+     * Es grupal si tiene miembros, además del responsable.
+     */
     public function isGrupal(): bool
     {
-        return $this->tipo === 'grupal';
+        return $this->miembros->isNotEmpty();
+    }
+
+    public function isIndividual(): bool
+    {
+        return ! $this->isGrupal();
+    }
+
+    /**
+     * El responsable ya es parte del equipo: si además fuera miembro, contaría dos veces.
+     */
+    public function quitarResponsableDeMiembros(): void
+    {
+        $this->miembros()->detach($this->user_id);
+        $this->unsetRelation('miembros');
     }
 
     protected $attributes = [
-        'tipo' => 'individual',
         'estado' => 'pendiente',
     ];
 

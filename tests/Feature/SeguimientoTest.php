@@ -26,7 +26,7 @@ beforeEach(function () {
     $this->marta = User::factory()->create(['name' => 'Marta', 'grupo_id' => $this->datos->id]);
     $this->jefe = tap(User::factory()->create(['name' => 'Jefe']))->syncRoles('admin');
 
-    $this->proyecto = Proyecto::create(['user_id' => $this->ana->id, 'tipo' => 'grupal', 'nombre' => 'Biblioteca']);
+    $this->proyecto = Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Biblioteca']);
     $this->proyecto->miembros()->attach([$this->luis->id, $this->marta->id]);
 
     $this->tarea = fn (User $responsable, array $datos = []) => RoadmapItem::create([

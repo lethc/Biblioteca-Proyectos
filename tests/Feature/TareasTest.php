@@ -25,7 +25,6 @@ beforeEach(function () {
 
     $this->proyecto = Proyecto::create([
         'user_id' => $this->responsable->id,
-        'tipo' => 'grupal',
         'nombre' => 'Biblioteca',
     ]);
     $this->proyecto->miembros()->attach($this->miembro);

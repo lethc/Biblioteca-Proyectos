@@ -88,6 +88,14 @@ class User extends Authenticatable implements FilamentUser
         $query->whereNull('aprobado_at')->withoutRole('admin');
     }
 
+    /**
+     * Practicantes con la cuenta aprobada: los que pueden formar parte de un equipo.
+     */
+    public function scopePracticantes(Builder $query): void
+    {
+        $query->role('practicante')->whereNotNull('aprobado_at');
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->estaAprobado();

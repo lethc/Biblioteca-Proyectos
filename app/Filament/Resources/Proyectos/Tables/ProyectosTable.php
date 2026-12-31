@@ -48,16 +48,6 @@ class ProyectosTable
                 TextColumn::make('estado')
                     ->badge(),
 
-                TextColumn::make('tipo')
-                    ->label('Tipo')
-                    ->formatStateUsing(fn (string $state) => ucfirst($state))
-                    ->badge()
-                    ->colors([
-                        'primary' => 'individual',
-                        'warning' => 'grupal',
-                    ])
-                    ->toggleable(isToggledHiddenByDefault: true),
-
                 TextColumn::make('miembros_count')
                     ->label('Equipo')
                     ->counts('miembros')

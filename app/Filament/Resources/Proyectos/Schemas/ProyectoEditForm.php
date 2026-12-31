@@ -2,11 +2,9 @@
 
 namespace App\Filament\Resources\Proyectos\Schemas;
 
-use App\Enums\Estado;
 use App\Models\Proyecto;
 use App\Models\Tecnologia;
 use App\Models\User;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
@@ -46,6 +44,7 @@ class ProyectoEditForm
                                             ->schema([
 
                                                 TextInput::make('nombre')
+                                                    ->label('Nombre')
                                                     ->required()
                                                     ->placeholder('Sistema de Gestión de Biblioteca'),
 
@@ -57,16 +56,19 @@ class ProyectoEditForm
                                                     ->preload(),
 
                                                 Textarea::make('descripcion')
+                                                    ->label('Descripción corta')
                                                     ->placeholder(
                                                         'Plataforma para administrar préstamos y devoluciones'
                                                     ),
 
                                                 RichEditor::make('objetivo')
+                                                    ->label('Objetivo del proyecto')
                                                     ->placeholder(
                                                         'Plataforma para administrar préstamos y devoluciones'
                                                     ),
 
                                                 TextInput::make('repositorio_url')
+                                                    ->label('Repositorio principal')
                                                     ->url()
                                                     ->placeholder(
                                                         'https://github.com/devioz/biblioteca'
@@ -79,73 +81,23 @@ class ProyectoEditForm
                                             ->schema([
 
                                                 Section::make('Equipo')
-
-                                                    ->hidden(
-                                                        fn ($get, Proyecto $record) => $get('tipo') === 'individual'
-                                                            || ! Auth::user()->can('gestionarEquipo', $record)
-                                                    )
+                                                    ->visible(fn (Proyecto $record) => Auth::user()->can('gestionarEquipo', $record))
                                                     ->schema([
-                                                        Grid::make(2)
-                                                            ->schema([
-
-                                                                Select::make('tipo')
-                                                                    ->options([
-                                                                        'individual' => 'Individual',
-                                                                        'grupal' => 'Grupal',
-                                                                    ])
-                                                                    ->required()
-                                                                    ->live()
-                                                                    ->disabled(),
-
-                                                                Grid::make(1)
-                                                                    ->schema([
-
-                                                                        Select::make('user_id')
-
-                                                                            ->label('Responsable')
-
-                                                                            ->options(
-                                                                                User::role('practicante')
-                                                                                    ->pluck('name', 'id')
-                                                                            )
-
-                                                                            ->searchable()
-                                                                            ->preload(),
-
-                                                                        Select::make('miembros')
-                                                                            ->relationship(
-                                                                                name: 'miembros',
-                                                                                titleAttribute: 'name',
-                                                                                modifyQueryUsing: fn ($query) => $query->role('practicante')
-                                                                            )
-
-                                                                            ->multiple()
-
-                                                                            ->searchable()
-                                                                            ->preload(),
-
-                                                                    ]),
-
-                                                            ]),
-
-                                                    ]),
-                                                Section::make('Organización')
-
-                                                    ->schema([
-
-                                                        Select::make('estado')
-
-                                                            ->options(Estado::class)
-                                                            ->selectablePlaceholder(false)
+                                                        Select::make('user_id')
+                                                            ->label('Responsable')
+                                                            // Quien lo es ahora sigue en la lista, aunque sea un administrador.
+                                                            ->options(fn (Proyecto $record) => User::practicantes()
+                                                                ->orWhere('id', $record->user_id)
+                                                                ->pluck('name', 'id'))
+                                                            ->searchable()
                                                             ->required(),
 
-                                                        DatePicker::make('fecha_inicio'),
+                                                        ProyectoForm::miembros()->live(),
+                                                    ]),
 
-                                                        DatePicker::make('fecha_fin'),
-
-                                                    ])
-
-                                                    ->columns(2),
+                                                Section::make('Planificación')
+                                                    ->columns(2)
+                                                    ->schema(ProyectoForm::planificacion()),
 
                                             ]),
 
@@ -224,7 +176,7 @@ class ProyectoEditForm
                                                             ->pluck('name', 'id')
                                                     )
                                                     ->hidden(
-                                                        fn ($get) => $get('tipo') === 'individual'
+                                                        fn ($get, Proyecto $record) => blank($get('miembros')) && $record->isIndividual()
                                                     )
                                                     ->searchable()
                                                     ->preload(),
@@ -264,7 +216,7 @@ class ProyectoEditForm
                                                             ->pluck('name', 'id')
                                                     )
                                                     ->hidden(
-                                                        fn ($get) => $get('tipo') === 'individual'
+                                                        fn ($get, Proyecto $record) => blank($get('miembros')) && $record->isIndividual()
                                                     )
                                                     ->searchable()
                                                     ->preload(),
@@ -338,7 +290,7 @@ class ProyectoEditForm
                                                             ->pluck('name', 'id')
                                                     )
                                                     ->hidden(
-                                                        fn ($get) => $get('tipo') === 'individual'
+                                                        fn ($get, Proyecto $record) => blank($get('miembros')) && $record->isIndividual()
                                                     )
                                                     ->searchable()
                                                     ->preload(),
@@ -394,7 +346,7 @@ class ProyectoEditForm
                                                             ->pluck('name', 'id')
                                                     )
                                                     ->hidden(
-                                                        fn ($get) => $get('tipo') === 'individual'
+                                                        fn ($get, Proyecto $record) => blank($get('miembros')) && $record->isIndividual()
                                                     )
                                                     ->searchable()
                                                     ->preload(),

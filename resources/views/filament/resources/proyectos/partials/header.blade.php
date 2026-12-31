@@ -39,7 +39,7 @@
                 {{ $this->record->estado?->getLabel() ?? 'Sin estado' }}
             </x-filament::badge>
 
-            @if ($this->record->tipo === 'grupal')
+            @if ($this->record->isGrupal())
                 <x-filament::badge color="success">
                     👥 {{ $this->record->miembros->count() + 1 }}
                 </x-filament::badge>

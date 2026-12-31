@@ -50,6 +50,8 @@ class EditProyecto extends EditRecord
 
     protected function afterSave(): void
     {
+        $this->record->quitarResponsableDeMiembros();
+
         ProyectoTecnologiaArea::where(
             'proyecto_id',
             $this->record->id

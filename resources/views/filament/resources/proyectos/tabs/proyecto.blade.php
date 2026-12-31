@@ -417,7 +417,7 @@
                             </div>
 
                             <div class="text-1xl">
-                                {{ ucfirst($this->record->tipo) }}
+                                {{ $this->record->isGrupal() ? 'Grupal' : 'Individual' }}
                             </div>
                         </div>
 
@@ -445,7 +445,7 @@
 
                     <div class="space-y-4">
 
-                        @if ($this->record->tipo === 'grupal')
+                        @if ($this->record->isGrupal())
 
                             <div>
                                 <div class="text-sm text-gray-500">
@@ -469,7 +469,7 @@
                         @else
                             <div>
                                 <div class="text-sm text-gray-500">
-                                    Practicante asignado
+                                    Responsable
                                 </div>
 
                                 <div class="mt-2">

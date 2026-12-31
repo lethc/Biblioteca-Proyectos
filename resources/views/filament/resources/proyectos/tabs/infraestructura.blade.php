@@ -33,7 +33,7 @@
                         $tieneInfraestructura = $this->record->infra_repo_url || $this->record->infra_docs_url;
                     @endphp
 
-                    @if ($this->record->tipo === 'grupal')
+                    @if ($this->record->isGrupal())
                         <div class="flex justify-between">
 
                             <span class="text-gray-500 dark:text-gray-400">

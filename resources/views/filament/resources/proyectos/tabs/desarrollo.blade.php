@@ -35,7 +35,7 @@
                         $tieneFrontend = $this->record->frontend_repo_url || $this->record->frontend_docs_url;
                     @endphp
 
-                    @if ($this->record->tipo === 'grupal')
+                    @if ($this->record->isGrupal())
                         <div class="flex justify-between">
 
                             <span class="text-gray-500 dark:text-gray-400">
@@ -120,7 +120,7 @@
                         $tieneBackend = $this->record->backend_repo_url || $this->record->backend_docs_url;
                     @endphp
 
-                    @if ($this->record->tipo === 'grupal')
+                    @if ($this->record->isGrupal())
                         <div class="flex justify-between">
 
                             <span class="text-gray-500 dark:text-gray-400">
