@@ -16,6 +16,7 @@ use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 
 class ProyectosTable
 {
@@ -113,8 +114,12 @@ class ProyectosTable
             ], layout: FiltersLayout::AboveContent)
             ->filtersFormColumns(['default' => 2, 'xl' => 4])
             ->deferFilters(false)
-            ->emptyStateHeading('No hay proyectos que mostrar')
-            ->emptyStateDescription('Prueba a quitar algún filtro o a mirar en «Todos los proyectos».')
+            ->emptyStateHeading(fn () => self::participaEnAlguno()
+                ? 'No hay proyectos que mostrar'
+                : 'Todavía no participas en ningún proyecto')
+            ->emptyStateDescription(fn () => self::participaEnAlguno()
+                ? 'Prueba a quitar algún filtro o a mirar en «Todos los proyectos».'
+                : 'Crea el tuyo, o mira los de los demás en «Todos los proyectos».')
             ->recordUrl(
                 fn ($record) => ProyectoResource::getUrl(
                     'vista',
@@ -132,5 +137,10 @@ class ProyectosTable
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    private static function participaEnAlguno(): bool
+    {
+        return Auth::user()->hasRole('admin') || Proyecto::dondeParticipa(Auth::user())->exists();
     }
 }

@@ -261,67 +261,34 @@ class User extends Authenticatable implements FilamentUser
 
     public function porcentajePerfil(): int
     {
-        $porcentaje = 0;
-
-        if (filled($this->github_url)) {
-            $porcentaje += 15;
-        }
-
-        if (filled($this->telefono)) {
-            $porcentaje += 10;
-        }
-
-        if (filled($this->objetivos)) {
-            $porcentaje += 10;
-        }
-
-        if (! RichTextRenderer::isEmpty($this->bio)) {
-            $porcentaje += 15;
-        }
-
-        if (! RichTextRenderer::isEmpty($this->experiencia)) {
-            $porcentaje += 15;
-        }
-
-        if ($this->tecnologias()->exists()) {
-            $porcentaje += 20;
-        }
-
-        if ($this->totalProyectos() > 0) {
-            $porcentaje += 15;
-        }
-
-        return $porcentaje;
+        return collect($this->camposPerfil())->sum(fn (array $campo) => $campo[1] ? $campo[0] : 0);
     }
 
+    /**
+     * Lo que falta para llegar al 100 %.
+     *
+     * @return array<int, string>
+     */
     public function camposPerfilPendientes(): array
     {
-        $faltantes = [];
+        return collect($this->camposPerfil())->reject(fn (array $campo) => $campo[1])->keys()->all();
+    }
 
-        if (blank($this->telefono)) {
-            $faltantes[] = 'WhatsApp';
-        }
-
-        if (blank($this->github_url)) {
-            $faltantes[] = 'GitHub';
-        }
-
-        if (blank($this->objetivos)) {
-            $faltantes[] = 'Objetivos';
-        }
-
-        if (blank(strip_tags($this->bio ?? ''))) {
-            $faltantes[] = 'Biografía';
-        }
-
-        if (blank(strip_tags($this->experiencia ?? ''))) {
-            $faltantes[] = 'Experiencia';
-        }
-
-        if ($this->tecnologias()->count() === 0) {
-            $faltantes[] = 'Tecnologías';
-        }
-
-        return $faltantes;
+    /**
+     * Cuánto cuenta cada dato del perfil y si ya está.
+     *
+     * @return array<string, array{int, bool}>
+     */
+    private function camposPerfil(): array
+    {
+        return [
+            'Biografía' => [15, ! RichTextRenderer::isEmpty($this->bio)],
+            'Experiencia' => [15, ! RichTextRenderer::isEmpty($this->experiencia)],
+            'Objetivos' => [10, filled($this->objetivos)],
+            'Tecnologías' => [20, $this->tecnologias()->exists()],
+            'GitHub' => [15, filled($this->github_url)],
+            'WhatsApp' => [10, filled($this->telefono)],
+            'Un proyecto' => [15, $this->totalProyectos() > 0],
+        ];
     }
 }

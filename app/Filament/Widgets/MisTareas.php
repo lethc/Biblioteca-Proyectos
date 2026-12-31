@@ -51,7 +51,9 @@ class MisTareas extends TableWidget
                 VerTareaAction::make(),
                 ActualizarTareaAction::make(),
                 CompletarTareaAction::make(),
-            ]);
+            ])
+            ->emptyStateHeading('No tienes tareas')
+            ->emptyStateDescription('Aquí saldrán las que crees o te asignen, primero las más urgentes.');
     }
 
     protected int|string|array $columnSpan = 'full';

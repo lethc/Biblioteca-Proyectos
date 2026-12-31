@@ -18,6 +18,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class MiPerfil extends Page implements HasForms
 {
@@ -42,6 +43,16 @@ class MiPerfil extends Page implements HasForms
     }
 
     public ?array $data = [];
+
+    public function getSubheading(): ?string
+    {
+        $falta = collect(Auth::user()->camposPerfilPendientes())
+            ->map(fn (string $campo) => in_array($campo, ['GitHub', 'WhatsApp']) ? $campo : Str::lower($campo));
+
+        return $falta->isNotEmpty()
+            ? 'Al '.Auth::user()->porcentajePerfil().' %. Falta: '.$falta->join(', ', ' y ').'.'
+            : 'Perfil completo.';
+    }
 
     public function getMaxContentWidth(): ?string
     {
@@ -184,8 +195,8 @@ class MiPerfil extends Page implements HasForms
             'github_url' => $validados['github_url'] ?? null,
             'telefono' => $validados['telefono'] ?? null,
             'objetivos' => array_values($validados['objetivos'] ?? []),
-            'bio' => $this->data['bio'] ?? null,
-            'experiencia' => $this->data['experiencia'] ?? null,
+            'bio' => $this->textoDelEditor('bio'),
+            'experiencia' => $this->textoDelEditor('experiencia'),
         ]);
 
         $user->tecnologias()->sync(
@@ -198,6 +209,16 @@ class MiPerfil extends Page implements HasForms
             ->title('Perfil actualizado')
             ->success()
             ->send();
+    }
+
+    /**
+     * Se guarda el documento del editor, no su HTML: así vuelve a abrirse igual.
+     */
+    private function textoDelEditor(string $campo): ?string
+    {
+        $documento = $this->data[$campo] ?? null;
+
+        return is_array($documento) ? json_encode($documento) : $documento;
     }
 
     protected function getHeaderActions(): array

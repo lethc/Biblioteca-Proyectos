@@ -39,7 +39,7 @@ test('las personas se buscan por nombre o por correo', function () {
     expect(UserResource::getGlobalSearchResults('luis@exam')->sole()->title)->toBe('Luis')
         ->and(PracticanteResource::canGloballySearch())->toBeFalse();
 
-    $marta = User::factory()->create(['name' => 'Marta', 'grupo_id' => $this->web->id]);
+    $marta = User::factory()->create(['name' => 'Marta', 'email' => 'marta@example.com', 'grupo_id' => $this->web->id]);
     $this->actingAs($this->ana);
     Livewire::test(ListPracticantes::class)->assertCanNotSeeTableRecords([$this->ana])
         ->searchTable('Luis')->assertCanSeeTableRecords([$this->luis])->assertCanNotSeeTableRecords([$marta]);
