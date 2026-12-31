@@ -269,6 +269,8 @@ class DocumentacionProyecto extends Page
                 ->helperText('Se escribe en Markdown. Las imágenes se pueden arrastrar o pegar.')
                 ->minHeight('24rem')
                 ->maxLength(200000)
+                // Aquí Ctrl+K pone un enlace: que no llegue al atajo del buscador.
+                ->extraAttributes(['x-on:keydown.ctrl.k.stop' => '', 'x-on:keydown.meta.k.stop' => ''])
                 // Las imágenes se entregan solo a quien ha iniciado sesión, como el resto de archivos.
                 ->saveUploadedFileAttachmentUsing(fn (TemporaryUploadedFile $file) => $file->store(
                     'proyectos/documentacion/'.$this->record->id,

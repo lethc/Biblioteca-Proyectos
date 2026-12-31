@@ -59,6 +59,13 @@
     }
 }
 
+/* En el móvil no hay teclas que recordar. */
+.fi-global-search-field .fi-input-wrp-suffix {
+    @variant max-md {
+        display: none;
+    }
+}
+
 /* Gráficos del Escritorio */
 .grafico {
     --alto: 7rem;

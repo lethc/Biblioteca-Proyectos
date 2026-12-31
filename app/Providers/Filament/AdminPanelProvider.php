@@ -48,6 +48,10 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('images/favicon.png'))
             ->darkMode(true)
             ->unsavedChangesAlerts()
+            ->sidebarCollapsibleOnDesktop()
+            // «mod» es Ctrl, o Cmd en un Mac.
+            ->globalSearchKeyBindings(['mod+k'])
+            ->globalSearchFieldKeyBindingSuffix()
             // Las mismas letras que la portada, servidas desde aquí.
             ->font('Instrument Sans', provider: LocalFontProvider::class)
             ->renderHook(PanelsRenderHook::HEAD_START, fn (): string => Blade::render('@fonts'))
