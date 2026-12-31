@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
+use App\Enums\Estado;
 use App\Support\RichTextRenderer;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -136,6 +137,31 @@ class User extends Authenticatable implements FilamentUser
     public function tecnologias(): BelongsToMany
     {
         return $this->belongsToMany(Tecnologia::class);
+    }
+
+    public function tareas(): HasMany
+    {
+        return $this->hasMany(RoadmapItem::class, 'responsable_id');
+    }
+
+    /**
+     * Días previstos y reales de las tareas terminadas que tienen los dos datos:
+     * mezclar las que no los tienen falsearía la comparación.
+     *
+     * @return array{tareas: int, previsto: int, real: int}
+     */
+    public function tiempos(): array
+    {
+        $comparables = $this->tareas
+            ->filter(fn (RoadmapItem $tarea) => $tarea->estado === Estado::Completado
+                && $tarea->diasPrevistos()
+                && $tarea->diasReales());
+
+        return [
+            'tareas' => $comparables->count(),
+            'previsto' => $comparables->sum(fn (RoadmapItem $tarea) => $tarea->diasPrevistos()),
+            'real' => $comparables->sum(fn (RoadmapItem $tarea) => $tarea->diasReales()),
+        ];
     }
 
     public function proyectosAsignados(): BelongsToMany

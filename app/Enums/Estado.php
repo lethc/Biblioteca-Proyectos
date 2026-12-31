@@ -17,6 +17,16 @@ enum Estado: string implements HasColor, HasIcon, HasLabel
     case Completado = 'completado';
     case Cancelado = 'cancelado';
 
+    /**
+     * Los estados que todavía piden trabajo o una decisión.
+     *
+     * @return array<int, self>
+     */
+    public static function abiertos(): array
+    {
+        return [self::Pendiente, self::EnProgreso, self::Pausado];
+    }
+
     public function getLabel(): string
     {
         return match ($this) {

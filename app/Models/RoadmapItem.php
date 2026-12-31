@@ -3,9 +3,13 @@
 namespace App\Models;
 
 use App\Enums\Estado;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class RoadmapItem extends Model
 {
@@ -62,6 +66,111 @@ class RoadmapItem extends Model
             ->orderBy('orden');
     }
 
+    public function cambiosEstado(): HasMany
+    {
+        return $this->hasMany(CambioEstado::class)
+            ->orderBy('id');
+    }
+
+    /**
+     * El administrador ve todas las tareas; los demás, las suyas y las de su grupo.
+     */
+    public function scopeVisiblesPara(Builder $query, User $user): void
+    {
+        if ($user->hasRole('admin')) {
+            return;
+        }
+
+        $query->where(fn (Builder $query) => $query
+            ->where('responsable_id', $user->id)
+            ->when($user->grupo_id, fn (Builder $query, int $grupo) => $query
+                ->orWhereRelation('responsable', 'grupo_id', $grupo)));
+    }
+
+    public function scopeAbiertas(Builder $query): void
+    {
+        $query->whereIn('estado', Estado::abiertos());
+    }
+
+    public function scopeAtrasadas(Builder $query): void
+    {
+        $query->abiertas()->whereDate('fecha_fin', '<', self::hoy());
+    }
+
+    public function estaAtrasada(): bool
+    {
+        return in_array($this->estado, Estado::abiertos(), true)
+            && $this->fecha_fin !== null
+            && $this->fecha_fin->toDateString() < self::hoy();
+    }
+
+    /**
+     * Días previstos, contando el primero y el último.
+     */
+    public function diasPrevistos(): ?int
+    {
+        return $this->fecha_inicio && $this->fecha_fin
+            ? self::dias($this->fecha_inicio, $this->fecha_fin)
+            : null;
+    }
+
+    /**
+     * Días de trabajo hasta que se terminó, o hasta hoy si sigue abierta.
+     * No cuentan los días en pausa ni los que estuvo cerrada antes de reabrirse.
+     */
+    public function diasReales(): ?int
+    {
+        if (! $this->inicio_real || $this->estado === Estado::Cancelado) {
+            return null;
+        }
+
+        $fin = $this->estado === Estado::Completado ? $this->fin_real : Carbon::parse(self::hoy());
+
+        if (! $fin) {
+            return null;
+        }
+
+        return max(1, self::dias($this->inicio_real, $fin) - $this->diasParados($this->inicio_real, $fin));
+    }
+
+    /**
+     * Los días enteros que la tarea estuvo parada: el día en que se pausa
+     * y el día en que se retoma cuentan como trabajados.
+     */
+    private function diasParados(CarbonInterface $inicio, CarbonInterface $fin): int
+    {
+        $cambios = $this->cambiosEstado->values();
+
+        return $cambios->map(function (CambioEstado $cambio, int $i) use ($cambios, $inicio, $fin) {
+            if (in_array($cambio->estado, [Estado::Pendiente, Estado::EnProgreso], true)) {
+                return 0;
+            }
+
+            $siguiente = $cambios->get($i + 1);
+
+            return self::dias(
+                $cambio->fecha->copy()->addDay()->max($inicio),
+                $siguiente ? $siguiente->fecha->copy()->subDay()->min($fin) : $fin,
+            );
+        })->sum();
+    }
+
+    private static function dias(CarbonInterface $desde, CarbonInterface $hasta): int
+    {
+        return max(0, (int) round($desde->diffInDays($hasta, false)) + 1);
+    }
+
+    private function anotarCambio(): void
+    {
+        $this->cambiosEstado()->create([
+            'user_id' => Auth::id(),
+            'estado' => $this->estado,
+            'fecha' => self::hoy(),
+        ]);
+
+        $this->unsetRelation('cambiosEstado');
+    }
+
     /**
      * El día de hoy donde trabaja el equipo: el servidor va en UTC
      * y por la tarde ya estaría en el día siguiente.
@@ -88,6 +197,14 @@ class RoadmapItem extends Model
         });
 
         static::saving(fn (RoadmapItem $item) => $item->ajustarSeguimiento());
+
+        static::created(fn (RoadmapItem $item) => $item->anotarCambio());
+
+        static::updated(function (RoadmapItem $item) {
+            if ($item->wasChanged('estado')) {
+                $item->anotarCambio();
+            }
+        });
     }
 
     /**

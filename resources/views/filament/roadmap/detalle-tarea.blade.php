@@ -134,11 +134,20 @@
 
         </x-slot>
 
-        <div class="text-sm text-gray-500">
-
-            Próximamente.
-
-        </div>
+        <ul class="space-y-2 text-sm">
+            @forelse ($tarea->cambiosEstado()->with('usuario')->get()->reverse() as $cambio)
+                <li class="flex flex-wrap items-center gap-2">
+                    <x-filament::badge :color="$cambio->estado->getColor()" :icon="$cambio->estado->getIcon()">
+                        {{ $cambio->estado->getLabel() }}
+                    </x-filament::badge>
+                    <span class="text-gray-500 dark:text-gray-400">
+                        {{ $cambio->fecha->format('d/m/Y') }}{{ $cambio->usuario ? ' · '.$cambio->usuario->name : '' }}
+                    </span>
+                </li>
+            @empty
+                <li class="text-gray-500 dark:text-gray-400">Sin cambios de estado registrados.</li>
+            @endforelse
+        </ul>
 
     </x-filament::section>
 
