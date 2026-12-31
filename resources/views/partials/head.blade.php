@@ -12,3 +12,5 @@
 
 @vite('resources/css/app.css')
 @fluxAppearance
+
+@include('partials.sesion-caducada')

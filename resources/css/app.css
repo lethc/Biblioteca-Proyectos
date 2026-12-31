@@ -179,6 +179,23 @@ select:focus[data-flux-control] {
         }
     }
 
+    /* Páginas de error: el mismo sitio, sin la muestra de la derecha. */
+    &.portada-de-error main {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    & .salidas {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem 2rem;
+        margin-block-start: 2.25rem;
+
+        & .boton {
+            margin: 0;
+        }
+    }
+
     & figcaption {
         margin-block-end: .75rem;
         color: var(--suave);

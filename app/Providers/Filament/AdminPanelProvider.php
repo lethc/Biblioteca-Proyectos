@@ -55,6 +55,9 @@ class AdminPanelProvider extends PanelProvider
             // Las mismas letras que la portada, servidas desde aquí.
             ->font('Instrument Sans', provider: LocalFontProvider::class)
             ->renderHook(PanelsRenderHook::HEAD_START, fn (): string => Blade::render('@fonts'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('partials.sesion-caducada')->render())
+            ->registerErrorNotification('No tienes permiso para hacer esto', 'Puede que haya cambiado el equipo del proyecto. Recarga la página.', 403)
+            ->registerErrorNotification('Esto ya no existe', 'Puede que alguien lo haya borrado. Recarga la página.', 404)
             ->colors([
                 // La claridad de los grises de Filament, con el tono del logo.
                 'gray' => [
