@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Database\ConectorSqlite;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Tables\Table;
@@ -18,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind('db.connector.sqlite', ConectorSqlite::class);
     }
 
     /**
