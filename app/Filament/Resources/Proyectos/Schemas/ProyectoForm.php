@@ -42,6 +42,13 @@ class ProyectoForm
                                                 ->required()
                                                 ->placeholder('Sistema de Gestión de Biblioteca'),
 
+                                            Select::make('categoria_id')
+                                                ->label('Categoría')
+                                                ->relationship('categoria', 'nombre')
+                                                ->placeholder('Sin categoría')
+                                                ->searchable()
+                                                ->preload(),
+
                                             Textarea::make('descripcion')
                                                 ->label('Descripción corta')
                                                 ->placeholder(

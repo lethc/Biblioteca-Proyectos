@@ -49,6 +49,13 @@ class ProyectoEditForm
                                                     ->required()
                                                     ->placeholder('Sistema de Gestión de Biblioteca'),
 
+                                                Select::make('categoria_id')
+                                                    ->label('Categoría')
+                                                    ->relationship('categoria', 'nombre')
+                                                    ->placeholder('Sin categoría')
+                                                    ->searchable()
+                                                    ->preload(),
+
                                                 Textarea::make('descripcion')
                                                     ->placeholder(
                                                         'Plataforma para administrar préstamos y devoluciones'

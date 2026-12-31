@@ -17,6 +17,7 @@ class Proyecto extends Model
     protected $fillable = [
 
         'user_id',
+        'categoria_id',
         'tipo',
 
         'nombre',
@@ -89,6 +90,11 @@ class Proyecto extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function categoria(): BelongsTo
+    {
+        return $this->belongsTo(Categoria::class);
+    }
+
     public function frontendResponsable(): BelongsTo
     {
         return $this->belongsTo(
@@ -139,6 +145,16 @@ class Proyecto extends Model
             ->orWhereHas('miembros', fn (Builder $query) => $query->whereKey($user->id)));
     }
 
+    /**
+     * Proyectos donde el responsable o algún miembro es de ese grupo.
+     */
+    public function scopeDeGrupo(Builder $query, int|string $grupo): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->whereRelation('usuario', 'grupo_id', $grupo)
+            ->orWhereRelation('miembros', 'grupo_id', $grupo));
+    }
+
     public function participa(User $user): bool
     {
         return $this->user_id === $user->id
@@ -182,9 +198,15 @@ class Proyecto extends Model
         ];
     }
 
+    /**
+     * Las tecnologías de todas las áreas. Una misma puede repetirse en varias.
+     */
     public function tecnologias(): BelongsToMany
     {
-        return $this->belongsToMany(Tecnologia::class);
+        return $this->belongsToMany(
+            Tecnologia::class,
+            'proyecto_tecnologia_area'
+        );
     }
 
     /* relaciones de tecnologia */

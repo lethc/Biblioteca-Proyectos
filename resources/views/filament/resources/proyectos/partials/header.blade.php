@@ -29,6 +29,12 @@
                 👤 {{ $this->record->usuario?->name }}
             </x-filament::badge>
 
+            @if ($this->record->categoria)
+                <x-filament::badge :color="\Filament\Support\Colors\Color::hex($this->record->categoria->color)" icon="heroicon-m-tag">
+                    {{ $this->record->categoria->nombre }}
+                </x-filament::badge>
+            @endif
+
             <x-filament::badge :color="$this->record->estado?->getColor() ?? 'gray'" :icon="$this->record->estado?->getIcon()">
                 {{ $this->record->estado?->getLabel() ?? 'Sin estado' }}
             </x-filament::badge>

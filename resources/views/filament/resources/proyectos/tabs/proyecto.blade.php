@@ -423,6 +423,16 @@
 
                         <div>
                             <div class="text-sm text-gray-500">
+                                Categoría
+                            </div>
+
+                            <div class="text-1xl">
+                                {{ $this->record->categoria?->nombre ?? 'Sin categoría' }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="text-sm text-gray-500">
                                 Modalidad
                             </div>
 
