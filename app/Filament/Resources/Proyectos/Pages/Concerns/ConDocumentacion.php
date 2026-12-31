@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Filament\Resources\Proyectos\Pages;
+namespace App\Filament\Resources\Proyectos\Pages\Concerns;
 
-use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\Pagina;
 use App\Models\PaginaVersion;
 use Filament\Actions\Action;
@@ -10,25 +9,15 @@ use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
-use Filament\Resources\Pages\Concerns\InteractsWithRecord;
-use Filament\Resources\Pages\Page;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Url;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
- * El README y las páginas de un proyecto: todos las leen y su equipo las edita.
+ * El README y las páginas de un proyecto, en su ficha: todos las leen y su equipo las edita.
  */
-class DocumentacionProyecto extends Page
+trait ConDocumentacion
 {
-    use InteractsWithRecord;
-
-    protected static string $resource = ProyectoResource::class;
-
-    protected static ?string $title = 'Documentación';
-
-    protected string $view = 'filament.resources.proyectos.pages.documentacion-proyecto';
-
     /** La página abierta; sin ella se muestra el README. */
     #[Url]
     public ?int $pagina = null;
@@ -40,19 +29,22 @@ class DocumentacionProyecto extends Page
     /** La última versión que había al abrir el editor. */
     public ?int $versionAlAbrir = null;
 
-    public function mount(int|string $record): void
+    /**
+     * Las páginas y los apartados se abren sin salir de la ficha.
+     */
+    public function abrirPagina(?int $pagina = null, ?int $version = null): void
     {
-        $this->record = $this->resolveRecord($record);
+        $this->unmountAction();
+        $this->mostrar($pagina, $version);
     }
 
-    public function getSubheading(): string
+    private function mostrar(?int $pagina = null, ?int $version = null): void
     {
-        return $this->record->nombre;
-    }
+        $this->pagina = $pagina;
+        $this->version = $version;
 
-    public function getBreadcrumb(): string
-    {
-        return 'Documentación';
+        // Desde el final de una página larga, la siguiente se abriría por la mitad.
+        $this->js("const texto = document.getElementById('texto-documentacion'); if (texto?.getBoundingClientRect().top < 0) texto.scrollIntoView()");
     }
 
     public function paginaActual(): ?Pagina
@@ -69,7 +61,21 @@ class DocumentacionProyecto extends Page
             : null;
     }
 
-    public function puedeEditar(): bool
+    /**
+     * El texto de la página abierta. Si el README empieza con el nombre del
+     * proyecto, se quita: ya es el título de la ficha.
+     */
+    protected function textoDePagina(): ?string
+    {
+        $pagina = $this->paginaActual();
+        $texto = ($this->versionActual() ?? $pagina)?->contenido;
+
+        return $pagina?->es_readme
+            ? preg_replace('/\A\s*#[ \t]+'.preg_quote($this->record->nombre, '/').'[ \t]*(\R|\z)/iu', '', (string) $texto)
+            : $texto;
+    }
+
+    public function puedeEditarDocumentacion(): bool
     {
         return Auth::user()->can('update', $this->record);
     }
@@ -78,66 +84,66 @@ class DocumentacionProyecto extends Page
     {
         return static::getUrl(array_filter([
             'record' => $this->record,
+            'tab' => 'documentacion',
             'pagina' => $pagina?->es_readme ? null : $pagina?->id,
             'version' => $version?->id,
         ]));
     }
 
-    protected function getHeaderActions(): array
+    public function nuevaPaginaAction(): Action
     {
-        return [
-            Action::make('volver')
-                ->label('Proyecto')
-                ->icon('heroicon-o-arrow-left')
-                ->color('gray')
-                ->url(ProyectoResource::getUrl('vista', ['record' => $this->record, 'tab' => 'documentacion'])),
+        return Action::make('nuevaPagina')
+            ->label('Nueva página')
+            ->icon('heroicon-m-plus')
+            ->link()
+            ->color('gray')
+            ->authorize(fn () => $this->puedeEditarDocumentacion())
+            ->schema(fn () => $this->camposDePagina())
+            ->slideOver()
+            ->modalWidth('5xl')
+            ->modalSubmitActionLabel('Crear página')
+            ->action(function (array $data): void {
+                $pagina = $this->record->paginas()->create($data);
 
-            Action::make('recuperar')
-                ->label('Recuperar una página')
-                ->icon('heroicon-o-arrow-uturn-left')
-                ->color('gray')
-                ->visible(fn () => $this->puedeEditar() && $this->record->paginas()->onlyTrashed()->exists())
-                ->schema([
-                    Select::make('pagina')
-                        ->label('Página eliminada')
-                        ->options(fn () => $this->record->paginas()->onlyTrashed()->pluck('titulo', 'id'))
-                        ->required(),
-                ])
-                ->modalWidth('md')
-                ->modalSubmitActionLabel('Recuperar')
-                ->action(function (array $data): void {
-                    $pagina = $this->record->paginas()->onlyTrashed()->findOrFail($data['pagina']);
-                    $pagina->restore();
-
-                    $this->avisar('Página recuperada');
-                    $this->redirect($this->urlDe($pagina));
-                }),
-
-            Action::make('nuevaPagina')
-                ->label('Nueva página')
-                ->icon('heroicon-o-plus')
-                ->authorize(fn () => $this->puedeEditar())
-                ->schema(fn () => $this->campos())
-                ->slideOver()
-                ->modalWidth('5xl')
-                ->modalSubmitActionLabel('Crear página')
-                ->action(function (array $data): void {
-                    $pagina = $this->record->paginas()->create($data);
-
-                    $this->avisar('Página creada');
-                    $this->redirect($this->urlDe($pagina));
-                }),
-        ];
+                $this->avisar('Página creada');
+                $this->mostrar($pagina->id);
+            });
     }
 
-    public function editarAction(): Action
+    public function recuperarAction(): Action
     {
-        return Action::make('editar')
-            ->label(fn () => $this->paginaActual() ? 'Editar' : 'Escribir el README')
+        return Action::make('recuperar')
+            ->label('Recuperar una página')
+            ->icon('heroicon-m-arrow-uturn-left')
+            ->link()
+            ->color('gray')
+            ->authorize(fn () => $this->puedeEditarDocumentacion())
+            ->visible(fn () => $this->record->paginas()->onlyTrashed()->exists())
+            ->schema([
+                Select::make('pagina')
+                    ->label('Página eliminada')
+                    ->options(fn () => $this->record->paginas()->onlyTrashed()->pluck('titulo', 'id'))
+                    ->required(),
+            ])
+            ->modalWidth('md')
+            ->modalSubmitActionLabel('Recuperar')
+            ->action(function (array $data): void {
+                $pagina = $this->record->paginas()->onlyTrashed()->findOrFail($data['pagina']);
+                $pagina->restore();
+
+                $this->avisar('Página recuperada');
+                $this->mostrar($pagina->id);
+            });
+    }
+
+    public function editarPaginaAction(): Action
+    {
+        return Action::make('editarPagina')
+            ->label(fn () => $this->paginaActual() ? 'Editar página' : 'Escribir el README')
             ->icon('heroicon-o-pencil-square')
-            ->authorize(fn () => $this->puedeEditar())
+            ->authorize(fn () => $this->puedeEditarDocumentacion())
             ->modalHeading(fn () => 'Editar «'.($this->paginaActual()->titulo ?? 'README').'»')
-            ->schema(fn () => $this->campos(conTitulo: $this->paginaActual()?->es_readme === false))
+            ->schema(fn () => $this->camposDePagina(conTitulo: $this->paginaActual()?->es_readme === false))
             ->fillForm(function (): array {
                 $pagina = $this->paginaActual();
                 $this->versionAlAbrir = $pagina?->ultimaVersion?->id;
@@ -197,7 +203,7 @@ class DocumentacionProyecto extends Page
         return Action::make('restaurar')
             ->label('Recuperar esta versión')
             ->icon('heroicon-o-arrow-uturn-left')
-            ->authorize(fn () => $this->puedeEditar())
+            ->authorize(fn () => $this->puedeEditarDocumentacion())
             ->requiresConfirmation()
             ->modalDescription('Pasará a ser la versión actual. La que hay ahora seguirá en el historial.')
             ->modalSubmitActionLabel('Recuperar')
@@ -206,7 +212,7 @@ class DocumentacionProyecto extends Page
                 $pagina->update($this->versionActual()->only(['titulo', 'contenido']));
 
                 $this->avisar('Versión recuperada');
-                $this->redirect($this->urlDe($pagina));
+                $this->mostrar($pagina->es_readme ? null : $pagina->id);
             });
     }
 
@@ -225,9 +231,8 @@ class DocumentacionProyecto extends Page
         return Action::make('eliminar')
             ->label('Eliminar')
             ->icon('heroicon-o-trash')
-            ->iconButton()
             ->color('danger')
-            ->authorize(fn () => $this->puedeEditar() && $this->paginaActual()?->es_readme === false)
+            ->authorize(fn () => $this->puedeEditarDocumentacion() && $this->paginaActual()?->es_readme === false)
             ->requiresConfirmation()
             ->modalHeading(fn () => "¿Eliminar «{$this->paginaActual()->titulo}»?")
             ->modalDescription('Podrás devolverla a su sitio con «Recuperar una página».')
@@ -236,7 +241,7 @@ class DocumentacionProyecto extends Page
                 $this->paginaActual()->delete();
 
                 $this->avisar('Página eliminada');
-                $this->redirect($this->urlDe());
+                $this->mostrar();
             });
     }
 
@@ -245,16 +250,15 @@ class DocumentacionProyecto extends Page
         return Action::make($nombre)
             ->label($etiqueta)
             ->icon($icono)
-            ->iconButton()
             ->color('gray')
-            ->authorize(fn () => $this->puedeEditar() && $this->paginaActual()?->es_readme === false)
+            ->authorize(fn () => $this->puedeEditarDocumentacion() && $this->paginaActual()?->es_readme === false)
             ->action(fn () => $this->paginaActual()->mover($direccion));
     }
 
     /**
      * @return array<int, TextInput|MarkdownEditor>
      */
-    private function campos(bool $conTitulo = true): array
+    private function camposDePagina(bool $conTitulo = true): array
     {
         return [
             ...($conTitulo ? [

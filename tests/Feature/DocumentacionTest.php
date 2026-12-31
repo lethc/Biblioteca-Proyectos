@@ -1,6 +1,5 @@
 <?php
 
-use App\Filament\Resources\Proyectos\Pages\DocumentacionProyecto;
 use App\Filament\Resources\Proyectos\Pages\VistaProyecto;
 use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\Pagina;
@@ -28,8 +27,8 @@ beforeEach(function () {
     $this->proyecto->miembros()->attach($this->luis);
 
     $this->pagina = fn (string $titulo, string $contenido = 'Texto') => $this->proyecto->paginas()->create(compact('titulo', 'contenido'));
-    $this->abrir = fn (array $consulta = []) => Livewire::withQueryParams($consulta)
-        ->test(DocumentacionProyecto::class, ['record' => $this->proyecto->id]);
+    $this->abrir = fn (array $consulta = []) => Livewire::withQueryParams(['tab' => 'documentacion', ...$consulta])
+        ->test(VistaProyecto::class, ['record' => $this->proyecto->id]);
     $this->orden = fn () => $this->proyecto->paginas()->pluck('titulo')->all();
 });
 
@@ -49,7 +48,7 @@ test('el README empieza con los datos del proyecto', function () {
     $this->actingAs($this->ana);
     ($this->abrir)()
         ->assertSee('todavía no tiene README')
-        ->mountAction('editar')
+        ->mountAction('editarPagina')
         ->assertActionDataSet(['contenido' => $plantilla])
         ->setActionData(['contenido' => '# Hola equipo'])
         ->callMountedAction()
@@ -61,11 +60,11 @@ test('el README empieza con los datos del proyecto', function () {
 
 test('todos leen la documentación y solo el equipo la cambia', function () {
     $pagina = ($this->pagina)('Instalación');
-    $url = ProyectoResource::getUrl('documentacion', ['record' => $this->proyecto, 'pagina' => $pagina->id]);
+    $url = ProyectoResource::getUrl('vista', ['record' => $this->proyecto, 'tab' => 'documentacion', 'pagina' => $pagina->id]);
 
     $this->actingAs($this->ajena)->get($url)->assertOk()->assertSee('Instalación');
     $lectora = ($this->abrir)(['pagina' => $pagina->id]);
-    foreach (['nuevaPagina', 'editar', 'eliminar', 'subir', 'bajar', 'recuperar'] as $accion) {
+    foreach (['nuevaPagina', 'editarPagina', 'eliminar', 'subir', 'bajar', 'recuperar'] as $accion) {
         $lectora->assertActionHidden($accion);
     }
     $lectora->assertSee('Historial')->assertDontSee('Editar')->assertDontSee('Eliminar')->assertDontSee('Subir en la lista');
@@ -73,7 +72,7 @@ test('todos leen la documentación y solo el equipo la cambia', function () {
     expect($pagina->fresh()->trashed())->toBeFalse();
 
     $this->actingAs($this->luis);
-    ($this->abrir)(['pagina' => $pagina->id])->assertActionVisible('editar')->assertActionVisible('eliminar');
+    ($this->abrir)(['pagina' => $pagina->id])->assertActionVisible('editarPagina')->assertActionVisible('eliminar');
 
     auth()->logout();
     $this->get($url)->assertRedirect();
@@ -102,7 +101,7 @@ test('el equipo crea, ordena, elimina y recupera páginas', function () {
         ->and($uno->fresh()->contenido)->toBe('x');
 
     ($this->abrir)()->assertActionHidden('eliminar')
-        ->assertSee('Editar')->assertDontSee('Eliminar')->assertDontSee('Subir en la lista');
+        ->assertSee('Editar página')->assertDontSee('Eliminar')->assertDontSee('Subir en la lista');
 });
 
 test('el historial guarda cada cambio y permite volver atrás', function () {
@@ -110,7 +109,7 @@ test('el historial guarda cada cambio y permite volver atrás', function () {
     $pagina = ($this->pagina)('Guía', 'Primera');
     $this->actingAs($this->luis);
     ($this->abrir)(['pagina' => $pagina->id])
-        ->callAction('editar', ['titulo' => 'Guía nueva', 'contenido' => 'Segunda'])
+        ->callAction('editarPagina', ['titulo' => 'Guía nueva', 'contenido' => 'Segunda'])
         ->assertHasNoFormErrors();
     $pagina->fresh()->mover(1);
 
@@ -131,7 +130,7 @@ test('no se pisa sin avisar lo que otra persona acaba de guardar', function () {
     $this->actingAs($this->ana);
     $pagina = ($this->pagina)('Guía', 'Original');
 
-    $editor = ($this->abrir)(['pagina' => $pagina->id])->mountAction('editar');
+    $editor = ($this->abrir)(['pagina' => $pagina->id])->mountAction('editarPagina');
     $pagina->update(['contenido' => 'De Luis']);
 
     $editor->setActionData(['contenido' => 'De Ana'])
@@ -150,8 +149,8 @@ test('no se abren páginas ni versiones de otro proyecto', function () {
     $propia = ($this->pagina)('Propia');
 
     $this->actingAs($this->ana);
-    $this->get(ProyectoResource::getUrl('documentacion', ['record' => $this->proyecto, 'pagina' => $ajena->id]))->assertNotFound();
-    $this->get(ProyectoResource::getUrl('documentacion', ['record' => $this->proyecto, 'pagina' => $propia->id, 'version' => PaginaVersion::firstWhere('pagina_id', $ajena->id)->id]))->assertNotFound();
+    $this->get(ProyectoResource::getUrl('vista', ['record' => $this->proyecto, 'tab' => 'documentacion', 'pagina' => $ajena->id]))->assertNotFound();
+    $this->get(ProyectoResource::getUrl('vista', ['record' => $this->proyecto, 'tab' => 'documentacion', 'pagina' => $propia->id, 'version' => PaginaVersion::firstWhere('pagina_id', $ajena->id)->id]))->assertNotFound();
 });
 
 test('el Markdown no deja pasar código ni imitar el panel', function () {
@@ -182,10 +181,64 @@ test('la ficha enseña el README y la búsqueda general lee las páginas', funct
 
     Livewire::test(VistaProyecto::class, ['record' => $this->proyecto->id])
         ->set('tab', 'documentacion')
-        ->assertSeeHtml('<h2>Cómo empezar</h2>')
+        ->assertSeeHtml(['<h2 id="apartado-cómo-empezar">Cómo empezar</h2>', 'href="#apartado-cómo-empezar"'])
         ->assertSee('Despliegue');
 
     expect(ProyectoResource::getGlobalSearchResults('contenedores')->sole()->title)->toBe('Biblioteca');
     Pagina::firstWhere('titulo', 'Despliegue')->delete();
     expect(ProyectoResource::getGlobalSearchResults('contenedores'))->toBeEmpty();
+});
+
+test('la documentación se lee sin salir de la ficha', function () {
+    $this->proyecto->paginas()->create(['titulo' => 'README', 'es_readme' => true, 'contenido' => "# biblioteca\n\nTexto del README\n\n# Otro título"]);
+    $guia = ($this->pagina)('Guía', "# Biblioteca\n\nTexto de la guía");
+    $guia->update(['contenido' => "# Biblioteca\n\nTexto nuevo"]);
+    $this->proyecto->update(['wiki_url' => 'https://example.com/wiki']);
+    $this->actingAs($this->ajena);
+
+    // El README no repite el nombre del proyecto, que ya es el título de la ficha.
+    $ficha = ($this->abrir)()
+        ->assertSee(['Texto del README', 'https://example.com/wiki', 'Guía'])
+        ->assertSeeHtml('<h1>Otro título</h1>')->assertDontSeeHtml('<h1>biblioteca</h1>');
+
+    $ficha->call('abrirPagina', $guia->id)->assertSee('Texto nuevo')->assertSeeHtml('<h1>Biblioteca</h1>')->assertDontSee('Texto del README')
+        ->mountAction('historial')
+        ->call('abrirPagina', $guia->id, $guia->versiones()->get()[1]->id)
+        ->assertActionNotMounted()
+        ->assertSee(['Texto de la guía', 'Volver a la actual'])
+        ->call('abrirPagina')->assertSee('Texto del README');
+
+    // Al volver de otra pestaña, sigue abierta la misma página.
+    $ficha->call('abrirPagina', $guia->id)->set('tab', 'resumen')->assertDontSee('Texto nuevo')
+        ->set('tab', 'documentacion')->assertSee('Texto nuevo');
+});
+
+test('los enlaces antiguos de la documentación llevan a la ficha', function () {
+    $pagina = ($this->pagina)('Guía', 'Texto de la guía');
+    $antiguo = "/admin/proyectos/{$this->proyecto->id}/documentacion";
+
+    $this->actingAs($this->ajena)->followingRedirects()
+        ->get("{$antiguo}?pagina={$pagina->id}&otra=1")->assertOk()->assertSee('Texto de la guía');
+
+    auth()->logout();
+    $this->followingRedirects()->get($antiguo)->assertOk()->assertSee('Entra en tu cuenta')->assertDontSee('Biblioteca');
+});
+
+test('el índice enlaza cada apartado, aunque se repita', function () {
+    [$html, $apartados] = Markdown::conIndice(<<<'MD'
+        [ir](#pasos) [fuera](https://example.com/#pasos)
+
+        ## Pasos
+
+        ## Pasos
+
+        ### Detalle & más
+
+        ## <em>¿Qué "falta"?</em>
+        MD);
+
+    expect($apartados)->toBe(['apartado-pasos' => 'Pasos', 'apartado-pasos-1' => 'Pasos', 'apartado-qué-falta' => '¿Qué "falta"?'])
+        ->and((string) $html)->toContain('href="#apartado-pasos"')->toContain('href="https://example.com/#pasos"')
+        ->toContain('<h2 id="apartado-pasos">Pasos</h2>')->toContain('<h2 id="apartado-pasos-1">Pasos</h2>')
+        ->toContain('<h3 id="apartado-detalle--más">');
 });

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -25,6 +26,11 @@ class PaginaVersion extends Model
      */
     public function momento(): string
     {
-        return $this->created_at->copy()->timezone(config('app.zona_horaria'))->format('d/m/Y H:i');
+        return $this->fechaLocal()->format('d/m/Y H:i');
+    }
+
+    public function fechaLocal(): CarbonInterface
+    {
+        return $this->created_at->copy()->timezone(config('app.zona_horaria'));
     }
 }

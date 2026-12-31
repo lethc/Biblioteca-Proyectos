@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Proyectos;
 
 use App\Filament\Resources\Proyectos\Pages\CreateProyecto;
-use App\Filament\Resources\Proyectos\Pages\DocumentacionProyecto;
 use App\Filament\Resources\Proyectos\Pages\EditProyecto;
 use App\Filament\Resources\Proyectos\Pages\GanttProyecto;
 use App\Filament\Resources\Proyectos\Pages\ListProyectos;
@@ -79,7 +78,6 @@ class ProyectoResource extends Resource
             'index' => ListProyectos::route('/'),
             'create' => CreateProyecto::route('/create'),
             'edit' => EditProyecto::route('/{record}/edit'),
-            'documentacion' => DocumentacionProyecto::route('/{record}/documentacion'),
             'gantt' => GanttProyecto::route('/{record}/gantt'),
             'roadmap' => RoadmapProyecto::route('/{record}/roadmap'),
             'vista' => VistaProyecto::route('/{record}/vista'),

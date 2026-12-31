@@ -11,7 +11,7 @@
             @if ($loop->first)
                 <x-filament::badge color="success">Actual</x-filament::badge>
             @else
-                <x-filament::link :href="$this->urlDe($pagina, $version)">
+                <x-filament::link tag="button" wire:click="abrirPagina({{ $pagina->es_readme ? 'null' : $pagina->id }}, {{ $version->id }})">
                     Ver
                     <span class="sr-only">la versión del {{ $version->momento() }}</span>
                 </x-filament::link>

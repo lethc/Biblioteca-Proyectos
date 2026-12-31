@@ -1,7 +1,7 @@
 <?php
 
 use App\Filament\Pages\Dashboard;
-use App\Filament\Resources\Proyectos\Pages\DocumentacionProyecto;
+use App\Filament\Resources\Proyectos\Pages\VistaProyecto;
 use App\Models\Proyecto;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -23,7 +23,7 @@ test('en el editor de la documentación Ctrl+K sigue poniendo enlaces', function
     $proyecto = Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Agenda']);
     $proyecto->paginas()->create(['titulo' => 'Guía', 'contenido' => 'x']);
 
-    Livewire::test(DocumentacionProyecto::class, ['record' => $proyecto->id])
-        ->mountAction('editar')
+    Livewire::test(VistaProyecto::class, ['record' => $proyecto->id])
+        ->mountAction('editarPagina')
         ->assertMountedActionModalSeeHtml('x-on:keydown.ctrl.k.stop');
 });

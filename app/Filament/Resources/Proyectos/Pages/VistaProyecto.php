@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Proyectos\Pages;
 
+use App\Filament\Resources\Proyectos\Pages\Concerns\ConDocumentacion;
 use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Support\FilamentUrl;
 use Filament\Actions\Action;
@@ -13,6 +14,7 @@ use Livewire\Attributes\Url;
 
 class VistaProyecto extends Page
 {
+    use ConDocumentacion;
     use InteractsWithRecord;
 
     protected static string $resource = ProyectoResource::class;
@@ -73,7 +75,7 @@ class VistaProyecto extends Page
             'Repositorio' => $proyecto->repositorio_url ? null : $this->enlaceEditar('resumen'),
             'Tecnologías' => $proyecto->tecnologias->isNotEmpty() ? null : $this->enlaceEditar('tecnica'),
             'Imágenes' => $proyecto->imagenes->isNotEmpty() ? null : $this->enlaceEditar('multimedia'),
-            'README' => filled($proyecto->readme?->contenido) ? null : ProyectoResource::getUrl('documentacion', ['record' => $proyecto]),
+            'README' => filled($proyecto->readme?->contenido) ? null : $this->urlDe(),
             'Tareas' => $proyecto->roadmapItems()->exists() ? null : ProyectoResource::getUrl('roadmap', ['record' => $proyecto]),
         ]);
     }
@@ -103,7 +105,7 @@ class VistaProyecto extends Page
 
             Action::make('editar')
 
-                ->label('Editar')
+                ->label('Editar proyecto')
 
                 ->authorize(fn () => Auth::user()->can('update', $this->record))
 
