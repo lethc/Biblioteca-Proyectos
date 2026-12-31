@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Proyectos\Forms;
 
 use App\Enums\Estado;
+use App\Models\Proyecto;
 use App\Models\RoadmapItem;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\RichEditor;
@@ -11,10 +12,11 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Support\Facades\Auth;
 
 class RoadmapItemForm
 {
-    public static function schema(): array
+    public static function schema(Proyecto $proyecto): array
     {
         return [
             Section::make('Información de la tarea')
@@ -23,6 +25,18 @@ class RoadmapItemForm
                         ->label('Título')
                         ->required()
                         ->maxLength(255),
+
+                    Select::make('responsable_id')
+                        ->label('Responsable')
+                        ->options(fn ($record) => $proyecto->equipo()
+                            // Quien salió del equipo sigue apareciendo en la tarea que ya tenía.
+                            ->push($record instanceof RoadmapItem ? $record->responsable : null)
+                            ->filter()
+                            ->unique('id')
+                            ->pluck('name', 'id'))
+                        ->default(fn () => $proyecto->participa(Auth::user()) ? Auth::id() : $proyecto->user_id)
+                        ->selectablePlaceholder(false)
+                        ->required(),
 
                     RichEditor::make('descripcion')
                         ->label('Descripción')

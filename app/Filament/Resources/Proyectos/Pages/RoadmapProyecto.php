@@ -144,6 +144,10 @@ class RoadmapProyecto extends Page implements HasTable
             ->filters([
                 SelectFilter::make('estado')
                     ->options(Estado::class),
+
+                SelectFilter::make('responsable_id')
+                    ->label('Responsable')
+                    ->options(fn () => $this->record->equipo()->pluck('name', 'id')),
             ])
             ->emptyStateHeading('Todavía no hay tareas')
             ->actions([
@@ -163,7 +167,7 @@ class RoadmapProyecto extends Page implements HasTable
 
                 EditAction::make()
                     ->schema(
-                        RoadmapItemForm::schema()
+                        RoadmapItemForm::schema($this->record)
                     ),
                 DeleteAction::make(),
             ]);
@@ -182,7 +186,7 @@ class RoadmapProyecto extends Page implements HasTable
                 ->icon('heroicon-o-plus')
 
                 ->form(
-                    RoadmapItemForm::schema()
+                    RoadmapItemForm::schema($this->record)
                 )
 
                 ->action(function (array $data) {
@@ -192,8 +196,6 @@ class RoadmapProyecto extends Page implements HasTable
                         ...$data,
 
                         'proyecto_id' => $this->record->id,
-
-                        'responsable_id' => $this->record->user_id,
 
                     ]);
 

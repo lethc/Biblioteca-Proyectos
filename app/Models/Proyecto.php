@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class Proyecto extends Model
 {
@@ -142,6 +143,21 @@ class Proyecto extends Model
     {
         return $this->user_id === $user->id
             || $this->miembros()->whereKey($user->id)->exists();
+    }
+
+    /**
+     * El responsable y los miembros, por orden alfabético.
+     *
+     * @return Collection<int, User>
+     */
+    public function equipo(): Collection
+    {
+        return collect([$this->usuario])
+            ->concat($this->miembros)
+            ->filter()
+            ->unique('id')
+            ->sortBy('name')
+            ->values();
     }
 
     /**
