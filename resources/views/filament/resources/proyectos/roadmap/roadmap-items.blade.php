@@ -29,6 +29,7 @@
                 </x-filament::badge>
             @endif
             @foreach (\App\Enums\Estado::cases() as $estado)
+                @continue(! $resumen['estados'][$estado->value])
                 <x-filament::badge :color="$estado->getColor()" :icon="$estado->getIcon()">
                     {{ $estado->getLabel() }}: {{ $resumen['estados'][$estado->value] }}
                 </x-filament::badge>

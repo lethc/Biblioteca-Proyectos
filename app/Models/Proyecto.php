@@ -298,6 +298,45 @@ class Proyecto extends Model
     }
 
     /**
+     * Frontend, backend, base de datos e infraestructura, sin las áreas de las que no se sabe nada.
+     * Quien crea el proyecto responde de todas, así que su nombre solo cuenta si es otra persona.
+     *
+     * @return array<string, array{tecnologias: Collection<int, Tecnologia>, responsable: ?User, enlaces: array<string, string>}>
+     */
+    public function areasConDatos(): array
+    {
+        $areas = [
+            'Frontend' => [$this->frontendTecnologias, $this->frontendResponsable, [
+                'Repositorio' => $this->frontend_repo_url,
+                'Documentación' => $this->frontend_docs_url,
+            ]],
+            'Backend' => [$this->backendTecnologias, $this->backendResponsable, [
+                'Repositorio' => $this->backend_repo_url,
+                'Documentación' => $this->backend_docs_url,
+            ]],
+            'Base de datos' => [$this->databaseTecnologias, $this->databaseResponsable, [
+                'Modelo entidad-relación' => $this->database_modelo_url,
+                'Documentación' => $this->database_docs_url,
+            ]],
+            'Infraestructura' => [$this->infraestructuraTecnologias, $this->infraestructuraResponsable, [
+                'Repositorio' => $this->infra_repo_url,
+                'Documentación' => $this->infra_docs_url,
+            ]],
+        ];
+
+        return collect($areas)
+            ->map(fn (array $area) => [
+                'tecnologias' => $area[0],
+                'responsable' => $this->isGrupal() ? $area[1] : null,
+                'enlaces' => array_filter($area[2]),
+            ])
+            ->filter(fn (array $area) => $area['tecnologias']->isNotEmpty()
+                || $area['enlaces']
+                || ($area['responsable'] && $area['responsable']->id !== $this->user_id))
+            ->all();
+    }
+
+    /**
      * Es grupal si tiene miembros, además del responsable.
      */
     public function isGrupal(): bool
@@ -352,5 +391,15 @@ class Proyecto extends Model
     public function getTieneDescripcionAttribute(): bool
     {
         return $this->hasContent($this->descripcion);
+    }
+
+    /**
+     * El identificador del video, si el enlace es de YouTube.
+     */
+    public function getYoutubeIdAttribute(): ?string
+    {
+        preg_match('~(?:youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/|embed/|live/)|youtu\.be/)([\w-]+)~', $this->video_url ?? '', $partes);
+
+        return $partes[1] ?? null;
     }
 }

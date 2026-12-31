@@ -194,7 +194,7 @@ test('la ficha enlaza los archivos por la dirección protegida', function () {
     ProyectoImagen::create(['proyecto_id' => $this->proyecto->id, 'ruta' => 'proyectos/galeria/d.png', 'orden' => 0]);
     $this->actingAs($this->otro);
 
-    foreach (['documentacion' => 'manuales/a.pdf', 'arquitectura' => 'arquitectura/b.pdf', 'galeria' => 'videos/c.mp4', 'proyecto' => 'galeria/d.png'] as $tab => $ruta) {
+    foreach (['manuales/a.pdf' => 'documentacion', 'arquitectura/b.pdf' => 'tecnica', 'videos/c.mp4' => 'resumen', 'galeria/d.png' => 'resumen'] as $ruta => $tab) {
         Livewire::test(VistaProyecto::class, ['record' => $this->proyecto->id])
             ->set('tab', $tab)
             ->assertSee(route('archivos.ver', "proyectos/$ruta"), false)
@@ -216,12 +216,9 @@ test('la ficha y las tareas limpian el código malicioso y conservan el formato'
     $html = view('filament.roadmap.detalle-tarea', ['tarea' => $this->tarea])->render();
     expect($html)->toContain('<strong>Texto</strong>')->not->toContain('onerror')->not->toContain('alert(2)');
 
-    foreach (['proyecto', 'arquitectura', 'galeria'] as $tab) {
+    foreach (['resumen', 'tecnica'] as $tab) {
         $html = Livewire::test(VistaProyecto::class, ['record' => $this->proyecto->id])->set('tab', $tab)->html();
-        expect($html)->not->toContain('onerror')->not->toContain('alert(');
-        if ($tab !== 'galeria') {
-            expect($html)->toContain('<strong>Texto</strong>');
-        }
+        expect($html)->not->toContain('onerror')->not->toContain('alert(')->toContain('<strong>Texto</strong>');
     }
 });
 

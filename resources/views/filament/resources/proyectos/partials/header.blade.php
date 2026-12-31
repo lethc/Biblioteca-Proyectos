@@ -1,62 +1,33 @@
-{{-- HEADER --}}
+@php($proyecto = $this->record)
 
 <x-filament::section>
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
 
-    <div class="flex items-start justify-between gap-6">
+        @if ($proyecto->tiene_descripcion)
+            <p class="text-sm text-gray-600 dark:text-gray-300">{{ $proyecto->descripcion }}</p>
+        @endif
 
-        <div class="space-y-3">
-
-            @if ($this->record->descripcion)
-                <div class="text-sm text-gray-500">
-                    {{ $this->record->descripcion }}
-                </div>
-            @else
-                <div
-                    class="
-                    text-sm
-                    text-gray-500
-                    italic
-                ">
-                    Este proyecto todavía no tiene una descripción registrada.
-                </div>
-            @endif
-
-        </div>
-
-        <div class="flex flex-wrap gap-3 pt-2">
-
-            <x-filament::badge color="primary">
-                👤 {{ $this->record->usuario?->name }}
+        <div class="flex shrink-0 flex-wrap gap-2">
+            <x-filament::badge :color="$proyecto->estado?->getColor() ?? 'gray'" :icon="$proyecto->estado?->getIcon()">
+                {{ $proyecto->estado?->getLabel() ?? 'Sin estado' }}
             </x-filament::badge>
 
-            @if ($this->record->categoria)
-                <x-filament::badge :color="\Filament\Support\Colors\Color::hex($this->record->categoria->color)" icon="heroicon-m-tag">
-                    {{ $this->record->categoria->nombre }}
+            @if ($proyecto->categoria)
+                <x-filament::badge :color="\Filament\Support\Colors\Color::hex($proyecto->categoria->color)" icon="heroicon-m-tag">
+                    {{ $proyecto->categoria->nombre }}
                 </x-filament::badge>
             @endif
 
-            <x-filament::badge :color="$this->record->estado?->getColor() ?? 'gray'" :icon="$this->record->estado?->getIcon()">
-                {{ $this->record->estado?->getLabel() ?? 'Sin estado' }}
+            <x-filament::badge color="primary" icon="heroicon-m-user">
+                {{ $proyecto->usuario?->name }}
             </x-filament::badge>
 
-            @if ($this->record->isGrupal())
-                <x-filament::badge color="success">
-                    👥 {{ $this->record->miembros->count() + 1 }}
-                </x-filament::badge>
-            @else
-                <x-filament::badge color="success">
-                    👤 Individual
+            @if ($proyecto->isGrupal())
+                <x-filament::badge color="gray" icon="heroicon-m-user-group">
+                    {{ $proyecto->miembros->count() + 1 }} personas
                 </x-filament::badge>
             @endif
-
-            {{--
-            <x-filament::badge color="info">
-                📋 {{ $this->record->roadmapItems->count() }}
-            </x-filament::badge>
-            --}}
-
         </div>
 
     </div>
-
 </x-filament::section>

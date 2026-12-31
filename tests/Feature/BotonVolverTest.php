@@ -35,7 +35,7 @@ test('volver conserva la página de origen después de cambiar de pestaña', fun
 
     // Al pulsar una pestaña, el navegador da como página anterior el propio proyecto.
     request()->headers->set('Referer', $this->vista);
-    $pagina->set('tab', 'desarrollo')->set('tab', 'galeria');
+    $pagina->set('tab', 'tecnica')->set('tab', 'documentacion');
     expect(destinoDeVolver($pagina->html()))->toBe($origen);
 });
 
@@ -45,6 +45,7 @@ test('volver sale a la lista si la página anterior no sirve', function (string 
     expect(destinoDeVolver($this->get($this->vista, ['Referer' => $anterior])->content()))->toBe($this->lista);
 })->with([
     'el mismo proyecto' => '{vista}',
+    'otra de sus pestañas' => '{vista}?tab=tecnica',
     'su documentación' => '{lista}/1/documentacion',
     'su formulario' => '{lista}/1/edit',
     'el formulario de crear' => '{lista}/create',

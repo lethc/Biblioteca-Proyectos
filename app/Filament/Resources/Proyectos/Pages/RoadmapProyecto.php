@@ -173,7 +173,7 @@ class RoadmapProyecto extends Page implements HasTable
                 ->label('Proyecto')
                 ->icon('heroicon-o-arrow-left')
                 ->color('gray')
-                ->url(ProyectoResource::getUrl('vista', ['record' => $this->record])),
+                ->url(ProyectoResource::getUrl('vista', ['record' => $this->record, 'tab' => 'roadmap'])),
 
             Action::make('gantt')
                 ->label('Gantt')
