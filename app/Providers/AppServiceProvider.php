@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
+use Filament\Tables\Table;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -27,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->protegerFormularios();
+
+        // En el móvil, cada fila es una tarjeta: una tabla ancha obliga a desplazarse de lado.
+        Table::configureUsing(fn (Table $table) => $table->stackedOnMobile());
 
         // Los formularios muestran los archivos con la misma dirección, que exige sesión.
         Storage::disk('archivos')->buildTemporaryUrlsUsing(

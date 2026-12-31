@@ -57,6 +57,43 @@
     }
 }
 
+/* Las listas en el móvil: una tarjeta por fila, con el nombre como título y cada dato en su línea */
+@variant max-sm {
+    .fi-ta-table-stacked-on-mobile > tbody > tr {
+        & > .fi-ta-cell:not(.fi-ta-selection-cell):has(> .fi-ta-cell-label) {
+            display: grid;
+            grid-template-columns: 7rem minmax(0, 1fr);
+            align-items: baseline;
+            column-gap: .75rem;
+            padding-block: .125rem;
+        }
+
+        & > .fi-ta-cell:not(.fi-ta-selection-cell) > .fi-ta-cell-label {
+            padding-top: 0;
+            font-weight: 400;
+        }
+
+        & > :nth-child(1 of .fi-ta-cell:not(.fi-ta-selection-cell)) {
+            grid-template-columns: minmax(0, 1fr);
+            /* Sitio para la casilla de elegir la fila. */
+            padding-inline-end: 3rem;
+
+            & > .fi-ta-cell-label {
+                display: none;
+            }
+
+            & .fi-ta-text-item {
+                font-size: var(--text-base);
+                font-weight: 600;
+            }
+        }
+    }
+
+    .fi-ta-header-toolbar > .fi-ta-actions:not(:has(*)) {
+        display: none;
+    }
+}
+
 /* cambiar tamaño logo */
 .fi-logo {
     height: 48px !important;
