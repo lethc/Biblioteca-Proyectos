@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Practicantes\Pages;
 
 use App\Filament\Resources\Practicantes\PracticanteResource;
+use App\Support\FilamentUrl;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ViewRecord;
 
@@ -22,9 +23,7 @@ class ViewPracticante extends ViewRecord
                 ->icon('heroicon-o-arrow-left')
                 ->color('gray')
                 ->url(
-                    request()->query('from')
-                        ? urldecode(request()->query('from'))
-                        : PracticanteResource::getUrl('index')
+                    FilamentUrl::volver(PracticanteResource::getUrl('index'))
                 ),
 
             // Action::make('editar')

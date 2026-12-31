@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Proyectos\Pages;
 
 use App\Filament\Resources\Proyectos\ProyectoResource;
+use App\Support\FilamentUrl;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
@@ -36,9 +37,7 @@ class VistaProyecto extends Page
 
     protected function backUrl(): string
     {
-        return request()->query('from')
-            ?? url()->previous()
-            ?? ProyectoResource::getUrl('index');
+        return FilamentUrl::volver(url()->previous(ProyectoResource::getUrl('index')));
     }
 
     protected function getHeaderActions(): array

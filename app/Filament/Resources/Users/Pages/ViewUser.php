@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;
+use App\Support\FilamentUrl;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
@@ -22,9 +23,7 @@ class ViewUser extends ViewRecord
                 ->icon('heroicon-o-arrow-left')
                 ->color('gray')
                 ->url(
-                    request()->query('from')
-                        ? urldecode(request()->query('from'))
-                        : UserResource::getUrl('index')
+                    FilamentUrl::volver(UserResource::getUrl('index'))
                 ),
             EditAction::make(),
         ];
