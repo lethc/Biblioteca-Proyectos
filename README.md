@@ -11,6 +11,8 @@ Aplicación interna para documentar los proyectos de Devioz. Cada proyecto reún
 - **Seguir el trabajo:** quién lleva cada tarea, por grupo o por persona, y cuánto tardó frente a lo previsto.
 - **Buscar:** proyectos por categoría, tecnología, grupo o estado, y también dentro de la documentación.
 
+![Galería de proyectos](docs/capturas/galeria.jpg)
+
 | Documentación | Gantt |
 |---|---|
 | ![Documentación de un proyecto](docs/capturas/documentacion.jpg) | ![Diagrama de Gantt](docs/capturas/gantt.jpg) |
