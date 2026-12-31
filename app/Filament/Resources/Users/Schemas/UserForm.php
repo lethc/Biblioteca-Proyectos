@@ -31,7 +31,9 @@ class UserForm
                             ->prefixIcon('heroicon-o-envelope')
                             ->label('Correo')
                             ->email()
-                            ->required(),
+                            ->required()
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true),
 
                         TextInput::make('telefono')
                             ->prefixIcon('heroicon-o-phone')
@@ -54,7 +56,6 @@ class UserForm
                     ->columns(2),
 
                 Section::make('Seguridad')
-                    ->description('Solo completar este campo si se desea cambiar la contraseña.')
                     ->schema([
                         TextInput::make('password')
                             ->prefixIcon('heroicon-o-lock-closed')
@@ -65,7 +66,9 @@ class UserForm
                             })
                             ->required(fn (string $operation) => $operation === 'create')
                             ->dehydrated(fn ($state) => filled($state))
-                            ->helperText('Déjalo vacío para conservar la contraseña actual.')
+                            ->helperText(fn (string $operation) => $operation === 'edit'
+                                ? 'Déjalo vacío para conservar la contraseña actual.'
+                                : null)
                             ->dehydrateStateUsing(fn ($state) => Hash::make($state)),
 
                     ]),

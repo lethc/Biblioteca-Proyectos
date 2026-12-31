@@ -6,9 +6,9 @@ use App\Filament\Resources\Practicantes\Pages\CreatePracticante;
 use App\Filament\Resources\Practicantes\Pages\EditPracticante;
 use App\Filament\Resources\Practicantes\Pages\ListPracticantes;
 use App\Filament\Resources\Practicantes\Pages\ViewPracticante;
-use App\Filament\Resources\Practicantes\Schemas\PracticanteForm;
 use App\Filament\Resources\Practicantes\Schemas\PracticanteInfolist;
 use App\Filament\Resources\Practicantes\Tables\PracticantesTable;
+use App\Filament\Resources\Users\Schemas\UserForm;
 use App\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -58,7 +58,7 @@ class PracticanteResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return PracticanteForm::configure($schema);
+        return UserForm::configure($schema);
     }
 
     public static function infolist(Schema $schema): Schema
