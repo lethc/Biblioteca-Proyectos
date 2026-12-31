@@ -177,6 +177,18 @@ class RoadmapProyecto extends Page implements HasTable
     {
         return [
 
+            Action::make('volver')
+                ->label('Proyecto')
+                ->icon('heroicon-o-arrow-left')
+                ->color('gray')
+                ->url(ProyectoResource::getUrl('vista', ['record' => $this->record])),
+
+            Action::make('gantt')
+                ->label('Gantt')
+                ->icon('heroicon-o-chart-bar')
+                ->color('gray')
+                ->url(ProyectoResource::getUrl('gantt', ['record' => $this->record])),
+
             Action::make('crearTarea')
 
                 ->label('Nueva tarea')

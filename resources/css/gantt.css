@@ -1,0 +1,79 @@
+@import '../../node_modules/frappe-gantt/dist/frappe-gantt.css';
+
+.fi-gantt-panel {
+    --g-tick-color-thick: #d1d5db;
+    --g-tick-color: #e5e7eb;
+    --g-actions-background: #f3f4f6;
+    --g-border-color: #e5e7eb;
+    --g-text-muted: #6b7280;
+    --g-text-light: #ffffff;
+    --g-progress-color: #e5e7eb;
+    --g-text-dark: #111827;
+    --g-weekend-label-color: #e5e7eb;
+    --g-header-background: #ffffff;
+    --g-row-color: #fafafa;
+    --g-row-border-color: #d1d5db;
+    --g-today-highlight: #374151;
+    --g-popup-actions: #f3f4f6;
+    --g-weekend-highlight-color: #f3f4f6;
+}
+
+.dark .fi-gantt-panel {
+    --g-tick-color-thick: #52525b;
+    --g-tick-color: #3f3f46;
+    --g-actions-background: #27272a;
+    --g-border-color: #3f3f46;
+    --g-text-muted: #a1a1aa;
+    --g-text-light: #18181b;
+    --g-progress-color: #3f3f46;
+    --g-text-dark: #f4f4f5;
+    --g-weekend-label-color: #3f3f46;
+    --g-header-background: #18181b;
+    --g-row-color: #18181b;
+    --g-row-border-color: #3f3f46;
+    --g-today-highlight: #d4d4d8;
+    --g-popup-actions: #27272a;
+    --g-weekend-highlight-color: #27272a;
+}
+
+.fi-gantt-panel .gantt-container {
+    background: var(--g-header-background);
+    border: 1px solid var(--g-border-color);
+    border-radius: 12px;
+    overflow-y: hidden;
+}
+
+.fi-gantt-panel .gantt-container .popup-wrapper {
+    background: var(--g-header-background);
+    border: 1px solid var(--g-border-color);
+    border-radius: 10px;
+}
+
+/* La barra es lo previsto; la parte oscura, lo avanzado. */
+.fi-gantt-panel .estado-pendiente { --barra: #71717a; --avance: #52525b; }
+.fi-gantt-panel .estado-en_progreso { --barra: #b45309; --avance: #78350f; }
+.fi-gantt-panel .estado-pausado { --barra: #2563eb; --avance: #1e3a8a; }
+.fi-gantt-panel .estado-completado { --barra: #15803d; --avance: #15803d; }
+.fi-gantt-panel .estado-cancelado { --barra: #dc2626; --avance: #991b1b; }
+
+.fi-gantt-panel .gantt .bar-wrapper .bar {
+    fill: var(--barra);
+    stroke: var(--barra);
+}
+
+.fi-gantt-panel .gantt .bar-wrapper .bar-progress {
+    fill: var(--avance);
+}
+
+.fi-gantt-panel .gantt .bar-label {
+    fill: #ffffff;
+    font-weight: 600;
+}
+
+.fi-gantt-panel .gantt .bar-label.big {
+    fill: var(--g-text-dark);
+}
+
+.fi-gantt-panel .estado-cancelado .bar-label {
+    text-decoration: line-through;
+}

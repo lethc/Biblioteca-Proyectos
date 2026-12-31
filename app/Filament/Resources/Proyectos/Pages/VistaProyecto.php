@@ -69,21 +69,6 @@ class VistaProyecto extends Page
                     )
                 ),
 
-            // Action::make('gantt')
-            //
-            //     ->label('Gantt')
-            //
-            //     ->icon('heroicon-o-chart-bar')
-            //
-            //     ->color('warning')
-            //
-            //     ->url(
-            //         ProyectoResource::getUrl(
-            //             'gantt',
-            //             ['record' => $this->record]
-            //         )
-            //     ),
-
         ];
     }
 }

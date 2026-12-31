@@ -46,7 +46,7 @@
         <button wire:click="$set('tab','roadmap')"
             class="px-4 py-2 rounded-lg border
 {{ $tab === 'roadmap' ? 'bg-primary-600 text-white' : 'border-gray-700' }}">
-            🛣 Gantt
+            🛣 Hoja de ruta
         </button>
 
         <button wire:click="$set('tab','galeria')"
