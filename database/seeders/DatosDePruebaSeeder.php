@@ -12,6 +12,7 @@ use App\Models\RoadmapItem;
 use App\Models\Tecnologia;
 use App\Models\User;
 use Closure;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -154,8 +155,10 @@ class DatosDePruebaSeeder extends Seeder
                 'email' => $clave.self::DOMINIO,
                 'password' => self::CONTRASENA,
                 'grupo_id' => $grupo ? $grupos[$grupo]->id : null,
-                'bio' => $bio ? "<p>{$bio}</p>" : null,
-                'experiencia' => $bio ? '<ul><li>Proyectos de clase</li><li>Prácticas en Devioz</li></ul>' : null,
+                'bio' => $bio ? self::textoDelEditor("<p>{$bio}</p>") : null,
+                'experiencia' => $bio
+                    ? self::textoDelEditor('<ul><li>Proyectos de clase</li><li>Prácticas en Devioz</li></ul>')
+                    : null,
                 'objetivos' => collect($objetivos)
                     ->map(fn (bool $cumplido, string $texto) => compact('texto', 'cumplido'))
                     ->values()->all(),
@@ -393,6 +396,12 @@ class DatosDePruebaSeeder extends Seeder
                 $proyecto->imagenes()->create(['ruta' => $ruta, 'orden' => $orden + 1]);
             }
         }
+    }
+
+    /** Los textos del perfil se guardan como el JSON del editor, no como HTML. */
+    public static function textoDelEditor(string $html): string
+    {
+        return json_encode(RichContentRenderer::make($html)->toArray(), JSON_UNESCAPED_UNICODE);
     }
 
     private function tecnologia(string $nombre): int

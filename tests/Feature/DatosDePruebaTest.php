@@ -7,6 +7,7 @@ use App\Models\Proyecto;
 use App\Models\RoadmapItem;
 use App\Models\Tecnologia;
 use App\Models\User;
+use App\Support\RichTextRenderer;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(fn () => Storage::fake('archivos'));
@@ -27,6 +28,11 @@ test('crea personas, proyectos y tareas en todas las situaciones', function () {
     // Diez días previstos. Trece entre el primero y el último, menos los cuatro en pausa.
     $tarea = RoadmapItem::firstWhere('titulo', 'Lectura del código QR');
     expect($tarea->diasPrevistos())->toBe(10)->and($tarea->diasReales())->toBe(9);
+
+    // El perfil solo muestra los textos con el formato del editor.
+    $ana = User::firstWhere('email', 'ana@prueba.test');
+    expect(RichTextRenderer::render($ana->bio))->toContain('<strong>desarrollo web</strong>')
+        ->and(RichTextRenderer::render($ana->experiencia))->toContain('Prácticas en Devioz');
 
     // Nada queda anotado en el futuro.
     expect(RoadmapItem::where('created_at', '>', now())->exists())->toBeFalse();
