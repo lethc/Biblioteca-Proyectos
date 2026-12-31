@@ -171,6 +171,17 @@ test('el Escritorio del administrador aprueba y asigna el grupo a la vez', funct
     expect(CuentasPorAprobar::canView())->toBeFalse();
 });
 
+test('la pestaña «Por aprobar» se pone al día al aprobar la última cuenta', function () {
+    $ana = User::factory()->pendiente()->create();
+    $this->actingAs(admin());
+
+    $lista = Livewire::test(ListUsers::class)->set('activeTab', 'pendientes');
+    expect($lista->instance()->getCachedTabs()['pendientes']->getBadge())->toBe('1');
+
+    $lista->callAction(TestAction::make('aprobar')->table($ana))->assertSee('No queda ninguna cuenta por aprobar');
+    expect($lista->instance()->getCachedTabs()['pendientes']->getBadge())->toBeNull();
+});
+
 test('las cuentas por aprobar solo las ve un administrador', function () {
     User::factory()->pendiente()->create();
     $this->actingAs(User::factory()->create());
