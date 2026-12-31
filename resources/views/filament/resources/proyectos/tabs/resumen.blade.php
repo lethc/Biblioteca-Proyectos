@@ -34,7 +34,7 @@
 
             @if ($proyecto->tiene_objetivo)
                 <x-ficha.apartado titulo="Objetivo">
-                    <div class="objetivo prose prose-sm max-w-prose dark:prose-invert prose-a:text-primary-600 dark:prose-a:text-primary-400">
+                    <div class="texto-ficha prose prose-sm max-w-prose dark:prose-invert prose-a:text-primary-600 dark:prose-a:text-primary-400">
                         {!! str($proyecto->objetivo)->sanitizeHtml() !!}
                     </div>
                 </x-ficha.apartado>
@@ -90,9 +90,7 @@
                 <x-ficha.dato nombre="Enlaces">
                     <div class="mt-2 flex flex-col items-start gap-2">
                         @foreach ($enlaces as $nombre => $enlace)
-                            <x-filament::link :href="$enlace" target="_blank" rel="noopener" icon="heroicon-m-arrow-top-right-on-square" icon-position="after">
-                                {{ $nombre }}
-                            </x-filament::link>
+                            <x-ficha.enlace-corto :href="$enlace">{{ $nombre }}</x-ficha.enlace-corto>
                         @endforeach
                     </div>
                 </x-ficha.dato>

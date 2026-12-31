@@ -115,15 +115,45 @@ test('la ficha tiene cuatro apartados y solo enseña lo que hay', function () {
 
     $ficha('resumen')->assertSeeInOrder(['Resumen', 'Ficha técnica', 'Documentación', 'Hoja de ruta'])
         ->assertDontSee(['Objetivo del proyecto', 'Sin imágenes', 'YouTube', 'Imágenes y video']);
-    $ficha('tecnica')->assertSee('Todavía no hay datos de arquitectura')->assertDontSee(['Frontend', 'Backend', 'Despliegue']);
+    $ficha('tecnica')->assertSee('Todavía no hay datos de arquitectura')->assertDontSee(['Frontend', 'Backend', 'Abrir la']);
 
     $php = Tecnologia::create(['nombre' => 'PHP', 'slug' => 'php']);
     $proyecto->backendTecnologias()->attach($php, ['area' => 'backend']);
     // De la base de datos solo se sabe que la lleva otra persona, y eso ya es un dato.
     $proyecto->update(['database_responsable_id' => $this->luis->id, 'deploy_qa' => 'https://qa.example.com']);
 
-    $ficha('tecnica')->assertSeeInOrder(['Backend', 'PHP', 'Ana', 'Base de datos', 'Luis', 'Despliegue', 'Pruebas (QA)'])
+    $ficha('tecnica')->assertSeeInOrder(['Abrir la versión de pruebas', 'Backend', 'PHP', 'Ana', 'Base de datos', 'Luis'])
         ->assertDontSee(['Todavía no hay datos', 'Frontend', 'Infraestructura', 'Producción']);
+});
+
+test('la ficha técnica empieza por abrir la aplicación y el código', function () {
+    $proyecto = Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Agenda', 'repositorio_url' => 'https://example.com/codigo']);
+    $this->actingAs($this->luis);
+    $ficha = fn () => Livewire::withQueryParams(['tab' => 'tecnica'])->test(VistaProyecto::class, ['record' => $proyecto->id]);
+
+    $ficha()->assertSeeHtml('href="https://example.com/codigo"')->assertSee('Todavía no hay datos de arquitectura');
+
+    $proyecto->update(['deploy_desarrollo' => 'https://dev.example.com', 'deploy_qa' => 'https://qa.example.com']);
+    $ficha()->assertSeeInOrder(['Abrir la versión de desarrollo', 'Pruebas', 'Código'])->assertDontSee('Todavía no hay datos');
+
+    $proyecto->update(['deploy_produccion' => 'https://agenda.example.com']);
+    $ficha()->assertSeeInOrder(['https://agenda.example.com', 'Abrir la aplicación', 'Desarrollo', 'Pruebas', 'Código']);
+});
+
+test('la tabla de la ficha técnica solo tiene las columnas que usa', function () {
+    $proyecto = Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Agenda']);
+    $proyecto->backendTecnologias()->attach(Tecnologia::create(['nombre' => 'PHP', 'slug' => 'php']), ['area' => 'backend']);
+    $this->actingAs($this->luis);
+    $ficha = fn () => Livewire::withQueryParams(['tab' => 'tecnica'])->test(VistaProyecto::class, ['record' => $proyecto->id]);
+
+    $ficha()->assertSeeHtml('<th scope="col">Tecnologías</th>')
+        ->assertDontSeeHtml(['<th scope="col">Responsable</th>', '<th scope="col">Enlaces</th>']);
+
+    $proyecto->miembros()->attach($this->luis);
+    $proyecto->update(['backend_responsable_id' => $this->luis->id, 'database_modelo_url' => 'https://example.com/modelo']);
+
+    $ficha()->assertSeeHtml(['<th scope="col">Responsable</th>', '<th scope="col">Enlaces</th>'])
+        ->assertSeeInOrder(['Backend', 'PHP', 'Luis', 'Base de datos', 'https://example.com/modelo', 'Modelo entidad-relación']);
 });
 
 test('quien puede editar ve qué falta y dónde se rellena', function () {
