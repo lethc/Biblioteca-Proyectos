@@ -19,6 +19,13 @@ new class extends Component {
             'password' => $this->currentPasswordRules(),
         ]);
 
+        // Al borrar una cuenta se borran los proyectos que lleva, y eso solo lo decide un administrador.
+        if (Auth::user()->proyectos()->exists()) {
+            $this->addError('password', 'Eres responsable de algún proyecto. Pide a un administrador que lo pase a otra persona antes de eliminar tu cuenta.');
+
+            return;
+        }
+
         tap(Auth::user(), $logout(...))->delete();
 
         $this->redirect('/', navigate: true);
@@ -31,7 +38,7 @@ new class extends Component {
             <flux:heading size="lg">{{ __('Are you sure you want to delete your account?') }}</flux:heading>
 
             <flux:subheading>
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
+                Se borrarán tu perfil y tu acceso, y no se podrá deshacer. Escribe tu contraseña para confirmarlo.
             </flux:subheading>
         </div>
 

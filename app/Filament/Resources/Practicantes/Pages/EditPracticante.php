@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Practicantes\Pages;
 
 use App\Filament\Resources\Practicantes\PracticanteResource;
+use App\Models\User;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
@@ -15,7 +16,8 @@ class EditPracticante extends EditRecord
     {
         return [
             ViewAction::make(),
-            DeleteAction::make(),
+            DeleteAction::make()
+                ->modalDescription(fn (User $record): string => $record->avisoAlEliminar()),
         ];
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Proyecto;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -72,4 +73,20 @@ test('correct password must be provided to delete account', function () {
     $response->assertHasErrors(['password']);
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('quien lleva un proyecto no puede eliminar su cuenta y borrarlo con ella', function () {
+    $user = User::factory()->create();
+    $proyecto = Proyecto::create(['user_id' => $user->id, 'nombre' => 'Biblioteca digital']);
+
+    $this->actingAs($user);
+
+    Livewire::test('pages::settings.delete-user-modal')
+        ->set('password', 'password')
+        ->call('deleteUser')
+        ->assertHasErrors(['password']);
+
+    expect($user->fresh())->not->toBeNull()
+        ->and($proyecto->fresh())->not->toBeNull()
+        ->and($user->avisoAlEliminar())->toContain('Biblioteca digital');
 });

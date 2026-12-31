@@ -2,8 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-
 use App\Enums\Estado;
 use App\Support\RichTextRenderer;
 use Database\Factories\UserFactory;
@@ -164,6 +162,20 @@ class User extends Authenticatable implements FilamentUser
             'previsto' => $comparables->sum(fn (RoadmapItem $tarea) => $tarea->diasPrevistos()),
             'real' => $comparables->sum(fn (RoadmapItem $tarea) => $tarea->diasReales()),
         ];
+    }
+
+    /**
+     * Los proyectos se borran con la cuenta de su responsable.
+     */
+    public function avisoAlEliminar(): string
+    {
+        $proyectos = $this->proyectos()->pluck('nombre');
+
+        return $proyectos->isEmpty()
+            ? 'Se borrarán su perfil y su acceso. No se puede deshacer.'
+            : 'También se borrarán sus proyectos, con su documentación y sus tareas: '
+                .$proyectos->join(', ', ' y ')
+                .'. Para conservarlos, cambia antes su responsable. No se puede deshacer.';
     }
 
     public function proyectosAsignados(): BelongsToMany
