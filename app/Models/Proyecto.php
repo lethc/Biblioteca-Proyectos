@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 
 class Proyecto extends Model
@@ -245,6 +246,49 @@ class Proyecto extends Model
     public function roadmapItems(): HasMany
     {
         return $this->hasMany(RoadmapItem::class);
+    }
+
+    /**
+     * La documentación, con el README siempre primero.
+     */
+    public function paginas(): HasMany
+    {
+        return $this->hasMany(Pagina::class)
+            ->orderByDesc('es_readme')
+            ->orderBy('orden')
+            ->orderBy('id');
+    }
+
+    public function readme(): HasOne
+    {
+        return $this->hasOne(Pagina::class)->where('es_readme', true);
+    }
+
+    /**
+     * Un README para empezar, con lo que ya se sabe del proyecto.
+     */
+    public function plantillaReadme(): string
+    {
+        $objetivo = html_entity_decode(strip_tags(
+            preg_replace('#</(p|li|h\d)>#i', "\n\n", $this->objetivo ?? ''),
+        ));
+
+        $lista = fn (Collection $nombres, string $vacia) => $nombres->isEmpty()
+            ? $vacia
+            : $nombres->map(fn (string $nombre) => "- {$nombre}")->implode("\n");
+
+        return implode("\n\n", [
+            "# {$this->nombre}",
+            trim($this->descripcion ?? '') ?: 'Qué hace el proyecto y para quién.',
+            '## Objetivos',
+            trim($objetivo) ?: '- ',
+            '## Tecnologías',
+            $lista($this->tecnologias()->orderBy('nombre')->pluck('nombre')->unique(), '- '),
+            '## Cómo ejecutarlo',
+            '1. ',
+            '## Equipo',
+            $lista($this->equipo()->pluck('name'), '- '),
+        ])."\n";
     }
 
     public function imagenes(): HasMany
