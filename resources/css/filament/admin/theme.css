@@ -332,107 +332,15 @@
     }
 }
 
-/* cambiar tamaño logo */
+/* Tamaño del logotipo */
 .fi-logo {
     height: 48px !important;
 }
+
 .fi-sidebar {
-    border-right: 1px solid rgba(255,255,255,.06);
+    border-right: 1px solid rgba(255, 255, 255, .06);
 }
+
 .fi-topbar {
-    border-bottom: 1px solid rgba(255,255,255,.06);
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
 }
-
-
-/* /* Estilos */ */
-/**/
-/* .fi-sidebar { */
-/*     background-color: #081522; */
-/* } */
-/**/
-/* .fi-topbar { */
-/*     background-color: #0A1420; */
-/* } */
-/**/
-/* .fi-main { */
-/*     background: #050B14; */
-/* } */
-/**/
-/* .fi-layout { */
-/*     background: #050B14; */
-/* } */
-/**/
-/* /* Contenedor principal (TABLAS) */ */
-/* .fi-ta { */
-/*     border-radius: 1rem !important; */
-/*     overflow: hidden !important; */
-/*     border: 1px solid #1B3548; */
-/* } */
-/**/
-/* .fi-ta-main { */
-/*     background-color: #0D1B2A; */
-/* } */
-/* .fi-ta-header-toolbar { */
-/*     background-color: #122336; */
-/* } */
-/**/
-/* .fi-ta-table thead { */
-/*     background: #122336; */
-/* } */
-/**/
-/* /* Secciones */ */
-/**/
-/* /* .fi-section { */ */
-/* /*     background-color: #0D1B2A !important; */ */
-/* /*     border: 1px solid #1E3A4C !important; */ */
-/* /*     border-radius: 16px !important; */ */
-/* /* } */ */
-/**/
-/**/
-/**/
-/* /* ===================================== */
-/*    Widgets de estadísticas */
-/*    ===================================== */ */
-/**/
-/* .fi-wi-stats-overview-stat { */
-/*     background-color: #0D1B2A !important; */
-/*     border: 1px solid #1E3A4C !important; */
-/*     border-radius: 16px !important; */
-/* } */
-/**/
-/* /* Título */ */
-/* .fi-wi-stats-overview-stat-label { */
-/*     color: #94A3B8 !important; */
-/* } */
-/**/
-/* /* Número grande */ */
-/* .fi-wi-stats-overview-stat-value { */
-/*     color: #F8FAFC !important; */
-/* } */
-/**/
-/* /* .fi-section { */ */
-/* /*     background-color: #0D1B2A !important; */ */
-/* /*     border: 1px solid #1E3A4C !important; */ */
-/* /*     border-radius: 16px !important; */ */
-/* /* } */ */
-/**/
-/* /* DROPDOWN LIST */ */
-/* /* .fi-dropdown-list { */ */
-/* /*     background-color: #122336 !important; */ */
-/* /*     border: 1px solid #244357 !important; */ */
-/* /* } */ */
-/* /**/ */
-/* /* .fi-dropdown-list-item { */ */
-/* /*     color: #E5E7EB !important; */ */
-/* /* } */ */
-/* /**/ */
-/* /* .fi-dropdown-list-item:hover { */ */
-/* /*     background-color: #1B3548 !important; */ */
-/* /* } */ */
-/**/
-/* /* INPUT FROM DROPDOWN LIST */ */
-/* /* Input interno */ */
-/* /* .fi-input { */ */
-/* /*     background-color: transparent !important; */ */
-/* /*     color: #E5E7EB !important; */ */
-/* /* } */ */
