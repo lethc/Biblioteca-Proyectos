@@ -64,7 +64,7 @@
         </div>
     @enderror
 
-    <div @if ($puedeEditar) id="checklist-sortable" @endif>
+    <div>
 
         @forelse ($roadmapItem->checklistItems as $item)
             <div wire:key="checklist-item-{{ $item->id }}"

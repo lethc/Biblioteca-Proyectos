@@ -4,7 +4,6 @@ namespace App\Filament\Pages;
 
 use App\Models\Tecnologia;
 use Filament\Actions\Action;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -70,19 +69,6 @@ class MiPerfil extends Page implements HasForms
             ->statePath('data')
             ->components([
                 Section::make('Perfil profesional')
-                    // ->headerActions([
-                    //
-                    //     Action::make('verPerfil')
-                    //         ->label('Ver')
-                    //         ->icon(Heroicon::OutlinedEye)
-                    //         ->color('gray')
-                    //         ->url(fn () => route(
-                    //             'filament.admin.resources.practicantes.view',
-                    //             Auth::id(),
-                    //         )),
-                    //     // ->openUrlInNewTab(),
-                    //
-                    // ])
                     ->footerActions([
                         Action::make('save')
                             ->label('Guardar perfil')
@@ -91,18 +77,6 @@ class MiPerfil extends Page implements HasForms
                     ])
                     ->compact()
                     ->schema([
-
-                        // FileUpload::make('avatar')
-                        //     ->label('Foto de perfil')
-                        //     ->disk('public')
-                        //     ->directory('avatars')
-                        //     ->visibility('public')
-                        //     ->image()
-                        //     ->avatar()
-                        //     ->imageEditor()
-                        //     ->storeFileNamesIn(false)
-                        //     ->multiple(false)
-                        //     ->dehydrated(true),
 
                         TextInput::make('github_url')
                             ->label('GitHub')
@@ -146,9 +120,6 @@ class MiPerfil extends Page implements HasForms
                             ->preload()
                             ->allowHtml()
                             ->searchable()
-                            // ->options(
-                            //     Tecnologia::pluck('nombre', 'id')
-                            // )
                             ->options(
                                 Tecnologia::all()
                                     ->mapWithKeys(function ($tecnologia) {
@@ -228,12 +199,6 @@ class MiPerfil extends Page implements HasForms
     protected function getHeaderActions(): array
     {
         return [
-
-            // Action::make('volver')
-            //     ->label('Volver')
-            //     ->icon('heroicon-o-arrow-left')
-            //     ->color('gray')
-            //     ->url(url()->previous()),
 
             Action::make('verPerfil')
                 ->label('Ver perfil')

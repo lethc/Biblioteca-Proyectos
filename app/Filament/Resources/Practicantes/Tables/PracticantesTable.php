@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Practicantes\Tables;
 
 use Filament\Actions\EditAction;
-use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -90,8 +89,6 @@ class PracticantesTable
             ])
 
             ->recordActions([
-
-                // ViewAction::make(),
 
                 /* EditAction::make(), */
 

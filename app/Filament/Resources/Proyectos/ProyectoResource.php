@@ -70,9 +70,6 @@ class ProyectoResource extends Resource
 
     public static function getRelations(): array
     {
-        // return [
-        //     RelationManagers\RoadmapItemsRelationManager::class,
-        // ];
         return [];
     }
 

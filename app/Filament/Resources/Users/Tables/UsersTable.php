@@ -6,8 +6,6 @@ use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Tables\Columns\TextColumn;
@@ -88,16 +86,6 @@ class UsersTable
             ))
             ->recordActions([
 
-                // Action::make('ver')
-                //     ->label('Ver')
-                //     ->icon('heroicon-o-eye')
-                //     ->url(
-                //         fn ($record) => route(
-                //             'filament.admin.resources.practicantes.view',
-                //             ['record' => $record]
-                //         )
-                //     ),
-
                 Action::make('aprobar')
                     ->label('Aprobar')
                     ->icon('heroicon-o-check-circle')
@@ -160,14 +148,5 @@ class UsersTable
 
             ]);
 
-        // ->toolbarActions([
-        //
-        //     BulkActionGroup::make([
-        //
-        //         DeleteBulkAction::make(),
-        //
-        //     ]),
-        //
-        // ]);
     }
 }

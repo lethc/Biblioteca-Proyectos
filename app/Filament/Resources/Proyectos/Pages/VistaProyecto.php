@@ -49,7 +49,6 @@ class VistaProyecto extends Page
                 ->label('Volver')
 
                 ->icon('heroicon-o-arrow-left')
-                // ->url(url()->previous())
                 ->url($this->backUrl())
 
                 ->color('gray'),

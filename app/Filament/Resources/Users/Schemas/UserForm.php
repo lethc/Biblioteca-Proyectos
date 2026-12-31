@@ -48,7 +48,6 @@ class UserForm
                             )
                             ->searchable()
                             ->preload()
-                            // ->columnSpanFull()
                             ->nullable(),
                     ])
 

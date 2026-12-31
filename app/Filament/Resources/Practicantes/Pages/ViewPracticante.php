@@ -26,17 +26,6 @@ class ViewPracticante extends ViewRecord
                     FilamentUrl::volver(PracticanteResource::getUrl('index'))
                 ),
 
-            // Action::make('editar')
-            //     ->label('Editar')
-            //     ->icon('heroicon-o-pencil-square')
-            //     ->color('primary')
-            //     ->url(
-            //         route(
-            //             'filament.admin.resources.users.edit',
-            //             $this->record
-            //         )
-            //     ),
-
         ];
     }
 }
