@@ -8,6 +8,7 @@ use Filament\Actions\Action;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Locked;
 
 class VistaProyecto extends Page
 {
@@ -20,9 +21,13 @@ class VistaProyecto extends Page
     // variable para controlar la pestaña activa
     public string $tab = 'proyecto';
 
+    #[Locked]
+    public string $volverA = '';
+
     public function mount(int|string $record): void
     {
         $this->record = $this->resolveRecord($record);
+        $this->volverA = FilamentUrl::volver(FilamentUrl::anterior(ProyectoResource::getUrl('index')));
     }
 
     public function getTitle(): string
@@ -35,11 +40,6 @@ class VistaProyecto extends Page
         return 'vista';
     }
 
-    protected function backUrl(): string
-    {
-        return FilamentUrl::volver(url()->previous(ProyectoResource::getUrl('index')));
-    }
-
     protected function getHeaderActions(): array
     {
         return [
@@ -49,7 +49,7 @@ class VistaProyecto extends Page
                 ->label('Volver')
 
                 ->icon('heroicon-o-arrow-left')
-                ->url($this->backUrl())
+                ->url($this->volverA)
 
                 ->color('gray'),
 
