@@ -6,6 +6,7 @@ use App\Enums\Estado;
 use App\Support\RichTextRenderer;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasAvatar;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,10 +16,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasAvatar
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
@@ -48,6 +50,15 @@ class User extends Authenticatable implements FilamentUser
             }
         });
 
+        // La foto anterior no se queda guardada para siempre.
+        static::updated(function (User $user) {
+            if ($user->wasChanged('avatar')) {
+                self::borrarFoto($user->getOriginal('avatar'));
+            }
+        });
+
+        static::deleted(fn (User $user) => self::borrarFoto($user->avatar));
+
         static::created(function ($user) {
 
             if (! $user->hasRole('admin')) {
@@ -55,6 +66,13 @@ class User extends Authenticatable implements FilamentUser
                 $user->assignRole('practicante');
             }
         });
+    }
+
+    private static function borrarFoto(?string $ruta): void
+    {
+        if (filled($ruta)) {
+            Storage::disk('archivos')->delete($ruta);
+        }
     }
 
     /**
@@ -130,7 +148,7 @@ class User extends Authenticatable implements FilamentUser
     public function getFilamentAvatarUrl(): ?string
     {
         return $this->avatar
-            ? asset('storage/'.$this->avatar)
+            ? route('archivos.ver', $this->avatar)
             : null;
     }
 

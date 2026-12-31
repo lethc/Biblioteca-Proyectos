@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\Tecnologia;
 use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -90,6 +91,18 @@ class MiPerfil extends Page implements HasForms
                     ])
                     ->compact()
                     ->schema([
+
+                        FileUpload::make('avatar')
+                            ->label('Foto')
+                            ->helperText('JPG, PNG o WebP de hasta 2 MB. Sin foto se ven tus iniciales.')
+                            ->avatar()
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(2048)
+                            ->imageEditor()
+                            ->circleCropper()
+                            ->disk('archivos')
+                            ->directory('avatares')
+                            ->preventFilePathTampering(allowFilePathUsing: fn (string $file): bool => $file === Auth::user()->avatar),
 
                         TextInput::make('github_url')
                             ->label('GitHub')
@@ -186,12 +199,8 @@ class MiPerfil extends Page implements HasForms
     {
         $user = Auth::user();
         $validados = $this->form->getState();
-        $avatar = $this->data['avatar'] ?? null;
-        if (is_array($avatar)) {
-            $avatar = array_key_first($avatar);
-        }
         $user->update([
-            'avatar' => $avatar,
+            'avatar' => $validados['avatar'] ?? null,
             'github_url' => $validados['github_url'] ?? null,
             'telefono' => $validados['telefono'] ?? null,
             'objetivos' => array_values($validados['objetivos'] ?? []),

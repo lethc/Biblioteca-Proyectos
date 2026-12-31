@@ -5,24 +5,7 @@
 
     <div class="flex flex-col items-center text-center">
 
-        <div
-            class="
-                flex
-                h-32
-                w-32
-                items-center
-                justify-center
-                rounded-full
-                border
-                border-gray-300 dark:border-gray-700
-                bg-gray-100 dark:bg-gray-900
-                text-5xl
-                font-bold
-            ">
-
-            {{ $record->initials() }}
-
-        </div>
+        <x-foto-persona :user="$record" class="size-32 text-5xl" />
 
 
 

@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- * Entrega los archivos de los proyectos solo a quien ha iniciado sesión.
+ * Entrega los archivos de los proyectos y las fotos de perfil solo a quien ha iniciado sesión.
  */
 class ArchivoController extends Controller
 {
@@ -29,7 +29,7 @@ class ArchivoController extends Controller
 
         $disco = Storage::disk('archivos');
 
-        abort_if(! Str::startsWith($ruta, 'proyectos/') || Str::contains($ruta, '..'), 404);
+        abort_if(! Str::startsWith($ruta, ['proyectos/', 'avatares/']) || Str::contains($ruta, '..'), 404);
         abort_unless($disco->exists($ruta), 404);
 
         $tipo = $disco->mimeType($ruta) ?: 'application/octet-stream';
