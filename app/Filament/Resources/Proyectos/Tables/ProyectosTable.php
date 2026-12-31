@@ -7,10 +7,12 @@ use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\Grupo;
 use App\Models\Proyecto;
 use App\Models\Tecnologia;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Support\Colors\Color;
+use Filament\Tables\Columns\Layout\View;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
@@ -22,11 +24,20 @@ class ProyectosTable
 {
     public static function configure(Table $table): Table
     {
+        $enGaleria = $table->getLivewire()->enGaleria();
+
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['categoria', 'usuario']))
+            ->modifyQueryUsing(fn (Builder $query) => $query
+                ->with(['categoria', 'usuario'])
+                ->when($enGaleria, fn (Builder $query) => $query
+                    ->with(['imagenes', 'tecnologias', 'roadmapItems:id,proyecto_id,estado,progreso,fecha_fin'])
+                    ->withCount('miembros')))
             ->defaultSort('created_at', 'desc')
             ->searchPlaceholder('Buscar proyectos')
-            ->columns([
+            ->contentGrid($enGaleria ? ['md' => 2, 'xl' => 3] : null)
+            ->paginationPageOptions([12, 24, 48])
+            ->defaultPaginationPageOption(12)
+            ->columns($enGaleria ? self::galeria() : [
 
                 TextColumn::make('nombre')
                     ->label('Proyecto')
@@ -133,10 +144,44 @@ class ProyectosTable
             ])
 
             ->toolbarActions([
+                Action::make('cambiarVista')
+                    ->label($enGaleria ? 'Ver como tabla' : 'Ver como galería')
+                    ->icon($enGaleria ? 'heroicon-o-table-cells' : 'heroicon-o-squares-2x2')
+                    ->color('gray')
+                    ->action('cambiarVista'),
+
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * La tarjeta dibuja todos los datos: las columnas solo dicen por qué se busca y se ordena.
+     */
+    private static function galeria(): array
+    {
+        return [
+            View::make('filament.tables.columns.tarjeta-proyecto')->components([
+                TextColumn::make('nombre')
+                    ->label('Proyecto')
+                    ->searchable(['nombre', 'descripcion'])
+                    ->sortable(),
+
+                TextColumn::make('usuario.name')
+                    ->label('Responsable')
+                    ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('fecha_fin')
+                    ->label('Entrega')
+                    ->sortable(),
+
+                TextColumn::make('created_at')
+                    ->label('Creado')
+                    ->sortable(),
+            ]),
+        ];
     }
 
     private static function participaEnAlguno(): bool

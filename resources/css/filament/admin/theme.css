@@ -94,6 +94,45 @@
     }
 }
 
+/* Proyectos en galería: la portada llega a los bordes de la tarjeta */
+.fi-ta-content-grid .fi-ta-record:has(.tarjeta-proyecto) {
+    overflow: hidden;
+
+    & .fi-ta-record-content-ctn {
+        padding-top: 0;
+    }
+
+    & .fi-ta-record-content {
+        padding-inline: 0;
+    }
+
+    /* Todas las tarjetas de una fila acaban a la misma altura, con el responsable abajo. */
+    & .fi-ta-record-content-ctn > :first-child,
+    & .fi-ta-record-content {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+    }
+
+    & .portada {
+        color: color-mix(in oklab, var(--categoria) 75%, black);
+        background: color-mix(in oklab, var(--categoria) 16%, white);
+
+        @variant dark {
+            color: color-mix(in oklab, var(--categoria) 75%, white);
+            background: color-mix(in oklab, var(--categoria) 22%, var(--gray-900));
+        }
+    }
+
+    /* La casilla de elegir va sobre la portada, para no quitarle ancho. */
+    & .fi-ta-record-checkbox {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        z-index: 1;
+    }
+}
+
 /* cambiar tamaño logo */
 .fi-logo {
     height: 48px !important;

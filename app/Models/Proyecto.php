@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class Proyecto extends Model
 {
@@ -184,7 +185,9 @@ class Proyecto extends Model
      */
     public function resumenTareas(): array
     {
-        $tareas = $this->roadmapItems()->get(['estado', 'progreso', 'fecha_fin']);
+        $tareas = $this->relationLoaded('roadmapItems')
+            ? $this->roadmapItems
+            : $this->roadmapItems()->get(['estado', 'progreso', 'fecha_fin']);
         $vigentes = $tareas->reject(fn (RoadmapItem $tarea) => $tarea->estado === Estado::Cancelado);
 
         return [
@@ -295,6 +298,19 @@ class Proyecto extends Model
     {
         return $this->hasMany(ProyectoImagen::class)
             ->orderBy('orden');
+    }
+
+    /**
+     * Las iniciales de sus dos primeras palabras con peso: «Agenda de citas» es AC.
+     */
+    public function iniciales(): string
+    {
+        return Str::of($this->nombre)
+            ->explode(' ')
+            ->reject(fn (string $palabra) => in_array(mb_strtolower($palabra), ['', 'a', 'al', 'de', 'del', 'e', 'el', 'en', 'la', 'las', 'los', 'para', 'por', 'y']))
+            ->take(2)
+            ->map(fn (string $palabra) => mb_strtoupper(mb_substr($palabra, 0, 1)))
+            ->implode('');
     }
 
     /**
