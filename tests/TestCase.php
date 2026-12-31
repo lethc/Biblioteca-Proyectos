@@ -7,6 +7,11 @@ use Laravel\Fortify\Features;
 
 abstract class TestCase extends BaseTestCase
 {
+    /**
+     * Crea los roles: sin ellos no se puede dar de alta ningún usuario.
+     */
+    protected $seed = true;
+
     protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void
     {
         if (! Features::enabled($feature)) {
