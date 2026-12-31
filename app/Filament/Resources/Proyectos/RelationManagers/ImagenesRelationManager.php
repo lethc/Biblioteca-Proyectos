@@ -27,7 +27,7 @@ class ImagenesRelationManager extends RelationManager
                     ->label('Imagen')
                     ->image()
                     ->directory('proyectos/galeria')
-                    ->disk('public')
+                    ->disk('archivos')
                     ->required(),
                 TextInput::make('orden')
                     ->numeric()
@@ -44,7 +44,7 @@ class ImagenesRelationManager extends RelationManager
             ->columns([
                 ImageColumn::make('ruta')
                     ->label('Vista previa')
-                    ->disk('public')
+                    ->disk('archivos')
                     ->square(),
                 TextColumn::make('orden')
                     ->numeric()

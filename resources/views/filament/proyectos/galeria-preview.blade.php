@@ -5,7 +5,7 @@
 <div class="grid grid-cols-4 gap-3">
 
     @forelse ($imagenes as $imagen)
-        <img src="{{ asset('storage/' . $imagen->ruta) }}"
+        <img src="{{ route('archivos.ver', $imagen->ruta) }}"
             class="
                 h-24
                 w-full

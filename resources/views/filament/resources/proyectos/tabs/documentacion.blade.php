@@ -54,7 +54,7 @@
                 <div class="p-6">
 
                     @if ($this->record->manual_tecnico)
-                        <a href="{{ asset('storage/' . $this->record->manual_tecnico) }}" target="_blank"
+                        <a href="{{ route('archivos.ver', $this->record->manual_tecnico) }}" target="_blank"
                             class="text-primary-400 hover:underline">
                             Descargar →
                         </a>
@@ -90,7 +90,7 @@
                 <div class="p-6">
 
                     @if ($this->record->manual_usuario)
-                        <a href="{{ asset('storage/' . $this->record->manual_usuario) }}" target="_blank"
+                        <a href="{{ route('archivos.ver', $this->record->manual_usuario) }}" target="_blank"
                             class="text-primary-400 hover:underline">
                             Descargar →
                         </a>

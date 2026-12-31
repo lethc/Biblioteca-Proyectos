@@ -168,7 +168,7 @@ class ProyectoForm
                                             FileUpload::make('arquitectura_archivo')
                                                 ->label('Archivo de arquitectura')
                                                 ->directory('proyectos/arquitectura')
-                                                ->disk('public')
+                                                ->disk('archivos')
                                                 ->acceptedFileTypes([
                                                     'application/pdf',
                                                     '.drawio',
@@ -417,12 +417,12 @@ class ProyectoForm
 
                                             FileUpload::make('manual_tecnico')
                                                 ->label('Manual técnico')
-                                                ->disk('public')
+                                                ->disk('archivos')
                                                 ->directory('proyectos/manuales'),
 
                                             FileUpload::make('manual_usuario')
                                                 ->label('Manual usuario')
-                                                ->disk('public')
+                                                ->disk('archivos')
                                                 ->directory('proyectos/manuales'),
                                         ]),
 
@@ -432,7 +432,7 @@ class ProyectoForm
                                             // FileUpload::make('imagen_promocional')
                                             //     ->label('Banner Promocional')
                                             //     ->image()
-                                            //     ->disk('public')
+                                            //     ->disk('archivos')
                                             //     ->directory('proyectos/promocion'),
 
                                             TextInput::make('video_url')
@@ -444,7 +444,7 @@ class ProyectoForm
 
                                             FileUpload::make('video_local')
                                                 ->label('Archivo de Video')
-                                                ->disk('public')
+                                                ->disk('archivos')
                                                 ->directory('proyectos/videos'),
 
                                         ]),
@@ -463,7 +463,7 @@ class ProyectoForm
                                 ->reorderable()
                                 ->panelLayout('grid')
                                 ->maxFiles(20)
-                                ->disk('public')
+                                ->disk('archivos')
                                 ->directory('proyectos/galeria')
                                 ->helperText(
                                     'Las imágenes se guardarán automáticamente al crear el proyecto.'

@@ -54,9 +54,10 @@
                     📄 Documento de arquitectura
                 </span>
 
-                <span class="text-gray-400">
-                    Disponible
-                </span>
+                <a href="{{ route('archivos.ver', $this->record->arquitectura_archivo) }}" target="_blank"
+                    class="text-primary-400">
+                    Abrir →
+                </a>
 
             </div>
         @endif

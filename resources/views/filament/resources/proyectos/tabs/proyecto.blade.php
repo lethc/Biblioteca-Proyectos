@@ -2,7 +2,7 @@
 
     @php
         $imagenes = $this->record->imagenes->values();
-        $imagenesUrls = $imagenes->map(fn($img) => asset('storage/' . $img->ruta))->toArray();
+        $imagenesUrls = $imagenes->map(fn($img) => route('archivos.ver', $img->ruta))->toArray();
     @endphp
 
     @php
@@ -165,7 +165,7 @@
 
                             {{-- Banner --}}
                             @if ($imagenPrincipal)
-                                <img src="{{ asset('storage/' . $imagenPrincipal->ruta) }}" alt="Imagen principal"
+                                <img src="{{ route('archivos.ver', $imagenPrincipal->ruta) }}" alt="Imagen principal"
                                     class=" w-full h-56 rounded-xl object-cover cursor-pointer hover:opacity-90 transition "
                                     @click=" currentImage = 0; openImage = true; ">
                             @else
@@ -188,7 +188,7 @@
                             @if ($imagenes->count() > 1)
                                 <div class="flex gap-2 overflow-x-auto">
                                     @foreach ($imagenes->skip(1) as $index => $imagen)
-                                        <img src="{{ asset('storage/' . $imagen->ruta) }}"
+                                        <img src="{{ route('archivos.ver', $imagen->ruta) }}"
                                             @click="
                                                 currentImage = {{ $index }};
                                                 openImage = true;
@@ -325,7 +325,7 @@
                                             <div class="aspect-video overflow-hidden rounded-xl">
                                                 <video controls class="h-full w-full object-cover">
 
-                                                    <source src="{{ asset('storage/' . $this->record->video_local) }}">
+                                                    <source src="{{ route('archivos.ver', $this->record->video_local) }}">
 
                                                 </video>
                                             </div>
@@ -342,7 +342,7 @@
                                                 "
                                                 @click="
                                                     videoModalType = 'local';
-                                                    videoModalUrl = '{{ asset('storage/' . $this->record->video_local) }}';
+                                                    videoModalUrl = '{{ route('archivos.ver', $this->record->video_local) }}';
                                                     videoModalOpen = true;
                                                 ">
                                                 🔍 Ver en grande

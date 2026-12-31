@@ -13,7 +13,7 @@
      @php
          $imagenes = $this->record->imagenes->values();
 
-         $imagenesUrls = $imagenes->map(fn($img) => asset('storage/' . $img->ruta))->toArray();
+         $imagenesUrls = $imagenes->map(fn($img) => route('archivos.ver', $img->ruta))->toArray();
      @endphp
 
      <div
@@ -65,7 +65,7 @@
                             overflow-hidden
                         ">
                          @if ($this->record->imagenes->count())
-                             <img src="{{ asset('storage/' . $this->record->imagenes->first()->ruta) }}"
+                             <img src="{{ route('archivos.ver', $this->record->imagenes->first()->ruta) }}"
                                  class="
                                     w-full
                                     h-[400px]
@@ -110,7 +110,7 @@
                      <div class="mt-8">
                          <div class="grid gap-4 md:grid-cols-4">
                              @foreach ($imagenes as $index => $imagen)
-                                 <img src="{{ asset('storage/' . $imagen->ruta) }}"
+                                 <img src="{{ route('archivos.ver', $imagen->ruta) }}"
                                      @click="
                                         currentImage = {{ $index }};
                                         openImage = true;
@@ -201,7 +201,7 @@
                          <div class="aspect-video overflow-hidden rounded-xl">
                              <video controls class="h-full w-full object-cover">
 
-                                 <source src="{{ asset('storage/' . $this->record->video_local) }}">
+                                 <source src="{{ route('archivos.ver', $this->record->video_local) }}">
 
                              </video>
                          </div>
@@ -221,7 +221,7 @@
                             "
                              @click="
                                 videoModalType='local';
-                                videoModalUrl='{{ asset('storage/' . $this->record->video_local) }}';
+                                videoModalUrl='{{ route('archivos.ver', $this->record->video_local) }}';
                                 videoModalOpen=true;
                             ">
                              🔍 Ver en grande

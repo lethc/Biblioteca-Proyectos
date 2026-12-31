@@ -38,6 +38,14 @@ return [
             'report' => false,
         ],
 
+        // Manuales, vídeos e imágenes de los proyectos: se entregan en /archivos.
+        'archivos' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

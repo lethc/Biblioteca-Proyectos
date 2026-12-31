@@ -5,6 +5,7 @@ namespace App\Providers;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +25,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // Los formularios muestran los archivos con la misma dirección, que exige sesión.
+        Storage::disk('archivos')->buildTemporaryUrlsUsing(
+            fn (string $path): string => route('archivos.ver', $path),
+        );
     }
 
     /**

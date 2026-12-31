@@ -172,7 +172,7 @@ class ProyectoEditForm
 
                                                     ->label('Documento de arquitectura')
 
-                                                    ->disk('public')
+                                                    ->disk('archivos')
 
                                                     ->directory('proyectos/arquitectura')
 
@@ -455,14 +455,14 @@ class ProyectoEditForm
 
                                                 FileUpload::make('manual_tecnico')
                                                     ->label('Manual técnico')
-                                                    ->disk('public')
+                                                    ->disk('archivos')
                                                     ->directory('proyectos/manuales')
                                                     ->downloadable()
                                                     ->openable(),
 
                                                 FileUpload::make('manual_usuario')
                                                     ->label('Manual usuario')
-                                                    ->disk('public')
+                                                    ->disk('archivos')
                                                     ->directory('proyectos/manuales')
                                                     ->downloadable()
                                                     ->openable(),
@@ -479,7 +479,7 @@ class ProyectoEditForm
 
                                                 FileUpload::make('video_local')
                                                     ->label('Video local')
-                                                    ->disk('public')
+                                                    ->disk('archivos')
                                                     ->directory('proyectos/videos')
                                                     ->downloadable()
                                                     ->openable(),
@@ -515,7 +515,7 @@ class ProyectoEditForm
                                                 return new HtmlString(
                                                     '
                                                     <img
-                                                        src="'.asset('storage/'.$imagen->ruta).'"
+                                                        src="'.e(route('archivos.ver', $imagen->ruta)).'"
                                                         style="
                                                             max-height:220px;
                                                             width:100%;
@@ -543,7 +543,7 @@ class ProyectoEditForm
                                         FileUpload::make('ruta')
                                             ->image()
                                             ->imageEditor()
-                                            ->disk('public')
+                                            ->disk('archivos')
                                             ->directory('proyectos/imagenes')
                                             ->required(),
                                     ])
