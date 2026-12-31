@@ -1,9 +1,55 @@
 @if ($tab === 'documentacion')
-    {{-- DOCUMENTACIÓN --}}
+    @php
+        $documentacion = \App\Filament\Resources\Proyectos\ProyectoResource::getUrl('documentacion', ['record' => $this->record]);
+        $readme = $this->record->readme;
+        $paginas = $this->record->paginas()->where('es_readme', false)->get();
+    @endphp
+
+    {{-- README Y PÁGINAS --}}
     <x-filament::section>
 
         <x-slot name="heading">
-            📚 Documentación
+            README
+        </x-slot>
+
+        <x-slot name="afterHeader">
+            <x-filament::button tag="a" :href="$documentacion" size="sm">
+                Abrir la documentación
+            </x-filament::button>
+        </x-slot>
+
+        @if (filled($readme?->contenido))
+            <div class="fi-prose documento max-w-none">
+                {{ \App\Support\Markdown::render($readme->contenido) }}
+            </div>
+        @else
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+                Este proyecto todavía no tiene README.
+            </p>
+        @endif
+
+        @if ($paginas->isNotEmpty())
+            <div class="mt-6 border-t border-gray-200 pt-4 dark:border-white/10">
+                <h3 class="mb-2 text-sm font-semibold">Páginas</h3>
+                <ul class="space-y-1 text-sm">
+                    @foreach ($paginas as $pagina)
+                        <li>
+                            <x-filament::link :href="$documentacion.'?pagina='.$pagina->id">
+                                {{ $pagina->titulo }}
+                            </x-filament::link>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+    </x-filament::section>
+
+    {{-- ENLACES Y MANUALES --}}
+    <x-filament::section>
+
+        <x-slot name="heading">
+            Enlaces y manuales
         </x-slot>
 
         <div class="grid gap-6 md:grid-cols-3">
