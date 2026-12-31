@@ -8,11 +8,9 @@ use App\Http\Middleware\RedirigirCuentaPendiente;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
-// use Filament\Pages\Dashboard;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Assets\Js;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -30,19 +28,11 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->viteTheme('resources/css/filament/admin/theme.css')
-            ->assets([
-                Js::make(
-                    'checklist-sortable',
-                    resource_path('js/filament/checklist-sortable.js'),
-                ),
-            ])
             ->login(Login::class)
             ->registration()
             ->brandName('DEVIOZ')
-            ->brandLogo(asset('images/logo-devioz-light.png'))
-            // ->brandLogo("https://xn--deepinenespaol-1nb.org/wp-content/uploads/2022/10/Logo-Racoon2.png")
-            // ->darkModeBrandLogo(asset('images/logo-dark.png'))
-            ->darkModeBrandLogo(asset('images/logo-devioz.png'))
+            ->brandLogo(asset('images/logo-devioz-light.webp'))
+            ->darkModeBrandLogo(asset('images/logo-devioz.webp'))
             ->favicon(asset('images/favicon.png'))
             ->darkMode(true)
             ->colors([
@@ -62,21 +52,6 @@ class AdminPanelProvider extends PanelProvider
                     900 => '#012F2D',
                     950 => '#011B1A',
                 ],
-                // 'gray' => [
-                //     50 => '#F8FAFC',
-                //     100 => '#E2E8F0',
-                //     200 => '#CBD5E1',
-                //     300 => '#94A3B8',
-                //     400 => '#64748B',
-                //     500 => '#475569',
-                //
-                //     600 => '#334155',
-                //     700 => '#223042',
-                //
-                //     800 => '#162334',
-                //     900 => '#101B2A',
-                //     950 => '#0B1420',
-                // ],
                 'success' => [
                     50 => '#ECFDF5',
                     100 => '#D1FAE5',

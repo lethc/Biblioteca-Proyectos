@@ -10,7 +10,6 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/app.css',
-                'resources/js/app.js',
                 'resources/js/gantt.js',
                 'resources/css/filament/admin/theme.css',
             ],
@@ -18,6 +17,9 @@ export default defineConfig({
             fonts: [
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
+                }),
+                bunny('Encode Sans Expanded', {
+                    weights: [500, 600],
                 }),
             ],
         }),

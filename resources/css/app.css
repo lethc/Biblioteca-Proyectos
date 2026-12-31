@@ -71,3 +71,179 @@ select:focus[data-flux-control] {
 /* \[:where(&)\]:size-4 {
     @apply size-4;
 } */
+
+/* Portada pública. El corte de las barras y del botón es el del logotipo. */
+.portada {
+    --fondo: #011b1a;
+    --hoja: #06302e;
+    --linea: #1c4b49;
+    --texto: #eaf3f3;
+    --suave: #a3c2c1;
+    --marca: #2bc2bc;
+
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+
+    & a:focus-visible {
+        outline: 3px solid var(--texto);
+        outline-offset: 4px;
+    }
+
+    & header,
+    & main {
+        width: min(100% - 2.5rem, 76rem);
+        margin-inline: auto;
+    }
+
+    & header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-block: 1.5rem;
+
+        & img {
+            width: auto;
+            height: 3.5rem;
+            margin-inline-start: -.7rem;
+        }
+    }
+
+    & main {
+        display: grid;
+        flex: 1;
+        align-items: center;
+        gap: 3.5rem;
+        padding-block: 2.5rem 4rem;
+
+        @media (width >= 62rem) {
+            grid-template-columns: 6fr 5fr;
+            gap: 5rem;
+        }
+    }
+
+    & h1 {
+        font-family: 'Encode Sans Expanded', var(--font-sans);
+        font-size: clamp(2rem, 1.3rem + 2.9vw, 3.5rem);
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: -.02em;
+        text-wrap: balance;
+    }
+
+    & .presentacion > p {
+        max-width: 34rem;
+        margin-block-start: 1.5rem;
+        color: var(--suave);
+        font-size: 1.1875rem;
+    }
+
+    & .presentacion > .nota {
+        font-size: 1rem;
+    }
+
+    & .enlace {
+        padding-block: .75rem;
+        text-decoration: underline;
+        text-decoration-color: var(--marca);
+        text-underline-offset: .3em;
+    }
+
+    & .boton {
+        display: inline-block;
+        margin-block-start: 2.25rem;
+        padding: .9rem 2.75rem;
+        clip-path: polygon(0 0, calc(100% - 1.1rem) 0, 100% 100%, 1.1rem 100%);
+        background: var(--marca);
+        color: var(--fondo);
+        font-size: 1.125rem;
+        font-weight: 600;
+
+        &:hover {
+            background: var(--texto);
+        }
+
+        /* El recorte taparía el contorno del foco. */
+        &:focus-visible {
+            clip-path: none;
+        }
+    }
+
+    & figcaption {
+        margin-block-end: .75rem;
+        color: var(--suave);
+        font-size: .9375rem;
+    }
+
+    & .hoja {
+        padding: clamp(1.25rem, 4vw, 2rem);
+        border-radius: .5rem;
+        background: var(--hoja);
+
+        & h2 {
+            font-family: 'Encode Sans Expanded', var(--font-sans);
+            font-size: 1.375rem;
+            font-weight: 500;
+        }
+
+        & > p {
+            margin-block: .5rem 1.5rem;
+            color: var(--suave);
+        }
+    }
+
+    & table {
+        width: 100%;
+        font-size: .9375rem;
+        text-align: start;
+    }
+
+    & :is(th, td) {
+        padding-block: .7rem;
+        border-block-start: 1px solid var(--linea);
+        font-weight: 400;
+        text-align: start;
+
+        &:nth-child(n + 3) {
+            padding-inline-start: .75rem;
+            text-align: end;
+            white-space: nowrap;
+        }
+
+        &:nth-child(2) {
+            width: 22%;
+            padding-inline-start: .75rem;
+
+            @media (width >= 30rem) {
+                width: 32%;
+            }
+        }
+    }
+
+    & thead :is(th, td) {
+        padding-block-start: 0;
+        border: 0;
+        color: var(--suave);
+    }
+
+    & .barra {
+        display: block;
+        width: calc(var(--dias) * 10%);
+        height: .5rem;
+        clip-path: polygon(0 0, calc(100% - .3rem) 0, 100% 100%, .3rem 100%);
+        background: #4f7f7d;
+
+        &.real {
+            margin-block-start: .25rem;
+            background: var(--marca);
+        }
+
+        &.tarde {
+            background: #facc15;
+        }
+    }
+}

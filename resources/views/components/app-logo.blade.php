@@ -1,17 +1,4 @@
-@props([
-    'sidebar' => false,
-])
-
-@if($sidebar)
-    <flux:sidebar.brand name="Laravel Starter Kit" {{ $attributes }}>
-        <x-slot name="logo" class="flex aspect-square size-8 items-center justify-center rounded-md bg-accent-content text-accent-foreground">
-            <x-app-logo-icon class="size-5 fill-current text-white dark:text-black" />
-        </x-slot>
-    </flux:sidebar.brand>
-@else
-    <flux:brand name="Laravel Starter Kit" {{ $attributes }}>
-        <x-slot name="logo" class="flex aspect-square size-8 items-center justify-center rounded-md bg-accent-content text-accent-foreground">
-            <x-app-logo-icon class="size-5 fill-current text-white dark:text-black" />
-        </x-slot>
-    </flux:brand>
-@endif
+<a {{ $attributes->class('block') }}>
+    <img src="{{ asset('images/logo-devioz-light.webp') }}" alt="Devioz" width="670" height="225" class="h-11 w-auto dark:hidden">
+    <img src="{{ asset('images/logo-devioz.webp') }}" alt="Devioz" width="670" height="200" class="hidden h-10 w-auto dark:block">
+</a>
