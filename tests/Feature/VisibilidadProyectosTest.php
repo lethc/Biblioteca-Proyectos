@@ -213,6 +213,10 @@ test('la ficha y las tareas limpian el código malicioso y conservan el formato'
     $this->tarea->update(['descripcion' => $malo]);
     $this->actingAs($this->otro);
 
+    // La tarea va primero: tras una petición de Livewire, Filament ya no deja montar componentes sueltos.
+    $html = view('filament.roadmap.detalle-tarea', ['tarea' => $this->tarea])->render();
+    expect($html)->toContain('<strong>Texto</strong>')->not->toContain('onerror')->not->toContain('alert(2)');
+
     foreach (['proyecto', 'arquitectura', 'galeria'] as $tab) {
         $html = Livewire::test(VistaProyecto::class, ['record' => $this->proyecto->id])->set('tab', $tab)->html();
         expect($html)->not->toContain('onerror')->not->toContain('alert(');
@@ -220,9 +224,6 @@ test('la ficha y las tareas limpian el código malicioso y conservan el formato'
             expect($html)->toContain('<strong>Texto</strong>');
         }
     }
-
-    $html = view('filament.roadmap.detalle-tarea', ['tarea' => $this->tarea])->render();
-    expect($html)->toContain('<strong>Texto</strong>')->not->toContain('onerror')->not->toContain('alert(2)');
 });
 
 test('el nombre de una tecnología se muestra como texto', function () {
