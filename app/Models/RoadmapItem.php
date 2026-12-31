@@ -73,6 +73,38 @@ class RoadmapItem extends Model
     }
 
     /**
+     * Qué parte de las subtareas está hecha. Sin subtareas, el progreso se pone a mano.
+     */
+    public function progresoSubtareas(): ?int
+    {
+        $hechas = $this->checklistItems()->pluck('completado');
+
+        return $hechas->isEmpty()
+            ? null
+            : intdiv($hechas->filter()->count() * 100, $hechas->count());
+    }
+
+    /**
+     * Pone el progreso al día tras cambiar las subtareas: con la última hecha, la tarea se completa.
+     * Una tarea terminada solo se reabre si aparece trabajo por hacer.
+     */
+    public function contarSubtareas(bool $hayTrabajoNuevo = false): void
+    {
+        $progreso = $this->progresoSubtareas();
+
+        if ($progreso === null || ($this->estado === Estado::Completado && ! $hayTrabajoNuevo)) {
+            return;
+        }
+
+        if ($this->estado === Estado::Completado) {
+            $this->estado = Estado::EnProgreso;
+        }
+
+        $this->progreso = $progreso;
+        $this->save();
+    }
+
+    /**
      * El administrador ve todas las tareas; los demás, las suyas y las de su grupo.
      */
     public function scopeVisiblesPara(Builder $query, User $user): void
@@ -243,6 +275,10 @@ class RoadmapItem extends Model
      */
     protected function ajustarSeguimiento(): void
     {
+        if ($this->exists && ! in_array($this->estado, [Estado::Pendiente, Estado::Completado], true)) {
+            $this->progreso = $this->progresoSubtareas() ?? $this->progreso;
+        }
+
         if ($this->isDirty('progreso')) {
             if ($this->progreso >= 100 && in_array($this->estado, [Estado::Pendiente, Estado::EnProgreso], true)) {
                 $this->estado = Estado::Completado;

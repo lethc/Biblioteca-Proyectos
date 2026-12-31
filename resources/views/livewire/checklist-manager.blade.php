@@ -1,33 +1,16 @@
-<div class="space-y-2">
-    <div class="space-y-2">
+<div class="space-y-3">
+    @if ($this->totalSubtareas)
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+            {{ $this->subtareasCompletadas }} de {{ $this->totalSubtareas }} hechas
+        </p>
+    @endif
 
-        <div class="flex items-center justify-between text-sm">
-
-            <span class="text-gray-500">
-                {{ $this->subtareasCompletadas }}
-                de
-                {{ $this->totalSubtareas }}
-                completadas
-            </span>
-
-            <span class="font-medium">
-                {{ $this->porcentaje }}%
-            </span>
-
-        </div>
-
-        <div class="h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
-
-            <div class="h-full bg-primary-500 transition-all duration-300" style="width: {{ $this->porcentaje }}%"></div>
-
-        </div>
-
-    </div>
     @if ($puedeEditar)
     <form wire:submit="crearSubtarea" class="flex gap-2">
 
-        <input type="text" wire:model.live="titulo" placeholder="Nueva subtarea..."
+        <input type="text" wire:model="titulo" placeholder="Nueva subtarea..." aria-label="Nueva subtarea"
             class="
+            min-w-0
             flex-1
             rounded-lg
             border
@@ -49,7 +32,7 @@
             text-white
         ">
 
-            Crear
+            Añadir
 
         </button>
 
@@ -64,7 +47,7 @@
         </div>
     @enderror
 
-    <div>
+    <div class="space-y-2">
 
         @forelse ($roadmapItem->checklistItems as $item)
             <div wire:key="checklist-item-{{ $item->id }}"
@@ -75,7 +58,7 @@
                     justify-between
                     rounded-lg
                     border
-                    border-gray-900
+                    border-gray-200
                     dark:border-gray-800
                     px-4
                     py-3
@@ -87,6 +70,7 @@
 
                         <input type="checkbox" wire:key="checkbox-{{ $item->id }}"
                             wire:change="toggleChecklist({{ $item->id }})" @checked($item->completado) @disabled(! $puedeEditar)
+                            aria-label="Hecha: {{ $item->titulo }}"
                             class="rounded border-gray-300">
 
                         @if ($subtareaEditando === $item->id)
@@ -120,12 +104,13 @@
                         class="
                         rounded-md
                         p-2
-                        text-gray-400
+                        text-gray-500
+                        dark:text-gray-400
                         hover:bg-danger-50
                         hover:text-danger-600
                         dark:hover:bg-danger-950
                     "
-                        title="Eliminar subtarea">
+                        title="Eliminar subtarea" aria-label="Eliminar «{{ $item->titulo }}»">
 
                         <x-filament::icon icon="heroicon-m-trash" class="h-4 w-4" />
 
@@ -149,9 +134,10 @@
                 text-center
                 text-sm
                 text-gray-500
+                dark:text-gray-400
             ">
 
-                No existen subtareas todavía.
+                {{ $puedeEditar ? 'Divide la tarea en pasos: al marcarlos, el progreso se actualiza solo.' : 'Esta tarea no tiene subtareas.' }}
 
             </div>
         @endforelse

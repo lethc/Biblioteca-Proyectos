@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Proyectos\Pages;
 
 use App\Enums\Estado;
+use App\Filament\Actions\VerTareaAction;
 use App\Filament\Columns\EntregaColumn;
 use App\Filament\Resources\Proyectos\Forms\RoadmapItemForm;
 use App\Filament\Resources\Proyectos\ProyectoResource;
@@ -10,7 +11,6 @@ use App\Models\RoadmapItem;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
@@ -27,8 +27,6 @@ class RoadmapProyecto extends Page implements HasTable
 {
     use InteractsWithRecord;
     use InteractsWithTable;
-
-    public ?RoadmapItem $tareaSeleccionada = null;
 
     protected static string $resource = ProyectoResource::class;
 
@@ -95,7 +93,7 @@ class RoadmapProyecto extends Page implements HasTable
                     ->formatStateUsing(function ($state) {
 
                         return <<<HTML
-                        <div class="flex items-center gap-3 min-w-[130px]">
+                        <div class="flex items-center gap-2 min-w-20">
                             <div class="h-2 flex-1 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
                                 <div
                                     class="h-full bg-primary-500"
@@ -150,26 +148,20 @@ class RoadmapProyecto extends Page implements HasTable
                     ->options(fn () => $this->record->equipo()->pluck('name', 'id')),
             ])
             ->emptyStateHeading('Todavía no hay tareas')
-            ->actions([
-                ViewAction::make()
-                    ->mountUsing(function (RoadmapItem $record) {
-                        $this->tareaSeleccionada = $record->load('checklistItems');
-                    })
-                    ->slideOver()
-                    ->modalHeading('Detalle de la tarea')
-                    ->modalWidth('4xl')
-                    ->modalContent(fn (RoadmapItem $record) => view(
-                        'filament.roadmap.detalle-tarea',
-                        [
-                            'tarea' => $record,
-                        ],
-                    )),
+            ->recordAction('view')
+            ->recordActions([
+                VerTareaAction::make()
+                    ->iconButton()
+                    ->tooltip('Ver'),
 
                 EditAction::make()
-                    ->schema(
-                        RoadmapItemForm::schema($this->record)
-                    ),
-                DeleteAction::make(),
+                    ->schema(RoadmapItemForm::schema($this->record))
+                    ->iconButton()
+                    ->tooltip('Editar'),
+
+                DeleteAction::make()
+                    ->iconButton()
+                    ->tooltip('Borrar'),
             ]);
     }
 

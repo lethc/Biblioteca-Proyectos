@@ -2,7 +2,9 @@
 
 namespace App\Livewire;
 
+use App\Enums\Estado;
 use App\Models\RoadmapItem;
+use Filament\Notifications\Notification;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -34,6 +36,28 @@ class ChecklistManager extends Component
                 ->orderBy('completado')
                 ->orderBy('orden'),
         ]);
+    }
+
+    /**
+     * El progreso de la tarea sale de sus subtareas, y la ventana que las contiene lo muestra.
+     */
+    protected function actualizarTarea(bool $hayTrabajoNuevo = false): void
+    {
+        $antes = $this->roadmapItem->estado;
+
+        $this->roadmapItem->contarSubtareas($hayTrabajoNuevo);
+
+        if ($this->roadmapItem->estado !== $antes) {
+            Notification::make()
+                ->title($this->roadmapItem->estado === Estado::Completado
+                    ? 'Tarea completada'
+                    : 'La tarea está en progreso')
+                ->success()
+                ->send();
+        }
+
+        $this->recargarChecklist();
+        $this->js('$wire.$parent?.$refresh()');
     }
 
     protected function siguienteOrden(bool $completado): int
@@ -68,7 +92,7 @@ class ChecklistManager extends Component
 
         $this->titulo = '';
 
-        $this->recargarChecklist();
+        $this->actualizarTarea(hayTrabajoNuevo: true);
     }
 
     public function getTotalSubtareasProperty(): int
@@ -86,17 +110,6 @@ class ChecklistManager extends Component
             ->count();
     }
 
-    public function getPorcentajeProperty(): int
-    {
-        if ($this->totalSubtareas === 0) {
-            return 0;
-        }
-
-        return (int) round(
-            ($this->subtareasCompletadas / $this->totalSubtareas) * 100
-        );
-    }
-
     public function toggleChecklist(int $itemId): void
     {
         $this->authorize('update', $this->roadmapItem);
@@ -112,7 +125,7 @@ class ChecklistManager extends Component
             'orden' => $this->siguienteOrden($nuevoEstado),
         ]);
 
-        $this->recargarChecklist();
+        $this->actualizarTarea(hayTrabajoNuevo: ! $nuevoEstado);
     }
 
     public function editarSubtarea(int $itemId): void
@@ -168,7 +181,7 @@ class ChecklistManager extends Component
             ->findOrFail($itemId)
             ->delete();
 
-        $this->recargarChecklist();
+        $this->actualizarTarea();
     }
 
     public function reordenarSubtareas(array $items): void

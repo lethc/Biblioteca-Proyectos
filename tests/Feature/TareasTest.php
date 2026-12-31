@@ -140,7 +140,7 @@ test('un practicante lleva sus tareas desde el inicio', function () {
 
     Livewire::test(MisTareas::class)
         ->assertCanSeeTableRecords([$tarea])
-        ->callAction(TestAction::make('Actualizar')->table($tarea), ['estado' => 'pausado', 'progreso' => 50, 'inicio_real' => '2026-06-02'])
+        ->callAction(TestAction::make('actualizar')->table($tarea), ['estado' => 'pausado', 'progreso' => 50, 'inicio_real' => '2026-06-02'])
         ->assertHasNoFormErrors();
     expect($tarea->refresh()->estado)->toBe(Estado::Pausado)->and($tarea->progreso)->toBe(50);
 

@@ -2,9 +2,9 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Actions\VerTareaAction;
 use App\Filament\Columns\EntregaColumn;
 use App\Filament\Pages\Seguimiento;
-use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\RoadmapItem;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
@@ -52,9 +52,11 @@ class TareasPendientes extends TableWidget
                 TextColumn::make('estado')
                     ->badge(),
 
-                EntregaColumn::make(),
+                EntregaColumn::make()
+                    ->sortable(false),
             ])
-            ->recordUrl(fn (RoadmapItem $record) => ProyectoResource::getUrl('roadmap', ['record' => $record->proyecto_id]))
+            ->recordAction('view')
+            ->recordActions([VerTareaAction::make()])
             ->headerActions([
                 Action::make('todas')
                     ->label('Ver el seguimiento')

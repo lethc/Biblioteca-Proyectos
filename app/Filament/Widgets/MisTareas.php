@@ -2,13 +2,11 @@
 
 namespace App\Filament\Widgets;
 
-use App\Enums\Estado;
+use App\Filament\Actions\ActualizarTareaAction;
+use App\Filament\Actions\CompletarTareaAction;
+use App\Filament\Actions\VerTareaAction;
 use App\Filament\Columns\EntregaColumn;
-use App\Filament\Resources\Proyectos\Forms\RoadmapItemForm;
-use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\RoadmapItem;
-use Filament\Actions\Action;
-use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -48,56 +46,11 @@ class MisTareas extends TableWidget
                 EntregaColumn::make(),
 
             ])
-            ->recordUrl(fn (RoadmapItem $record) => ProyectoResource::getUrl(
-                'roadmap',
-                ['record' => $record->proyecto_id],
-            ))
+            ->recordAction('view')
             ->recordActions([
-
-                Action::make('Actualizar')
-
-                    ->label('Actualizar')
-
-                    ->icon('heroicon-o-pencil-square')
-
-                    ->color('primary')
-
-                    ->schema(RoadmapItemForm::seguimiento())
-
-                    ->fillForm(fn (RoadmapItem $record) => $record->only([
-                        'estado', 'progreso', 'inicio_real', 'fin_real',
-                    ]))
-
-                    ->action(fn (RoadmapItem $record, array $data) => $record->update($data)),
-
-                Action::make('completar')
-
-                    ->label('Completar')
-
-                    ->icon('heroicon-o-check-circle')
-
-                    ->color('success')
-
-                    ->hidden(fn (RoadmapItem $record) => in_array(
-                        $record->estado,
-                        [Estado::Completado, Estado::Cancelado],
-                        true,
-                    ))
-
-                    ->requiresConfirmation()
-
-                    ->schema(fn (RoadmapItem $record) => $record->inicio_real ? [] : [
-                        DatePicker::make('inicio_real')
-                            ->label('¿Cuándo la empezaste?')
-                            ->helperText('Déjalo vacío si no te acuerdas.')
-                            ->maxDate(fn () => RoadmapItem::hoy()),
-                    ])
-
-                    ->action(fn (RoadmapItem $record, array $data) => $record->update([
-                        ...$data,
-                        'estado' => Estado::Completado,
-                    ])),
-
+                VerTareaAction::make(),
+                ActualizarTareaAction::make(),
+                CompletarTareaAction::make(),
             ]);
     }
 

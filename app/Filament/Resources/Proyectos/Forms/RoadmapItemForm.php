@@ -94,6 +94,7 @@ class RoadmapItemForm
                 ->options(Estado::class)
                 ->default(Estado::Pendiente)
                 ->selectablePlaceholder(false)
+                ->helperText(fn ($record) => self::tieneSubtareas($record) ? 'El progreso se calcula con las subtareas.' : null)
                 ->live()
                 ->required(),
 
@@ -106,7 +107,8 @@ class RoadmapItemForm
                 ->minValue(0)
                 ->maxValue(100)
                 ->required()
-                ->hidden(fn (Get $get) => in_array(self::estado($get), [Estado::Pendiente, Estado::Completado], true)),
+                ->hidden(fn (Get $get, $record) => self::tieneSubtareas($record)
+                    || in_array(self::estado($get), [Estado::Pendiente, Estado::Completado], true)),
 
             ...self::fechasReales(),
         ];
@@ -130,6 +132,14 @@ class RoadmapItemForm
                 ->maxDate(fn () => RoadmapItem::hoy())
                 ->visible(fn (Get $get) => self::estado($get) === Estado::Completado),
         ];
+    }
+
+    /**
+     * Al crear una tarea, la página puede pasar el proyecto como registro.
+     */
+    private static function tieneSubtareas(mixed $record): bool
+    {
+        return $record instanceof RoadmapItem && $record->checklistItems()->exists();
     }
 
     private static function estado(Get $get): ?Estado

@@ -367,6 +367,8 @@ class DatosDePruebaSeeder extends Seeder
                 'titulo' => $subtarea, 'completado' => $subtareas[$subtarea], 'orden' => $orden + 1,
             ]);
         }
+
+        $tarea->contarSubtareas();
     }
 
     /**

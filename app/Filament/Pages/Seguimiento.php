@@ -4,8 +4,8 @@ namespace App\Filament\Pages;
 
 use App\Enums\Estado;
 use App\Filament\Actions\NuevaTareaAction;
+use App\Filament\Actions\VerTareaAction;
 use App\Filament\Columns\EntregaColumn;
-use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Filament\Widgets\TiempoPorPersona;
 use App\Models\Grupo;
 use App\Models\RoadmapItem;
@@ -153,7 +153,8 @@ class Seguimiento extends Page implements HasTable
                     ->query(fn (Builder $query) => $query->atrasadas())
                     ->toggle(),
             ])
-            ->recordUrl(fn (RoadmapItem $record) => ProyectoResource::getUrl('roadmap', ['record' => $record->proyecto_id]))
+            ->recordAction('view')
+            ->recordActions([VerTareaAction::make()])
             ->emptyStateHeading('No hay tareas con estos filtros');
     }
 
