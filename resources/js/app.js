@@ -6,11 +6,6 @@ window.Sortable = Sortable;
 
 console.log("Sortable:", Sortable);
 
-
-import Sortable from "sortablejs";
-
-window.Sortable = Sortable;
-
 document.addEventListener("livewire:init", () => {
 
     function iniciarSortable() {
