@@ -5,9 +5,11 @@ namespace App\Filament\Pages;
 use App\Models\Tecnologia;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
@@ -55,6 +57,7 @@ class MiPerfil extends Page implements HasForms
             'bio' => $user->bio,
             'experiencia' => $user->experiencia,
             'telefono' => $user->telefono,
+            'objetivos' => $user->objetivos ?? [],
             'tecnologias' => $user->tecnologias
                 ->pluck('id')
                 ->toArray(),
@@ -110,6 +113,24 @@ class MiPerfil extends Page implements HasForms
                             ->label('WhatsApp')
                             ->tel()
                             ->placeholder('+51987654321'),
+
+                        Repeater::make('objetivos')
+                            ->label('Objetivos')
+                            ->helperText('Qué quieres aprender o conseguir. Los ven tu grupo y el administrador.')
+                            ->schema([
+                                TextInput::make('texto')
+                                    ->hiddenLabel()
+                                    ->placeholder('Publicar una API con pruebas automáticas')
+                                    ->required()
+                                    ->maxLength(255),
+
+                                Toggle::make('cumplido')
+                                    ->label('Cumplido'),
+                            ])
+                            ->addActionLabel('Añadir objetivo')
+                            ->defaultItems(0)
+                            ->maxItems(20)
+                            ->columnSpanFull(),
 
                         RichEditor::make('bio')
                             ->label('Biografía')
@@ -180,20 +201,22 @@ class MiPerfil extends Page implements HasForms
     public function save(): void
     {
         $user = Auth::user();
+        $validados = $this->form->getState();
         $avatar = $this->data['avatar'] ?? null;
         if (is_array($avatar)) {
             $avatar = array_key_first($avatar);
         }
         $user->update([
             'avatar' => $avatar,
-            'github_url' => $this->data['github_url'] ?? null,
-            'telefono' => $this->data['telefono'] ?? null,
+            'github_url' => $validados['github_url'] ?? null,
+            'telefono' => $validados['telefono'] ?? null,
+            'objetivos' => array_values($validados['objetivos'] ?? []),
             'bio' => $this->data['bio'] ?? null,
             'experiencia' => $this->data['experiencia'] ?? null,
         ]);
 
         $user->tecnologias()->sync(
-            $this->data['tecnologias'] ?? []
+            $validados['tecnologias'] ?? []
         );
 
         Notification::make()

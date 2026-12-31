@@ -11,6 +11,8 @@
 
             <main class="space-y-10">
 
+                @include('components.practicante.objetivos')
+
                 @include('components.practicante.biografia')
 
                 @include('components.practicante.experiencia')

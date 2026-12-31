@@ -36,6 +36,7 @@ class User extends Authenticatable implements FilamentUser
         'github_url',
         'telefono',
         'experiencia',
+        'objetivos',
         'avatar',
 
     ];
@@ -69,6 +70,7 @@ class User extends Authenticatable implements FilamentUser
             'aprobado_at' => 'datetime',
             'password' => 'hashed',
             'avatar' => 'string',
+            'objetivos' => 'array',
         ];
     }
 
@@ -238,12 +240,16 @@ class User extends Authenticatable implements FilamentUser
             $porcentaje += 10;
         }
 
+        if (filled($this->objetivos)) {
+            $porcentaje += 10;
+        }
+
         if (! RichTextRenderer::isEmpty($this->bio)) {
-            $porcentaje += 20;
+            $porcentaje += 15;
         }
 
         if (! RichTextRenderer::isEmpty($this->experiencia)) {
-            $porcentaje += 20;
+            $porcentaje += 15;
         }
 
         if ($this->tecnologias()->exists()) {
@@ -267,6 +273,10 @@ class User extends Authenticatable implements FilamentUser
 
         if (blank($this->github_url)) {
             $faltantes[] = 'GitHub';
+        }
+
+        if (blank($this->objetivos)) {
+            $faltantes[] = 'Objetivos';
         }
 
         if (blank(strip_tags($this->bio ?? ''))) {
