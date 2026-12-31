@@ -2,6 +2,10 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Pages\Seguimiento;
+use App\Filament\Resources\Grupos\GrupoResource;
+use App\Filament\Resources\Proyectos\ProyectoResource;
+use App\Filament\Resources\Users\UserResource;
 use App\Models\Grupo;
 use App\Models\Proyecto;
 use App\Models\RoadmapItem;
@@ -15,63 +19,29 @@ class EstadisticasGenerales extends StatsOverviewWidget
     protected function getStats(): array
     {
         return [
-
-            Stat::make(
-
-                'Practicantes',
-
-                User::role('practicante')->count()
-
-            )
-
-                ->description('Usuarios registrados')
-
+            Stat::make('Practicantes', User::practicantes()->count())
+                ->description('Con acceso')
                 ->color('success')
+                ->icon('heroicon-o-users')
+                ->url(UserResource::getUrl('index')),
 
-                ->icon('heroicon-o-users'),
-
-            Stat::make(
-
-                'Proyectos',
-
-                Proyecto::count()
-
-            )
-
-                ->description('Proyectos totales')
-
+            Stat::make('Proyectos', Proyecto::count())
+                ->description('En la biblioteca')
                 ->color('warning')
+                ->icon('heroicon-o-folder')
+                ->url(ProyectoResource::getUrl('index')),
 
-                ->icon('heroicon-o-folder'),
-
-            Stat::make(
-
-                'Tareas',
-
-                RoadmapItem::count()
-
-            )
-
-                ->description('Tareas registradas')
-
+            Stat::make('Tareas por hacer', RoadmapItem::abiertas()->count())
+                ->description('En todos los proyectos')
                 ->color('info')
+                ->icon('heroicon-o-calendar-days')
+                ->url(Seguimiento::getUrl()),
 
-                ->icon('heroicon-o-calendar-days'),
-
-            Stat::make(
-
-                'Grupos',
-
-                Grupo::count()
-
-            )
-
+            Stat::make('Grupos', Grupo::count())
                 ->description('Equipos de trabajo')
-
                 ->color('primary')
-
-                ->icon('heroicon-o-user-group'),
-
+                ->icon('heroicon-o-user-group')
+                ->url(GrupoResource::getUrl('index')),
         ];
     }
 

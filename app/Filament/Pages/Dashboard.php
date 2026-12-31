@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Actions\NuevaTareaAction;
+use App\Filament\Widgets\CuentasPorAprobar;
 use App\Filament\Widgets\EstadisticasGenerales;
 use App\Filament\Widgets\MisEstadisticas;
 use App\Filament\Widgets\MisTareas;
@@ -31,6 +32,7 @@ class Dashboard extends BaseDashboard
     {
         return [
             AccountWidget::class,
+            CuentasPorAprobar::class,
             EstadisticasGenerales::class,
             TareasPendientes::class,
             UltimosProyectos::class,

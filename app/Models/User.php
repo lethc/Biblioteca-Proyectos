@@ -81,6 +81,17 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
+     * Le da acceso al panel y la deja en su grupo, si ya se sabe cuál es.
+     */
+    public function aprobar(int|string|null $grupo = null): void
+    {
+        $this->forceFill([
+            'aprobado_at' => $this->aprobado_at ?? now(),
+            'grupo_id' => $grupo,
+        ])->save();
+    }
+
+    /**
      * Cuentas que esperan la aprobación de un administrador.
      */
     public function scopePendientes(Builder $query): void

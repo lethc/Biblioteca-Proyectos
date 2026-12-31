@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Filament\Actions\AprobarCuentaAction;
+use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -86,20 +88,7 @@ class UsersTable
             ))
             ->recordActions([
 
-                Action::make('aprobar')
-                    ->label('Aprobar')
-                    ->icon('heroicon-o-check-circle')
-                    ->color('success')
-                    ->visible(fn (User $record) => ! $record->estaAprobado())
-                    ->requiresConfirmation()
-                    ->modalHeading(fn (User $record) => "Aprobar a {$record->name}")
-                    ->modalDescription('Podrá entrar al panel desde ese momento.')
-                    ->action(fn (User $record) => $record->forceFill([
-                        'aprobado_at' => now(),
-                    ])->save())
-                    ->successNotificationTitle('Cuenta aprobada')
-                    // Recarga la página para actualizar los contadores de cuentas pendientes.
-                    ->successRedirectUrl(UserResource::getUrl('index', ['tab' => 'pendientes'])),
+                AprobarCuentaAction::make(),
 
                 EditAction::make(),
 
@@ -142,10 +131,14 @@ class UsersTable
                         ->action(fn (User $record) => $record->forceFill([
                             'aprobado_at' => null,
                         ])->save())
-                        ->successNotificationTitle('Acceso retirado')
-                        ->successRedirectUrl(UserResource::getUrl('index')),
+                        ->after(fn (ListUsers $livewire) => $livewire->dispatch('refresh-sidebar'))
+                        ->successNotificationTitle('Acceso retirado'),
                 ]),
 
+            ])
+            ->toolbarActions([
+                AprobarCuentaAction::varias()
+                    ->visible(fn (ListUsers $livewire) => $livewire->activeTab === 'pendientes'),
             ]);
 
     }

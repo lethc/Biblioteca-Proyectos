@@ -4,6 +4,7 @@ use App\Filament\Pages\Auth\Login;
 use App\Filament\Resources\Practicantes\Pages\EditPracticante;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Widgets\CuentasPorAprobar;
 use App\Models\Grupo;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
@@ -127,8 +128,11 @@ test('el administrador aprueba, cambia el rol y retira el acceso', function () {
     Livewire::test(ListUsers::class)
         ->set('activeTab', 'pendientes')
         ->assertCanSeeTableRecords([$user])
-        ->callAction(TestAction::make('aprobar')->table($user));
-    expect($user->refresh()->estaAprobado())->toBeTrue();
+        ->callAction(TestAction::make('aprobar')->table($user))
+        ->assertNotified('Cuenta aprobada')
+        ->assertDispatched('refresh-sidebar')
+        ->assertCanNotSeeTableRecords([$user]);
+    expect($user->refresh()->estaAprobado())->toBeTrue()->and($user->grupo_id)->toBeNull();
 
     Livewire::test(ListUsers::class)
         ->callAction(TestAction::make('cambiarRol')->table($user), ['rol' => 'admin']);
@@ -143,6 +147,37 @@ test('el administrador aprueba, cambia el rol y retira el acceso', function () {
     Livewire::test(ListUsers::class)
         ->callAction(TestAction::make('retirarAcceso')->table($user));
     expect($user->refresh()->estaAprobado())->toBeFalse();
+});
+
+test('el Escritorio del administrador aprueba y asigna el grupo a la vez', function () {
+    $grupo = Grupo::create(['nombre' => 'Desarrollo']);
+    [$ana, $luis, $marta] = User::factory()->pendiente()->count(3)->create();
+    $this->actingAs(admin());
+
+    expect(CuentasPorAprobar::canView())->toBeTrue();
+    Livewire::test(CuentasPorAprobar::class)
+        ->assertCanSeeTableRecords([$ana, $luis, $marta])
+        ->callAction(TestAction::make('aprobar')->table($ana), ['grupo_id' => $grupo->id])
+        ->assertHasNoFormErrors()
+        ->selectTableRecords([$luis->id, $marta->id])
+        ->callAction(TestAction::make('aprobarVarias')->table()->bulk(), ['grupo_id' => $grupo->id])
+        ->assertHasNoFormErrors()
+        ->assertCanNotSeeTableRecords([$ana, $luis, $marta]);
+
+    foreach ([$ana, $luis, $marta] as $persona) {
+        expect($persona->refresh()->estaAprobado())->toBeTrue()->and($persona->grupo_id)->toBe($grupo->id);
+    }
+
+    // Cuando no espera nadie, el recuadro no sale.
+    expect(CuentasPorAprobar::canView())->toBeFalse();
+});
+
+test('las cuentas por aprobar solo las ve un administrador', function () {
+    User::factory()->pendiente()->create();
+    $this->actingAs(User::factory()->create());
+
+    expect(CuentasPorAprobar::canView())->toBeFalse();
+    $this->get('/admin')->assertOk()->assertDontSee('Cuentas por aprobar');
 });
 
 test('un administrador no puede quitarse el rol ni borrarse', function () {
