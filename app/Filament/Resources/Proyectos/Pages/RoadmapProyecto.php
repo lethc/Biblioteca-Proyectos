@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Proyectos\Pages;
 
 use App\Enums\Estado;
+use App\Filament\Columns\EntregaColumn;
 use App\Filament\Resources\Proyectos\Forms\RoadmapItemForm;
 use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\RoadmapItem;
@@ -18,6 +19,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
@@ -50,6 +52,7 @@ class RoadmapProyecto extends Page implements HasTable
                     ->where('proyecto_id', $this->record->id)
                     ->with('responsable')
             )
+            ->defaultSort(fn (Builder $query) => $query->porUrgencia())
 
             ->columns([
 
@@ -118,13 +121,8 @@ class RoadmapProyecto extends Page implements HasTable
 
                     ->placeholder('—'),
 
-                TextColumn::make('fecha_fin')
-
-                    ->label('Entrega')
-
-                    ->date('d M')
-
-                    ->placeholder('—'),
+                EntregaColumn::make()
+                    ->date('d M'),
 
                 TextColumn::make('inicio_real')
 

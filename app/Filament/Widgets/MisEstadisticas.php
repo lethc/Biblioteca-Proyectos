@@ -2,8 +2,8 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\Estado;
 use App\Models\Proyecto;
-use App\Models\RoadmapItem;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Facades\Auth;
@@ -18,59 +18,26 @@ class MisEstadisticas extends StatsOverviewWidget
     protected function getStats(): array
     {
         $user = Auth::user();
-
-        $misProyectos = Proyecto::dondeParticipa($user)->count();
-
-        $misTareas = RoadmapItem::where(
-            'responsable_id',
-            $user->id
-        )->count();
-
-        $misCompletados = RoadmapItem::where(
-            'responsable_id',
-            $user->id
-        )
-            ->where(
-                'estado',
-                'completado'
-            )
-            ->count();
+        $atrasadas = $user->tareas()->atrasadas()->count();
 
         return [
-
-            Stat::make(
-                'Mis proyectos',
-                $misProyectos
-            )
-
-                ->description('Proyectos asignados')
-
+            Stat::make('Mis proyectos', Proyecto::dondeParticipa($user)->count())
+                ->description('Como responsable o miembro')
                 ->color('primary')
-
                 ->icon('heroicon-o-folder'),
 
-            Stat::make(
-                'Mis tareas',
-                $misTareas
-            )
-
-                ->description('Tareas asignadas')
-
-                ->color('warning')
-
+            Stat::make('Tareas por hacer', $user->tareas()->abiertas()->count())
+                ->description($atrasadas
+                    ? trans_choice('{1} 1 atrasada|[2,*] :count atrasadas', $atrasadas)
+                    : 'Ninguna atrasada')
+                ->descriptionIcon($atrasadas ? 'heroicon-m-exclamation-triangle' : null)
+                ->color($atrasadas ? 'danger' : 'gray')
                 ->icon('heroicon-o-calendar-days'),
 
-            Stat::make(
-                'Completados',
-                $misCompletados
-            )
-
-                ->description('Tareas finalizadas')
-
+            Stat::make('Tareas terminadas', $user->tareas()->where('estado', Estado::Completado)->count())
+                ->description('En todos tus proyectos')
                 ->color('success')
-
                 ->icon('heroicon-o-check-circle'),
-
         ];
     }
 }

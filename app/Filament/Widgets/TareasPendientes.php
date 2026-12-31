@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Columns\EntregaColumn;
 use App\Filament\Pages\Seguimiento;
 use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\RoadmapItem;
@@ -33,8 +34,7 @@ class TareasPendientes extends TableWidget
                 fn (): Builder => RoadmapItem::query()
                     ->abiertas()
                     ->with(['proyecto', 'responsable'])
-                    ->orderByRaw('fecha_fin is null')
-                    ->orderBy('fecha_fin')
+                    ->porUrgencia()
                     ->limit(10)
             )
             ->heading('Tareas pendientes')
@@ -52,12 +52,7 @@ class TareasPendientes extends TableWidget
                 TextColumn::make('estado')
                     ->badge(),
 
-                TextColumn::make('fecha_fin')
-                    ->label('Entrega')
-                    ->date('d/m/Y')
-                    ->placeholder('—')
-                    ->color(fn (RoadmapItem $record) => $record->estaAtrasada() ? 'danger' : null)
-                    ->description(fn (RoadmapItem $record) => $record->estaAtrasada() ? 'Atrasada' : null),
+                EntregaColumn::make(),
             ])
             ->recordUrl(fn (RoadmapItem $record) => ProyectoResource::getUrl('roadmap', ['record' => $record->proyecto_id]))
             ->headerActions([

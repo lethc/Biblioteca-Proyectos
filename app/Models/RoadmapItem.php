@@ -97,11 +97,41 @@ class RoadmapItem extends Model
         $query->abiertas()->whereDate('fecha_fin', '<', self::hoy());
     }
 
+    /**
+     * Primero las abiertas, de la que antes se entrega a la que no tiene fecha; al final, las cerradas.
+     */
+    public function scopePorUrgencia(Builder $query): void
+    {
+        $abiertos = array_column(Estado::abiertos(), 'value');
+        $huecos = implode(', ', array_fill(0, count($abiertos), '?'));
+
+        $query->orderByRaw("case when estado in ({$huecos}) then 0 else 1 end", $abiertos)
+            ->orderByRaw('fecha_fin is null')
+            ->orderBy('fecha_fin')
+            ->orderBy('id');
+    }
+
     public function estaAtrasada(): bool
     {
         return in_array($this->estado, Estado::abiertos(), true)
             && $this->fecha_fin !== null
             && $this->fecha_fin->toDateString() < self::hoy();
+    }
+
+    /**
+     * Lo que conviene saber de la entrega de una tarea abierta.
+     */
+    public function avisoEntrega(): ?string
+    {
+        if ($this->fecha_fin === null || ! in_array($this->estado, Estado::abiertos(), true)) {
+            return null;
+        }
+
+        return match ((int) Carbon::parse(self::hoy())->diffInDays($this->fecha_fin->toDateString(), false)) {
+            0 => 'Es hoy',
+            1 => 'Es mañana',
+            default => $this->estaAtrasada() ? 'Atrasada' : null,
+        };
     }
 
     /**

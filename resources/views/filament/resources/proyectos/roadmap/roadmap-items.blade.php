@@ -23,6 +23,11 @@
         </div>
 
         <div class="mt-4 flex flex-wrap gap-2">
+            @if ($resumen['atrasadas'])
+                <x-filament::badge color="danger" icon="heroicon-m-exclamation-triangle">
+                    Atrasadas: {{ $resumen['atrasadas'] }}
+                </x-filament::badge>
+            @endif
             @foreach (\App\Enums\Estado::cases() as $estado)
                 <x-filament::badge :color="$estado->getColor()" :icon="$estado->getIcon()">
                     {{ $estado->getLabel() }}: {{ $resumen['estados'][$estado->value] }}

@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\Estado;
+use App\Filament\Columns\EntregaColumn;
 use App\Filament\Resources\Proyectos\Forms\RoadmapItemForm;
 use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\RoadmapItem;
@@ -21,26 +22,8 @@ class MisTareas extends TableWidget
         return $table
             ->modelLabel('tarea')
             ->pluralModelLabel('tareas')
-            ->query(
-                fn (): Builder => RoadmapItem::query()
-
-                    ->with('proyecto')
-
-                    ->where(
-                        'responsable_id',
-                        auth()->id()
-                    )
-
-                    ->orderByRaw("
-            CASE estado
-                WHEN 'pendiente' THEN 1
-                WHEN 'en_progreso' THEN 2
-                WHEN 'pausado' THEN 3
-                WHEN 'completado' THEN 4
-                ELSE 5
-            END
-        ")
-            )
+            ->query(RoadmapItem::query()->with('proyecto')->where('responsable_id', Auth::id()))
+            ->defaultSort(fn (Builder $query) => $query->porUrgencia())
 
             ->heading('Mis tareas')
 
@@ -62,10 +45,7 @@ class MisTareas extends TableWidget
                     ->suffix('%')
                     ->sortable(),
 
-                TextColumn::make('fecha_fin')
-                    ->label('Entrega')
-                    ->date('d/m/Y')
-                    ->placeholder('—'),
+                EntregaColumn::make(),
 
             ])
             ->recordUrl(fn (RoadmapItem $record) => ProyectoResource::getUrl(

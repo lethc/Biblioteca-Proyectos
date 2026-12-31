@@ -180,16 +180,17 @@ class Proyecto extends Model
      * Cuántas tareas hay en cada estado y el avance medio.
      * Las canceladas no cuentan para el total ni para el avance.
      *
-     * @return array{total: int, avance: int, estados: array<string, int>}
+     * @return array{total: int, avance: int, atrasadas: int, estados: array<string, int>}
      */
     public function resumenTareas(): array
     {
-        $tareas = $this->roadmapItems()->get(['estado', 'progreso']);
+        $tareas = $this->roadmapItems()->get(['estado', 'progreso', 'fecha_fin']);
         $vigentes = $tareas->reject(fn (RoadmapItem $tarea) => $tarea->estado === Estado::Cancelado);
 
         return [
             'total' => $vigentes->count(),
             'avance' => (int) round($vigentes->avg('progreso') ?? 0),
+            'atrasadas' => $tareas->filter->estaAtrasada()->count(),
             'estados' => collect(Estado::cases())
                 ->mapWithKeys(fn (Estado $estado) => [
                     $estado->value => $tareas->where('estado', $estado)->count(),

@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Enums\Estado;
 use App\Filament\Actions\NuevaTareaAction;
+use App\Filament\Columns\EntregaColumn;
 use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Filament\Widgets\TiempoPorPersona;
 use App\Models\Grupo;
@@ -79,7 +80,7 @@ class Seguimiento extends Page implements HasTable
                     ->with(['proyecto', 'responsable.grupo', 'cambiosEstado'])
             )
             ->heading('Tareas')
-            ->defaultSort('fecha_fin')
+            ->defaultSort(fn (Builder $query) => $query->porUrgencia())
             ->columns([
                 TextColumn::make('titulo')
                     ->label('Tarea')
@@ -100,13 +101,7 @@ class Seguimiento extends Page implements HasTable
                     ->suffix('%')
                     ->sortable(),
 
-                TextColumn::make('fecha_fin')
-                    ->label('Entrega')
-                    ->date('d/m/Y')
-                    ->placeholder('—')
-                    ->color(fn (RoadmapItem $record) => $record->estaAtrasada() ? 'danger' : null)
-                    ->description(fn (RoadmapItem $record) => $record->estaAtrasada() ? 'Atrasada' : null)
-                    ->sortable(),
+                EntregaColumn::make(),
 
                 TextColumn::make('previsto')
                     ->label('Previsto')
