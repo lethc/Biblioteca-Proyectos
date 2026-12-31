@@ -117,6 +117,6 @@ Se cambia en `.env`:
 ### Dónde se guardan los datos
 
 - La base de datos, en `database/database.sqlite`.
-- Los archivos de los proyectos, en `storage/app/private`. Solo se entregan con la sesión iniciada.
+- Los archivos de los proyectos y las fotos de perfil, en `storage/app/private`. Solo se entregan con la sesión iniciada.
 
 Una copia de seguridad necesita las dos cosas.
