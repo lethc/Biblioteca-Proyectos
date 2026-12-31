@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 
 class MiPerfilVista extends Page
 {
-    protected string $view = 'filament.pages.mi-perfil-vista';
+    protected string $view = 'filament.pages.perfil';
 
     protected static ?string $title = 'Vista previa';
 

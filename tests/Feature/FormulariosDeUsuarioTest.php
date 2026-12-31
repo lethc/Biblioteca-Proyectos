@@ -1,7 +1,5 @@
 <?php
 
-use App\Filament\Resources\Practicantes\Pages\CreatePracticante;
-use App\Filament\Resources\Practicantes\Pages\EditPracticante;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Models\User;
@@ -14,12 +12,12 @@ beforeEach(function () {
     $this->ana = User::factory()->create(['email' => 'ana@example.com']);
 });
 
-test('el administrador crea un usuario o un practicante con el mismo formulario', function (string $pagina) {
-    Livewire::test($pagina)
+test('el administrador crea una cuenta que ya puede entrar', function () {
+    Livewire::test(CreateUser::class)
         ->call('create')
         ->assertHasFormErrors(['name' => 'required', 'email' => 'required', 'password' => 'required']);
 
-    Livewire::test($pagina)
+    Livewire::test(CreateUser::class)
         ->assertDontSee('Déjalo vacío para conservar la contraseña actual.')
         ->fillForm(['name' => 'Luis', 'email' => 'luis@example.com', 'password' => 'una-clave-larga'])
         ->call('create')
@@ -27,21 +25,21 @@ test('el administrador crea un usuario o un practicante con el mismo formulario'
 
     $luis = User::firstWhere('email', 'luis@example.com');
     expect($luis->hasRole('practicante'))->toBeTrue()->and($luis->estaAprobado())->toBeTrue();
-})->with([[CreateUser::class], [CreatePracticante::class]]);
+});
 
-test('un correo que ya existe se avisa en el formulario', function (string $pagina) {
-    Livewire::test($pagina)
+test('un correo que ya existe se avisa en el formulario', function () {
+    Livewire::test(CreateUser::class)
         ->fillForm(['name' => 'Otra Ana', 'email' => 'ana@example.com', 'password' => 'una-clave-larga'])
         ->call('create')
         ->assertHasFormErrors(['email' => 'unique']);
 
     expect(User::where('name', 'Otra Ana')->exists())->toBeFalse();
-})->with([[CreateUser::class], [CreatePracticante::class]]);
+});
 
-test('al editar se conserva el correo propio y no se acepta el de otra cuenta', function (string $pagina) {
+test('al editar se conserva el correo propio y no se acepta el de otra cuenta', function () {
     User::factory()->create(['email' => 'luis@example.com']);
 
-    Livewire::test($pagina, ['record' => $this->ana->id])
+    Livewire::test(EditUser::class, ['record' => $this->ana->id])
         ->assertSee('Déjalo vacío para conservar la contraseña actual.')
         ->fillForm(['name' => 'Ana María'])
         ->call('save')
@@ -51,4 +49,4 @@ test('al editar se conserva el correo propio y no se acepta el de otra cuenta', 
         ->assertHasFormErrors(['email' => 'unique']);
 
     expect($this->ana->refresh()->only('name', 'email'))->toBe(['name' => 'Ana María', 'email' => 'ana@example.com']);
-})->with([[EditUser::class], [EditPracticante::class]]);
+});

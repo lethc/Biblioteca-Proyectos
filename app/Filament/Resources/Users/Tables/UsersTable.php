@@ -14,6 +14,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 
 class UsersTable
@@ -22,59 +23,9 @@ class UsersTable
     {
         return $table
 
-            ->columns([
-
-                ViewColumn::make('practicante')
-                    ->label('Usuario')
-                    ->view('filament.tables.columns.practicante'),
-
-                ViewColumn::make('telefono')
-                    ->label('WhatsApp')
-                    ->view('filament.tables.columns.whatsapp-button'),
-
-                ViewColumn::make('grupo')
-                    ->label('Grupo')
-                    ->view('filament.tables.columns.grupo-badge'),
-
-                TextColumn::make('total_proyectos')
-                    ->label('Proyectos')
-                    ->state(fn ($record) => $record->totalProyectos())
-                    ->description(fn ($record) => $record->totalProyectos() === 0
-
-                            ? null
-
-                            : $record->proyectosComoResponsable().'R · '
-                                .$record->proyectosComoMiembro().'M'
-                    )
-                    ->badge()
-                    ->color('success'),
-
-                TextColumn::make('perfil')
-                    ->label('Perfil')
-                    ->state(fn ($record) => $record->porcentajePerfil().'%')
-                    ->badge()
-                    ->color(fn ($record) => match (true) {
-                        $record->porcentajePerfil() >= 80 => 'success',
-                        $record->porcentajePerfil() >= 50 => 'warning',
-                        default => 'danger',
-                    })
-                    ->tooltip(function ($record) {
-                        $faltantes = $record->camposPerfilPendientes();
-                        if (empty($faltantes)) {
-                            return '✓ Perfil completo';
-                        }
-
-                        return "Falta completar:\n\n• ".implode("\n• ", $faltantes);
-                    }),
-
-                TextColumn::make('created_at')
-                    ->label('Creado')
-                    ->since()
-                    ->tooltip(
-                        fn ($record) => $record->created_at->format('d/m/Y H:i')
-                    ),
-
-            ])
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['grupo', 'roles']))
+            ->defaultSort('name')
+            ->columns(self::columnas('Usuario'))
             ->filters([
 
                 SelectFilter::make('grupo')
@@ -141,5 +92,56 @@ class UsersTable
                     ->visible(fn (ListUsers $livewire) => $livewire->activeTab === 'pendientes'),
             ]);
 
+    }
+
+    /**
+     * Las comparte «Compañeros», que enseña lo mismo sin los botones.
+     */
+    public static function columnas(string $persona): array
+    {
+        return [
+            ViewColumn::make('name')
+                ->label($persona)
+                ->view('filament.tables.columns.practicante')
+                ->searchable(['name', 'email'])
+                ->sortable(),
+
+            ViewColumn::make('telefono')
+                ->label('WhatsApp')
+                ->view('filament.tables.columns.whatsapp-button'),
+
+            ViewColumn::make('grupo')
+                ->label('Grupo')
+                ->view('filament.tables.columns.grupo-badge'),
+
+            TextColumn::make('total_proyectos')
+                ->label('Proyectos')
+                ->state(fn (User $record) => $record->totalProyectos())
+                ->description(fn (User $record) => $record->proyectosComoResponsable()
+                    ? "{$record->proyectosComoResponsable()} a su cargo"
+                    : null)
+                ->badge()
+                ->color('success'),
+
+            TextColumn::make('perfil')
+                ->label('Perfil')
+                ->state(fn (User $record) => $record->porcentajePerfil())
+                ->suffix('%')
+                ->badge()
+                ->color(fn (int $state) => match (true) {
+                    $state >= 80 => 'success',
+                    $state >= 50 => 'warning',
+                    default => 'danger',
+                })
+                ->tooltip(fn (User $record) => ($faltantes = $record->camposPerfilPendientes())
+                    ? 'Falta: '.implode(', ', $faltantes)
+                    : 'Perfil completo'),
+
+            TextColumn::make('created_at')
+                ->label('Se registró')
+                ->since()
+                ->sortable()
+                ->tooltip(fn (User $record) => $record->created_at->format('d/m/Y H:i')),
+        ];
     }
 }

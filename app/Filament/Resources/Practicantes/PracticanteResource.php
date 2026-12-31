@@ -2,68 +2,51 @@
 
 namespace App\Filament\Resources\Practicantes;
 
-use App\Filament\Resources\Practicantes\Pages\CreatePracticante;
-use App\Filament\Resources\Practicantes\Pages\EditPracticante;
 use App\Filament\Resources\Practicantes\Pages\ListPracticantes;
 use App\Filament\Resources\Practicantes\Pages\ViewPracticante;
-use App\Filament\Resources\Practicantes\Schemas\PracticanteInfolist;
 use App\Filament\Resources\Practicantes\Tables\PracticantesTable;
-use App\Filament\Resources\Users\Schemas\UserForm;
 use App\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * «Compañeros»: lo que un practicante ve de los demás de su grupo, sin poder cambiarlo.
+ * El administrador tiene a todos en «Usuarios».
+ */
 class PracticanteResource extends Resource
 {
     protected static ?string $model = User::class;
 
-    public static function getNavigationLabel(): string
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Organización';
+
+    protected static ?string $navigationLabel = 'Compañeros';
+
+    protected static ?string $modelLabel = 'Compañero';
+
+    protected static ?string $pluralModelLabel = 'Compañeros';
+
+    protected static ?string $recordTitleAttribute = 'name';
+
+    public static function shouldRegisterNavigation(): bool
     {
-        return auth()->user()?->hasRole('admin')
-            ? 'Practicantes'
-            : 'Compañeros';
+        return ! Auth::user()?->hasRole('admin');
     }
 
-    public static function getModelLabel(): string
+    /** Si no, cada persona saldría dos veces en el buscador del administrador. */
+    public static function canGloballySearch(): bool
     {
-        return auth()->user()?->hasRole('admin')
-            ? 'Practicante'
-            : 'Compañero';
-    }
-
-    public static function getPluralModelLabel(): string
-    {
-        return auth()->user()?->hasRole('admin')
-            ? 'Practicantes'
-            : 'Compañeros';
+        return ! Auth::user()?->hasRole('admin') && parent::canGloballySearch();
     }
 
     public static function canCreate(): bool
     {
-        return auth()->user()?->hasRole('admin');
-    }
-
-    protected static string|BackedEnum|null $navigationIcon =
-        Heroicon::OutlinedAcademicCap;
-
-    protected static string|\UnitEnum|null $navigationGroup =
-        'Organización';
-
-    protected static ?string $recordTitleAttribute = 'name';
-
-    public static function form(Schema $schema): Schema
-    {
-        return UserForm::configure($schema);
-    }
-
-    public static function infolist(Schema $schema): Schema
-    {
-        return PracticanteInfolist::configure($schema);
+        return false;
     }
 
     public static function table(Table $table): Table
@@ -71,41 +54,23 @@ class PracticanteResource extends Resource
         return PracticantesTable::configure($table);
     }
 
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
-    }
-
     public static function getPages(): array
     {
         return [
             'index' => ListPracticantes::route('/'),
-            'create' => CreatePracticante::route('/create'),
             'view' => ViewPracticante::route('/{record}'),
-            'edit' => EditPracticante::route('/{record}/edit'),
         ];
     }
 
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()
-            ->role('practicante')
-            ->whereNotNull('aprobado_at');
+        $user = Auth::user();
 
-        // El administrador ve a todos
-        if (Auth::user()?->hasRole('admin')) {
-            return $query;
-        }
-
-        // Si el practicante todavía no pertenece a un grupo,
-        // no mostramos ningún compañero.
-        if (blank(Auth::user()->grupo_id)) {
-            return $query->whereRaw('1 = 0');
-        }
-
-        return $query
-            ->where('grupo_id', Auth::user()->grupo_id);
+        return parent::getEloquentQuery()
+            ->practicantes()
+            // Quien todavía no tiene grupo no tiene compañeros.
+            ->unless($user?->hasRole('admin'), fn (Builder $query) => $query
+                ->whereNotNull('grupo_id')
+                ->where('grupo_id', $user?->grupo_id));
     }
 }

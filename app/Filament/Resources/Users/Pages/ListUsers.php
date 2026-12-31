@@ -16,9 +16,7 @@ class ListUsers extends ListRecords
     {
         return [
             'practicantes' => Tab::make('Practicantes')
-                ->modifyQueryUsing(fn (Builder $query) => $query
-                    ->role('practicante')
-                    ->whereNotNull('aprobado_at')),
+                ->modifyQueryUsing(fn (Builder $query) => $query->practicantes()),
 
             'pendientes' => Tab::make('Por aprobar')
                 ->badge(UserResource::getNavigationBadge())

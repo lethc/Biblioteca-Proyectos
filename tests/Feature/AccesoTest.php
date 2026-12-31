@@ -1,7 +1,6 @@
 <?php
 
 use App\Filament\Pages\Auth\Login;
-use App\Filament\Resources\Practicantes\Pages\EditPracticante;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Widgets\CuentasPorAprobar;
@@ -197,9 +196,10 @@ test('un practicante no puede editar ni borrar a un compañero', function () {
     $this->actingAs($ana);
 
     $this->get("/admin/practicantes/{$luis->id}")->assertOk();
-    $this->get("/admin/practicantes/{$luis->id}/edit")->assertForbidden();
-    Livewire::test(EditPracticante::class, ['record' => $luis->id])->assertForbidden();
-    $this->get('/admin/practicantes/create')->assertForbidden();
+    // Editar y crear cuentas solo existe en «Usuarios», que es del administrador.
+    $this->get("/admin/practicantes/{$luis->id}/edit")->assertNotFound();
+    $this->get('/admin/practicantes/create')->assertNotFound();
+    Livewire::test(EditUser::class, ['record' => $luis->id])->assertForbidden();
 });
 
 test('un practicante no entra en la gestión de usuarios ni de grupos', function () {
@@ -222,10 +222,13 @@ test('el administrador abre todas las pantallas de cuentas', function () {
 
     foreach ([
         '/admin/users', '/admin/users/create', "/admin/users/{$luis->id}", "/admin/users/{$luis->id}/edit",
-        '/admin/grupos', "/admin/grupos/{$grupo->id}/edit", '/admin/practicantes', "/admin/practicantes/{$luis->id}",
+        '/admin/grupos', "/admin/grupos/{$grupo->id}/edit",
     ] as $url) {
         $this->get($url)->assertOk();
     }
+
+    $this->get('/admin/practicantes')->assertRedirect('/admin/users');
+    $this->get("/admin/practicantes/{$luis->id}")->assertRedirect("/admin/users/{$luis->id}");
 });
 
 test('la migración aprueba las cuentas existentes y cifra las contraseñas en claro', function () {

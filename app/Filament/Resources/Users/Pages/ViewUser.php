@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Pages;
 
+use App\Filament\Actions\AprobarCuentaAction;
 use App\Filament\Resources\Users\UserResource;
 use App\Support\FilamentUrl;
 use Filament\Actions\Action;
@@ -12,8 +13,7 @@ class ViewUser extends ViewRecord
 {
     protected static string $resource = UserResource::class;
 
-    protected string $view =
-        'filament.resources.users.pages.view-user';
+    protected string $view = 'filament.pages.perfil';
 
     protected function getHeaderActions(): array
     {
@@ -25,6 +25,8 @@ class ViewUser extends ViewRecord
                 ->url(
                     FilamentUrl::volver(UserResource::getUrl('index'))
                 ),
+            AprobarCuentaAction::make()
+                ->color('primary'),
             EditAction::make(),
         ];
     }

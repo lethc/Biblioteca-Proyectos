@@ -17,7 +17,7 @@ class UserForm
 
             ->components([
 
-                Section::make('Información personal del Practicante')
+                Section::make('Datos de la cuenta')
 
                     ->schema([
 
@@ -55,7 +55,7 @@ class UserForm
 
                     ->columns(2),
 
-                Section::make('Seguridad')
+                Section::make('Contraseña')
                     ->schema([
                         TextInput::make('password')
                             ->prefixIcon('heroicon-o-lock-closed')

@@ -3,16 +3,26 @@
 namespace App\Filament\Resources\Practicantes\Pages;
 
 use App\Filament\Resources\Practicantes\PracticanteResource;
+use App\Filament\Resources\Users\UserResource;
 use App\Support\FilamentUrl;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ViewRecord;
+use Illuminate\Support\Facades\Auth;
 
 class ViewPracticante extends ViewRecord
 {
     protected static string $resource = PracticanteResource::class;
 
-    protected string $view =
-        'filament.resources.practicantes.pages.view-practicante';
+    protected string $view = 'filament.pages.perfil';
+
+    public function mount(int|string $record): void
+    {
+        parent::mount($record);
+
+        if (Auth::user()->hasRole('admin')) {
+            $this->redirect(UserResource::getUrl('view', ['record' => $this->record]));
+        }
+    }
 
     protected function getHeaderActions(): array
     {

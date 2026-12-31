@@ -15,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
 class UserResource extends Resource
@@ -22,7 +23,7 @@ class UserResource extends Resource
     protected static ?string $model = User::class;
 
     protected static string|BackedEnum|null $navigationIcon =
-        Heroicon::OutlinedAcademicCap;
+        Heroicon::OutlinedUsers;
 
     protected static string|\UnitEnum|null $navigationGroup =
         'Organización';
@@ -46,6 +47,16 @@ class UserResource extends Resource
     public static function canAccess(): bool
     {
         return Auth::user()?->hasRole('admin') ?? false;
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'email'];
+    }
+
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        return ['Correo' => $record->email];
     }
 
     /**
