@@ -71,6 +71,8 @@ class Seguimiento extends Page implements HasTable
         $esAdmin = Auth::user()->hasRole('admin');
 
         return $table
+            ->modelLabel('tarea')
+            ->pluralModelLabel('tareas')
             ->query(
                 RoadmapItem::query()
                     ->visiblesPara(Auth::user())

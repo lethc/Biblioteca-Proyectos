@@ -54,7 +54,7 @@ class MisEstadisticas extends StatsOverviewWidget
                 $misTareas
             )
 
-                ->description('Roadmap total')
+                ->description('Tareas asignadas')
 
                 ->color('warning')
 

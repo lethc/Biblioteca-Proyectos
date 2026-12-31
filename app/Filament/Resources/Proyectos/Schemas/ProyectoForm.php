@@ -161,7 +161,7 @@ class ProyectoForm
                             ])
                                 ->schema([
 
-                                    Section::make('Arquitectura y Datos')
+                                    Section::make('Arquitectura y datos')
                                         ->schema([
 
                                             TextInput::make('arquitectura_url')
@@ -190,7 +190,7 @@ class ProyectoForm
 
                                         ]),
 
-                                    Section::make('Database')
+                                    Section::make('Base de datos')
                                         ->schema([
 
                                             TextInput::make('database_modelo_url')
@@ -434,12 +434,6 @@ class ProyectoForm
 
                                     Section::make('Multimedia')
                                         ->schema([
-
-                                            // FileUpload::make('imagen_promocional')
-                                            //     ->label('Banner Promocional')
-                                            //     ->image()
-                                            //     ->disk('archivos')
-                                            //     ->directory('proyectos/promocion'),
 
                                             TextInput::make('video_url')
                                                 ->label('Video promocional')

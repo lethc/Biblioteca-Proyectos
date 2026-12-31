@@ -297,7 +297,7 @@ class ProyectoEditForm
 
                             ]),
 
-                        Tab::make('Database')
+                        Tab::make('Base de datos')
 
                             ->schema([
 
@@ -306,7 +306,7 @@ class ProyectoEditForm
                                 ])
                                     ->schema([
 
-                                        Section::make('Base de Datos')
+                                        Section::make('Base de datos')
                                             ->schema([
                                                 TextInput::make('database_modelo_url')
                                                     ->label('Modelo Entidad Relación')
@@ -554,9 +554,6 @@ class ProyectoEditForm
                                             ->required(),
                                     ])
                                     ->reorderable()
-                                    // ->collapsible()
-                                    // ->itemLabel(fn (array $state): ?string => 'Imagen #'.(($state['orden'] ?? 0) + 1)
-                                    // )
                                     ->addActionLabel('📷 Agregar imagen'),
 
                             ]),
@@ -608,36 +605,6 @@ class ProyectoEditForm
                                             }),
 
                                     ]),
-                                // Section::make('Roadmap Interno')
-                                //     ->description(
-                                //         'Gestiona tareas, responsables, progreso y fechas desde la vista avanzada.'
-                                //     )
-                                //     ->schema([
-                                //         Placeholder::make('roadmap_manager')
-                                //             ->hiddenLabel()
-                                //             ->content(function ($record) {
-                                //                 return new HtmlString(
-                                //                     '
-                                //                     <a
-                                //                         href="/admin/proyectos/'.$record->id.'/roadmap"
-                                //                         style="
-                                //                             display:inline-flex;
-                                //                             align-items:center;
-                                //                             gap:10px;
-                                //                             padding:12px 20px;
-                                //                             background:#0891b2;
-                                //                             color:white;
-                                //                             border-radius:10px;
-                                //                             text-decoration:none;
-                                //                             font-weight:600;
-                                //                         "
-                                //                     >
-                                //                         🗂 Administrar Roadmap
-                                //                     </a>
-                                //                     '
-                                //                 );
-                                //             }),
-                                //     ]),
                             ]),
                     ])
                     ->columnSpanFull(),

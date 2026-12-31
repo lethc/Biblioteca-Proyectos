@@ -8,7 +8,7 @@
         </h2>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
 
-            Tarea del roadmap del proyecto
+            Tarea de la hoja de ruta del proyecto
 
         </p>
 

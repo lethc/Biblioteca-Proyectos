@@ -22,7 +22,7 @@
         <button wire:click="$set('tab','database')"
             class="px-4 py-2 rounded-lg border
 {{ $tab === 'database' ? 'bg-primary-600 text-white' : 'border-gray-700' }}">
-            🗄️ Database
+            🗄️ Base de datos
         </button>
 
         <button wire:click="$set('tab','infraestructura')"

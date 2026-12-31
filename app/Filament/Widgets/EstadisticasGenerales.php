@@ -20,7 +20,7 @@ class EstadisticasGenerales extends StatsOverviewWidget
 
                 'Practicantes',
 
-                User::count()
+                User::role('practicante')->count()
 
             )
 
@@ -46,7 +46,7 @@ class EstadisticasGenerales extends StatsOverviewWidget
 
             Stat::make(
 
-                'Roadmaps',
+                'Tareas',
 
                 RoadmapItem::count()
 
@@ -66,7 +66,7 @@ class EstadisticasGenerales extends StatsOverviewWidget
 
             )
 
-                ->description('Equipos organizacionales')
+                ->description('Equipos de trabajo')
 
                 ->color('primary')
 

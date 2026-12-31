@@ -27,6 +27,8 @@ class TareasPendientes extends TableWidget
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel('tarea')
+            ->pluralModelLabel('tareas')
             ->query(
                 fn (): Builder => RoadmapItem::query()
                     ->abiertas()

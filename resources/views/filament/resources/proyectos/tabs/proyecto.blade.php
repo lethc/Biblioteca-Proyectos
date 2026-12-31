@@ -35,14 +35,11 @@
         }'>
 
         <div class="space-y-6">
-            {{-- <div class="grid gap-6 lg:grid-cols-3"> --}}
             <div class="grid gap-6 lg:grid-cols-3 items-stretch">
 
                 {{-- OBJETIVO --}}
-                {{-- <div class="lg:col-span-2"> --}}
                 <div class="lg:col-span-2 h-full">
 
-                    {{-- <x-filament::section> --}}
                     <x-filament::section class=" h-full flex flex-col ">
 
                         <x-slot name="heading">
@@ -549,7 +546,7 @@
                                 @if ($this->record->databaseTecnologias->count())
                                     <div>
                                         <div class="text-xs text-gray-400 mb-2">
-                                            🗄️ Database
+                                            🗄️ Base de datos
                                         </div>
                                         <div class="flex flex-wrap gap-2">
                                             @foreach ($this->record->databaseTecnologias as $tecnologia)
@@ -579,7 +576,7 @@
                         {{--
                         <div>
                             <div class="text-sm text-gray-500">
-                                Roadmap
+                                Hoja de ruta
                             </div>
 
                             <div class="text-1xl">
@@ -597,6 +594,5 @@
 
         </div>
 
-        {{-- <div class="absolute top-5 left-5 text-white z-50" x-text="images[currentImage]"></div> --}}
 
 @endif

@@ -43,6 +43,8 @@ class RoadmapProyecto extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel('tarea')
+            ->pluralModelLabel('tareas')
             ->query(
                 RoadmapItem::query()
                     ->where('proyecto_id', $this->record->id)
