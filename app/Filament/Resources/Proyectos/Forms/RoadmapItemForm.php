@@ -52,30 +52,34 @@ class RoadmapItemForm
 
             Section::make('Previsión')
                 ->schema([
-                    Grid::make(3)
-                        ->schema([
-                            Select::make('prioridad')
-                                ->required()
-                                ->options([
-                                    'baja' => 'Baja',
-                                    'media' => 'Media',
-                                    'alta' => 'Alta',
-                                ])
-                                ->default('media'),
-
-                            DatePicker::make('fecha_inicio')
-                                ->label('Inicio previsto'),
-
-                            DatePicker::make('fecha_fin')
-                                ->label('Entrega prevista')
-                                ->afterOrEqual('fecha_inicio'),
-                        ]),
+                    Grid::make(3)->schema(self::prevision()),
                 ]),
 
             Section::make('Seguimiento')
                 ->schema([
                     Grid::make(2)->schema(self::seguimiento()),
                 ]),
+        ];
+    }
+
+    public static function prevision(): array
+    {
+        return [
+            Select::make('prioridad')
+                ->required()
+                ->options([
+                    'baja' => 'Baja',
+                    'media' => 'Media',
+                    'alta' => 'Alta',
+                ])
+                ->default('media'),
+
+            DatePicker::make('fecha_inicio')
+                ->label('Inicio previsto'),
+
+            DatePicker::make('fecha_fin')
+                ->label('Entrega prevista')
+                ->afterOrEqual('fecha_inicio'),
         ];
     }
 
