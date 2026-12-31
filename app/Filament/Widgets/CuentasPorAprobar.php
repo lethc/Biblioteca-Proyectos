@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Actions\AprobarCuentaAction;
 use App\Models\User;
+use App\Support\ListaVacia;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -24,7 +25,7 @@ class CuentasPorAprobar extends TableWidget
 
     public function table(Table $table): Table
     {
-        return $table
+        return ListaVacia::en($table
             ->modelLabel('cuenta')
             ->pluralModelLabel('cuentas')
             ->query(fn (): Builder => User::query()->pendientes()->oldest())
@@ -42,7 +43,9 @@ class CuentasPorAprobar extends TableWidget
                     ->since(),
             ])
             ->recordActions([AprobarCuentaAction::make()])
-            ->toolbarActions([AprobarCuentaAction::varias()])
-            ->emptyStateHeading('No queda ninguna cuenta por aprobar');
+            ->toolbarActions([AprobarCuentaAction::varias()]),
+            icono: 'heroicon-o-check-circle',
+            titulo: 'No queda ninguna cuenta por aprobar',
+        );
     }
 }

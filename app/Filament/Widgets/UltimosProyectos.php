@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\Proyecto;
+use App\Support\ListaVacia;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -22,7 +23,7 @@ class UltimosProyectos extends TableWidget
 
     public function table(Table $table): Table
     {
-        return $table
+        return ListaVacia::en($table
             ->query(fn (): Builder => Proyecto::query()->with('usuario')->latest()->latest('id')->limit(5))
             ->heading('Últimos proyectos')
             ->paginated(false)
@@ -46,7 +47,9 @@ class UltimosProyectos extends TableWidget
                     ->label('Ver todos')
                     ->link()
                     ->url(ProyectoResource::getUrl('index')),
-            ])
-            ->emptyStateHeading('Todavía no hay proyectos');
+            ]),
+            icono: 'heroicon-o-folder',
+            titulo: 'Todavía no hay proyectos',
+        );
     }
 }

@@ -11,6 +11,7 @@ use App\Filament\Widgets\TiempoPorPersona;
 use App\Models\Grupo;
 use App\Models\RoadmapItem;
 use App\Models\User;
+use App\Support\ListaVacia;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -76,7 +77,7 @@ class Seguimiento extends Page implements HasTable
     {
         $esAdmin = Auth::user()->hasRole('admin');
 
-        return $table
+        return ListaVacia::en($table
             ->modelLabel('tarea')
             ->pluralModelLabel('tareas')
             ->query(
@@ -161,8 +162,12 @@ class Seguimiento extends Page implements HasTable
                     )),
             ])
             ->recordAction('view')
-            ->recordActions([VerTareaAction::make()])
-            ->emptyStateHeading('No hay tareas con estos filtros');
+            ->recordActions([VerTareaAction::make()]),
+            icono: 'heroicon-o-clipboard-document-check',
+            titulo: 'Todavía no hay tareas',
+            descripcion: 'Aquí saldrá en qué está cada uno, con sus fechas.',
+            hayAlgo: fn () => RoadmapItem::visiblesPara(Auth::user())->exists(),
+        );
     }
 
     private static function dias(?int $dias): ?string

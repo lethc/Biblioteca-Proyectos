@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Enums\Estado;
 use App\Models\RoadmapItem;
 use App\Models\User;
+use App\Support\ListaVacia;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -24,7 +25,7 @@ class TiempoPorPersona extends TableWidget
     {
         $esAdmin = Auth::user()->hasRole('admin');
 
-        return $table
+        return ListaVacia::en($table
             ->query(
                 fn (): Builder => User::query()
                     ->when(
@@ -84,8 +85,10 @@ class TiempoPorPersona extends TableWidget
                 SelectFilter::make('grupo')
                     ->relationship('grupo', 'nombre')
                     ->visible($esAdmin),
-            ])
-            ->emptyStateHeading('Todavía no hay practicantes');
+            ]),
+            icono: 'heroicon-o-clock',
+            titulo: 'Todavía no hay practicantes',
+        );
     }
 
     private static function diferencia(array $tiempos): ?string

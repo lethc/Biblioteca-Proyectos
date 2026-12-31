@@ -8,6 +8,7 @@ use App\Filament\Columns\EntregaColumn;
 use App\Filament\Resources\Proyectos\Forms\RoadmapItemForm;
 use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\RoadmapItem;
+use App\Support\ListaVacia;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -42,7 +43,7 @@ class RoadmapProyecto extends Page implements HasTable
 
     public function table(Table $table): Table
     {
-        return $table
+        return ListaVacia::en($table
             ->modelLabel('tarea')
             ->pluralModelLabel('tareas')
             ->query(
@@ -147,7 +148,6 @@ class RoadmapProyecto extends Page implements HasTable
                     ->label('Responsable')
                     ->options(fn () => $this->record->equipo()->pluck('name', 'id')),
             ])
-            ->emptyStateHeading('Todavía no hay tareas')
             ->recordAction('view')
             ->recordActions([
                 VerTareaAction::make()
@@ -162,7 +162,11 @@ class RoadmapProyecto extends Page implements HasTable
                 DeleteAction::make()
                     ->iconButton()
                     ->tooltip('Borrar'),
-            ]);
+            ]),
+            icono: 'heroicon-o-map',
+            titulo: 'Todavía no hay tareas',
+            descripcion: 'Con sus fechas se dibuja el Gantt y se ve el avance del proyecto.',
+        );
     }
 
     protected function getHeaderActions(): array

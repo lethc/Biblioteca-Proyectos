@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\RelationManagers;
 
 use App\Filament\Resources\Proyectos\ProyectoResource;
+use App\Support\ListaVacia;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -20,7 +21,7 @@ class ProyectosRelationManager extends RelationManager
 
     public function table(Table $table): Table
     {
-        return $table
+        return ListaVacia::en($table
 
             ->columns([
 
@@ -62,6 +63,9 @@ class ProyectosRelationManager extends RelationManager
 
                 DeleteAction::make(),
 
-            ]);
+            ]),
+            icono: 'heroicon-o-folder',
+            titulo: 'Todavía no tiene proyectos',
+        );
     }
 }

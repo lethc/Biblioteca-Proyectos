@@ -6,6 +6,7 @@ use App\Filament\Actions\VerTareaAction;
 use App\Filament\Columns\EntregaColumn;
 use App\Filament\Pages\Seguimiento;
 use App\Models\RoadmapItem;
+use App\Support\ListaVacia;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -27,7 +28,7 @@ class TareasPendientes extends TableWidget
 
     public function table(Table $table): Table
     {
-        return $table
+        return ListaVacia::en($table
             ->modelLabel('tarea')
             ->pluralModelLabel('tareas')
             ->query(
@@ -62,7 +63,9 @@ class TareasPendientes extends TableWidget
                     ->label('Ver el seguimiento')
                     ->link()
                     ->url(Seguimiento::getUrl()),
-            ])
-            ->emptyStateHeading('No hay tareas pendientes');
+            ]),
+            icono: 'heroicon-o-check-circle',
+            titulo: 'No hay tareas pendientes',
+        );
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Grupos\Tables;
 
+use App\Support\ListaVacia;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ColorColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -11,7 +12,7 @@ class GruposTable
 {
     public static function configure(Table $table): Table
     {
-        return $table
+        return ListaVacia::en($table
             ->defaultSort('nombre')
             ->columns([
                 TextColumn::make('nombre')
@@ -35,6 +36,10 @@ class GruposTable
             ])
             ->recordActions([
                 EditAction::make(),
-            ]);
+            ]),
+            icono: 'heroicon-o-user-group',
+            titulo: 'Todavía no hay grupos',
+            descripcion: 'Crea el primero y elige quién trabaja en él.',
+        );
     }
 }

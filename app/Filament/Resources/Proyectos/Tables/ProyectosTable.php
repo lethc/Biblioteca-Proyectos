@@ -7,6 +7,7 @@ use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\Grupo;
 use App\Models\Proyecto;
 use App\Models\Tecnologia;
+use App\Support\ListaVacia;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -18,7 +19,6 @@ use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 
 class ProyectosTable
 {
@@ -26,7 +26,7 @@ class ProyectosTable
     {
         $enGaleria = $table->getLivewire()->enGaleria();
 
-        return $table
+        return ListaVacia::en($table
             ->modifyQueryUsing(fn (Builder $query) => $query
                 ->with(['categoria', 'usuario', 'miembros'])
                 ->when($enGaleria, fn (Builder $query) => $query
@@ -119,12 +119,6 @@ class ProyectosTable
             ], layout: FiltersLayout::AboveContent)
             ->filtersFormColumns(['default' => 2, 'xl' => 4])
             ->deferFilters(false)
-            ->emptyStateHeading(fn () => self::participaEnAlguno()
-                ? 'No hay proyectos que mostrar'
-                : 'Todavía no participas en ningún proyecto')
-            ->emptyStateDescription(fn () => self::participaEnAlguno()
-                ? 'Prueba a quitar algún filtro o a mirar en «Todos los proyectos».'
-                : 'Crea el tuyo, o mira los de los demás en «Todos los proyectos».')
             ->recordUrl(
                 fn ($record) => ProyectoResource::getUrl(
                     'vista',
@@ -147,7 +141,15 @@ class ProyectosTable
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
-            ]);
+            ]),
+            icono: 'heroicon-o-folder',
+            titulo: fn () => $table->getLivewire()->activeTab === 'mios'
+                ? 'Todavía no participas en ningún proyecto'
+                : 'Todavía no hay proyectos',
+            descripcion: fn () => $table->getLivewire()->activeTab === 'mios'
+                ? 'Crea el tuyo, o mira los de los demás en «Todos los proyectos».'
+                : 'Crea el primero: basta con el nombre.',
+        );
     }
 
     /**
@@ -176,10 +178,5 @@ class ProyectosTable
                     ->sortable(),
             ]),
         ];
-    }
-
-    private static function participaEnAlguno(): bool
-    {
-        return Auth::user()->hasRole('admin') || Proyecto::dondeParticipa(Auth::user())->exists();
     }
 }

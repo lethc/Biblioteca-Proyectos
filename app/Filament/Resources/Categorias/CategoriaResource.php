@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Categorias;
 
 use App\Filament\Resources\Categorias\Pages\ManageCategorias;
 use App\Models\Categoria;
+use App\Support\ListaVacia;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -54,7 +55,7 @@ class CategoriaResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table
+        return ListaVacia::en($table
             ->defaultSort('nombre')
             ->columns([
                 TextColumn::make('nombre')
@@ -83,9 +84,11 @@ class CategoriaResource extends Resource
                     ->modalHeading(fn (Categoria $record) => "¿Eliminar «{$record->nombre}»?")
                     ->modalDescription('Los proyectos no se borran: se quedan sin categoría.')
                     ->modalSubmitActionLabel('Eliminar'),
-            ])
-            ->emptyStateHeading('Todavía no hay categorías')
-            ->emptyStateDescription('Crea la primera para poder clasificar los proyectos.');
+            ]),
+            icono: 'heroicon-o-tag',
+            titulo: 'Todavía no hay categorías',
+            descripcion: 'Crea la primera para poder clasificar los proyectos.',
+        );
     }
 
     public static function getPages(): array

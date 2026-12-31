@@ -7,6 +7,7 @@ use App\Filament\Actions\CompletarTareaAction;
 use App\Filament\Actions\VerTareaAction;
 use App\Filament\Columns\EntregaColumn;
 use App\Models\RoadmapItem;
+use App\Support\ListaVacia;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -17,7 +18,7 @@ class MisTareas extends TableWidget
 {
     public function table(Table $table): Table
     {
-        return $table
+        return ListaVacia::en($table
             ->modelLabel('tarea')
             ->pluralModelLabel('tareas')
             ->query(RoadmapItem::query()->with('proyecto')->where('responsable_id', Auth::id()))
@@ -51,9 +52,11 @@ class MisTareas extends TableWidget
                 VerTareaAction::make(),
                 ActualizarTareaAction::make(),
                 CompletarTareaAction::make(),
-            ])
-            ->emptyStateHeading('No tienes tareas')
-            ->emptyStateDescription('Aquí saldrán las que crees o te asignen, primero las más urgentes.');
+            ]),
+            icono: 'heroicon-o-clipboard-document-check',
+            titulo: 'No tienes tareas',
+            descripcion: 'Aquí saldrán las que crees o te asignen, primero las más urgentes.',
+        );
     }
 
     protected int|string|array $columnSpan = 'full';

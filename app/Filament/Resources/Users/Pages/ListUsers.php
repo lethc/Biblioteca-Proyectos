@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;
+use App\Support\ListaVacia;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -31,10 +32,12 @@ class ListUsers extends ListRecords
 
     public function table(Table $table): Table
     {
-        return parent::table($table)
-            ->emptyStateHeading(fn () => $this->activeTab === 'pendientes' && blank($this->getTableSearch())
+        return ListaVacia::en(parent::table($table),
+            icono: 'heroicon-o-users',
+            titulo: fn () => $this->activeTab === 'pendientes'
                 ? 'No queda ninguna cuenta por aprobar'
-                : 'No hay nadie que mostrar');
+                : 'Todavía no hay nadie',
+        );
     }
 
     protected function getHeaderActions(): array
