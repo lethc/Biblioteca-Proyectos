@@ -4,23 +4,32 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 
-test('security settings page can be rendered', function () {
+test('el menú del panel lleva a cambiar la contraseña', function () {
     $user = User::factory()->create();
+    $user->forceFill(['aprobado_at' => now()])->save();
 
-    $response = $this->actingAs($user)
-        ->withSession(['auth.password_confirmed_at' => time()])
-        ->get(route('security.edit'));
+    $this->actingAs($user)
+        ->get(route('filament.admin.pages.dashboard'))
+        ->assertSee(route('security.edit'))
+        ->assertSee('Cambiar la contraseña');
 
-    $response->assertOk();
+    $this->get(route('security.edit'))->assertOk()->assertSee('Contraseña actual');
 });
 
-test('security settings page requires password confirmation when enabled', function () {
+test('cambiar la contraseña no cierra la sesión del panel', function () {
     $user = User::factory()->create();
+    $user->forceFill(['aprobado_at' => now()])->save();
 
-    $response = $this->actingAs($user)
-        ->get(route('security.edit'));
+    $this->actingAs($user)->get(route('filament.admin.pages.dashboard'))->assertOk();
 
-    $response->assertRedirect(route('password.confirm'));
+    Livewire::test('pages::settings.security')
+        ->set('current_password', 'password')
+        ->set('password', 'new-password')
+        ->set('password_confirmation', 'new-password')
+        ->call('updatePassword')
+        ->assertHasNoErrors();
+
+    $this->get(route('filament.admin.pages.dashboard'))->assertOk();
 });
 
 test('password can be updated', function () {

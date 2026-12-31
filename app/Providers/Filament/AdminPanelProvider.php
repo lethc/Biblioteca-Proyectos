@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Http\Middleware\RedirigirCuentaPendiente;
+use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -30,6 +31,12 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login(Login::class)
             ->registration()
+            ->userMenuItems([
+                Action::make('cambiarContrasena')
+                    ->label('Cambiar la contraseña')
+                    ->icon('heroicon-o-key')
+                    ->url(fn (): string => route('security.edit')),
+            ])
             ->brandName('DEVIOZ')
             ->brandLogo(asset('images/logo-devioz-light.webp'))
             ->darkModeBrandLogo(asset('images/logo-devioz.webp'))

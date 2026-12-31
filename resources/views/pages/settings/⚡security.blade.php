@@ -3,6 +3,7 @@
 use App\Concerns\PasswordValidationRules;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -34,6 +35,12 @@ new #[Title('Seguridad')] class extends Component {
         Auth::user()->update([
             'password' => $validated['password'],
         ]);
+
+        // El panel cierra las sesiones abiertas con la contraseña anterior: esta se conserva.
+        Session::put(
+            'password_hash_'.Auth::getDefaultDriver(),
+            Auth::guard()->hashPasswordForCookie(Auth::user()->getAuthPassword()),
+        );
 
         $this->reset('current_password', 'password', 'password_confirmation');
 
