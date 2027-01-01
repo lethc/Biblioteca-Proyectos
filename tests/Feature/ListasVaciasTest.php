@@ -2,10 +2,8 @@
 
 use App\Filament\Pages\Seguimiento;
 use App\Filament\Resources\Categorias\Pages\ManageCategorias;
-use App\Filament\Resources\Grupos\Pages\ListGrupos;
 use App\Filament\Resources\Proyectos\Pages\ListProyectos;
 use App\Models\Categoria;
-use App\Models\Grupo;
 use App\Models\Proyecto;
 use App\Models\RoadmapItem;
 use App\Models\User;
@@ -34,7 +32,6 @@ test('una lista sin nada lo dice, y una búsqueda sin resultados dice otra cosa'
         ->assertCanSeeTableRecords([$registro])
         ->assertDontSee('No hay resultados');
 })->with([
-    'grupos' => [ListGrupos::class, 'Todavía no hay grupos', fn () => Grupo::create(['nombre' => 'Web'])],
     'proyectos' => [ListProyectos::class, 'Todavía no hay proyectos', fn () => Proyecto::create(['user_id' => test()->ana->id, 'nombre' => 'Agenda'])],
 ]);
 

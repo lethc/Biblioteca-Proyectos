@@ -2310,3 +2310,70 @@
         }
     }
 }
+
+/* Grupos: la gente a un lado y sus proyectos al otro. */
+.grupos {
+    & section > header > .fi-link {
+        margin-bottom: .5rem;
+    }
+
+    & .dentro {
+        display: grid;
+        gap: 1rem 3rem;
+        padding-top: .75rem;
+
+        @variant lg {
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        }
+    }
+
+    & .miembro {
+        display: grid;
+        grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+        gap: .5rem .875rem;
+        align-items: center;
+        padding-block: .5rem;
+    }
+
+    & .dentro ul:not(:empty) + .fi-link {
+        margin-top: .5rem;
+    }
+
+    & .miembro h3 {
+        font-size: inherit;
+    }
+
+    & .trabajos {
+        display: grid;
+        align-content: start;
+        gap: .75rem;
+        padding-block: .5rem;
+
+        & h3 {
+            font-size: inherit;
+            font-weight: 400;
+        }
+    }
+
+    & .mal {
+        color: var(--danger-700);
+
+        @variant dark {
+            color: var(--danger-400);
+        }
+    }
+
+    & .sueltos {
+        padding-top: .5rem;
+    }
+
+    & .destinos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+
+        @variant max-lg {
+            grid-column: 2 / -1;
+        }
+    }
+}

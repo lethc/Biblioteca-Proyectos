@@ -1,3 +1,4 @@
+{{-- Crear o editar algo con pocos datos: las etiquetas a un lado y los botones al final. --}}
 <x-filament-panels::page>
     <form id="form" wire:submit="{{ $guardar }}" class="hoja-de-proyecto crear-proyecto">
         {{ $this->form }}
@@ -8,7 +9,7 @@
             @if ($guardar === 'create')
                 <x-filament::button color="gray" wire:click="createAnother">Crear y añadir otro</x-filament::button>
             @endif
-            <x-filament::button type="submit" form="form" :key-bindings="['mod+s']">{{ $guardar === 'create' ? 'Crear usuario' : 'Guardar cambios' }}</x-filament::button>
+            <x-filament::button type="submit" form="form" :key-bindings="['mod+s']">{{ $boton }}</x-filament::button>
         </div>
     </form>
 </x-filament-panels::page>

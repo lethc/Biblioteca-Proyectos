@@ -12,7 +12,7 @@ class EditUser extends EditRecord
 {
     protected static string $resource = UserResource::class;
 
-    protected string $view = 'filament.resources.users.pages.cuenta';
+    protected string $view = 'filament.pages.hoja-corta';
 
     protected function getHeaderActions(): array
     {
@@ -33,6 +33,7 @@ class EditUser extends EditRecord
     {
         return [
             'guardar' => 'save',
+            'boton' => 'Guardar cambios',
             'volver' => UserResource::getUrl('index'),
             'nota' => 'La biografía, los objetivos y las tecnologías los escribe cada uno en su perfil.',
         ];

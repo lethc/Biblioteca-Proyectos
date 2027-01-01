@@ -1,0 +1,96 @@
+<?php
+
+use App\Enums\Estado;
+use App\Filament\Resources\Grupos\GrupoResource;
+use App\Filament\Resources\Grupos\Pages\CreateGrupo;
+use App\Filament\Resources\Grupos\Pages\EditGrupo;
+use App\Filament\Resources\Grupos\Pages\ListGrupos;
+use App\Models\Grupo;
+use App\Models\Proyecto;
+use App\Models\RoadmapItem;
+use App\Models\User;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\Testing\TestAction;
+use Filament\Facades\Filament;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    Filament::setCurrentPanel('admin');
+    $this->web = Grupo::create(['nombre' => 'Web', 'descripcion' => 'Páginas y paneles', 'color' => '#0ea5e9']);
+    $this->movil = Grupo::create(['nombre' => 'Móvil', 'color' => '#a855f7']);
+    $this->ana = User::factory()->create(['name' => 'Ana', 'grupo_id' => $this->web->id]);
+    $this->luis = User::factory()->create(['name' => 'Luis', 'grupo_id' => $this->movil->id]);
+    $this->pablo = User::factory()->create(['name' => 'Pablo']);
+    $this->pendiente = User::factory()->pendiente()->create(['name' => 'Pendiente']);
+    $this->jefe = User::factory()->create(['name' => 'Jefe'])->syncRoles('admin');
+    $this->actingAs($this->jefe);
+});
+
+test('cada grupo enseña su gente, sus proyectos abiertos y quién no tiene grupo', function () {
+    $agenda = Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Agenda', 'estado' => Estado::EnProgreso, 'fecha_fin' => RoadmapItem::hoy()]);
+    // Es de los dos grupos: participa alguien de cada uno.
+    $agenda->miembros()->attach($this->luis);
+    Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Parado', 'estado' => Estado::Pausado])
+        ->roadmapItems()->create(['titulo' => 'Tarde', 'estado' => Estado::EnProgreso, 'fecha_fin' => now()->subWeek()]);
+    Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Terminado', 'estado' => Estado::Completado]);
+
+    Livewire::test(ListGrupos::class)
+        ->assertSeeInOrder(['Móvil', 'Luis', 'Agenda', 'Web', 'Páginas y paneles', 'Ana', 'Agenda', 'Se entrega el', 'Parado', 'En pausa. ', '1 tarea atrasada', 'Sin grupo', 'Pablo'])
+        ->assertDontSee(['Terminado', 'Pendiente', 'Todavía no hay grupos']);
+
+    Grupo::query()->delete();
+    Livewire::test(ListGrupos::class)->assertSee('Todavía no hay grupos');
+});
+
+test('se mueve a una persona sin salir de la lista', function () {
+    Livewire::test(ListGrupos::class)
+        ->call('mover', $this->pablo->id, $this->web->id)->assertNotified('Pablo está ahora en Web')->assertDontSee('Sin grupo')
+        ->call('mover', $this->ana->id, $this->movil->id)
+        ->call('mover', $this->luis->id)->assertNotified('Luis se ha quedado sin grupo')->assertSee('Sin grupo');
+
+    expect($this->pablo->refresh()->grupo_id)->toBe($this->web->id)
+        ->and($this->ana->refresh()->grupo_id)->toBe($this->movil->id)
+        ->and($this->luis->refresh()->grupo_id)->toBeNull();
+});
+
+test('no se mueve a quien no tiene acceso ni a un grupo que no existe', function () {
+    foreach ([[$this->pendiente->id, $this->web->id], [$this->jefe->id, $this->web->id], [$this->pablo->id, 999]] as $datos) {
+        Livewire::test(ListGrupos::class)->call('mover', ...$datos)->assertNotFound();
+    }
+    expect(User::whereNotNull('grupo_id')->count())->toBe(2);
+
+    $this->actingAs($this->ana);
+    Livewire::test(ListGrupos::class)->assertForbidden();
+});
+
+test('se añade a varias personas a la vez', function () {
+    $anadir = TestAction::make('anadir')->arguments(['grupo' => $this->web->id]);
+
+    Livewire::test(ListGrupos::class)->callAction($anadir, ['personas' => [$this->pendiente->id]])->assertHasFormErrors();
+    // Quien ya está en el grupo no sale en la lista.
+    Livewire::test(ListGrupos::class)->callAction($anadir, ['personas' => [$this->ana->id]])->assertHasFormErrors();
+    Livewire::test(ListGrupos::class)->callAction($anadir, ['personas' => [$this->pablo->id, $this->luis->id]])->assertHasNoFormErrors();
+
+    expect($this->web->usuarios()->orderBy('name')->pluck('name')->all())->toBe(['Ana', 'Luis', 'Pablo']);
+});
+
+test('un grupo nuevo estrena color y vuelve a la lista', function () {
+    Livewire::test(CreateGrupo::class)
+        ->assertSchemaStateSet(['color' => '#f59e0b'])
+        ->fillForm(['nombre' => 'Datos', 'color' => 'red; position: fixed'])->call('create')->assertHasFormErrors(['color'])
+        ->fillForm(['color' => '#22c55e'])->call('create')->assertHasNoFormErrors()
+        ->assertRedirect(GrupoResource::getUrl('index'));
+
+    expect(Grupo::firstWhere('nombre', 'Datos')->color)->toBe('#22c55e');
+});
+
+test('al borrar un grupo se dice quién se queda sin él', function () {
+    expect($this->web->avisoAlEliminar())->toStartWith('Ana se quedará sin grupo.');
+    $this->pablo->update(['grupo_id' => $this->web->id]);
+
+    Livewire::test(EditGrupo::class, ['record' => $this->web->id])
+        ->mountAction(DeleteAction::class)->assertMountedActionModalSee('Ana y Pablo se quedarán sin grupo.')
+        ->callMountedAction();
+
+    expect(Grupo::find($this->web->id))->toBeNull()->and($this->ana->refresh()->grupo_id)->toBeNull();
+});
