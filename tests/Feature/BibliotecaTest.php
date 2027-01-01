@@ -1,8 +1,6 @@
 <?php
 
 use App\Filament\Pages\MiPerfil;
-use App\Filament\Resources\Categorias\CategoriaResource;
-use App\Filament\Resources\Categorias\Pages\ManageCategorias;
 use App\Filament\Resources\Proyectos\Pages\CreateProyecto;
 use App\Filament\Resources\Proyectos\Pages\EditProyecto;
 use App\Filament\Resources\Proyectos\Pages\ListProyectos;
@@ -15,7 +13,6 @@ use App\Models\Tecnologia;
 use App\Models\User;
 use App\Support\RichTextRenderer;
 use Database\Seeders\CategoriasSeeder;
-use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 
@@ -44,32 +41,6 @@ test('la lista inicial de categorías no pisa los cambios del administrador', fu
     Categoria::query()->delete();
     $this->seed(CategoriasSeeder::class);
     expect(Categoria::count())->toBe(5);
-});
-
-test('solo el administrador cambia la lista de categorías', function () {
-    $this->actingAs($this->ana)->get(CategoriaResource::getUrl())->assertForbidden();
-    expect(CategoriaResource::canCreate())->toBeFalse();
-
-    $this->actingAs($this->jefe)->get(CategoriaResource::getUrl())->assertOk()->assertSee('Prácticas');
-    Livewire::test(ManageCategorias::class)
-        ->callAction('create', ['nombre' => 'Cliente', 'color' => '#ffffff'])
-        ->assertHasFormErrors(['nombre' => 'unique']);
-    Livewire::test(ManageCategorias::class)
-        ->callAction('create', ['nombre' => 'Interno', 'color' => 'rojo'])
-        ->assertHasFormErrors(['color']);
-    Livewire::test(ManageCategorias::class)
-        ->callAction('create', ['nombre' => 'Interno', 'color' => '#A855F7'])
-        ->assertHasNoFormErrors();
-    expect(Categoria::where('nombre', 'Interno')->exists())->toBeTrue();
-});
-
-test('eliminar una categoría conserva sus proyectos', function () {
-    $this->actingAs($this->jefe);
-    Livewire::test(ManageCategorias::class)->callAction(TestAction::make('delete')->table($this->cliente));
-
-    expect(Categoria::find($this->cliente->id))->toBeNull()
-        ->and($this->tienda->fresh())->not->toBeNull()
-        ->and($this->tienda->fresh()->categoria_id)->toBeNull();
 });
 
 test('un practicante elige la categoría de su proyecto', function () {

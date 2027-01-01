@@ -63,6 +63,12 @@ class ProyectoResource extends Resource
         return static::getUrl('vista', ['record' => $proyecto, 'tab' => 'roadmap']);
     }
 
+    /** La lista con los proyectos de una categoría o, sin decir cuál, los que no tienen. */
+    public static function deCategoria(?int $categoria): string
+    {
+        return static::getUrl('index', ['filters' => ['categoria' => ['values' => [$categoria ?? '__empty']]]]);
+    }
+
     public static function form(Schema $schema): Schema
     {
         return ProyectoForm::configure($schema);

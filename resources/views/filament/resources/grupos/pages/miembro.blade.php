@@ -18,7 +18,7 @@
         <div class="destinos">
             @foreach ($otros as $grupo)
                 <x-filament::button size="sm" color="gray" wire:click="mover({{ $persona->id }}, {{ $grupo->id }})">
-                    <span class="sr-only">Poner a {{ $persona->name }} en </span><x-color-de-grupo :grupo="$grupo" />{{ $grupo->nombre }}
+                    <span class="sr-only">Poner a {{ $persona->name }} en </span><x-muestra-de-color :color="$grupo->color" />{{ $grupo->nombre }}
                 </x-filament::button>
             @endforeach
         </div>
@@ -32,7 +32,7 @@
                 <x-filament::dropdown.list>
                     @foreach ($otros as $grupo)
                         <x-filament::dropdown.list.item x-on:click="close" wire:click="mover({{ $persona->id }}, {{ $grupo->id }})">
-                            <x-color-de-grupo :grupo="$grupo" />{{ $grupo->nombre }}
+                            <x-muestra-de-color :color="$grupo->color" />{{ $grupo->nombre }}
                         </x-filament::dropdown.list.item>
                     @endforeach
                 </x-filament::dropdown.list>

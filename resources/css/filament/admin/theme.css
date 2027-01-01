@@ -2299,6 +2299,13 @@
         }
     }
 
+    /* A dónde puede ir algo que aún no está colocado, a un clic. */
+    & .destinos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
     & .acciones {
         display: flex;
         align-items: center;
@@ -2368,12 +2375,86 @@
     }
 
     & .destinos {
-        display: flex;
-        flex-wrap: wrap;
-        gap: .5rem;
-
         @variant max-lg {
             grid-column: 2 / -1;
         }
+    }
+}
+
+/* Categorías: cada una con sus proyectos. */
+.categorias {
+    & section > header > .enlaces {
+        display: flex;
+        flex-shrink: 0;
+        gap: 1rem;
+        margin-bottom: .5rem;
+    }
+
+    & .proyecto {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .125rem 1rem;
+        align-items: center;
+        padding-block: .625rem;
+
+        & + .proyecto {
+            border-top: 1px solid var(--linea);
+        }
+
+        & > :last-child {
+            @variant max-lg {
+                grid-area: 1 / 2 / span 3;
+            }
+        }
+
+        @variant lg {
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, .7fr) minmax(0, 1fr) 2.25rem;
+            min-height: 3.25rem;
+        }
+
+        &.suelto {
+            @variant lg {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+            }
+
+            & .destinos {
+                @variant max-lg {
+                    grid-area: auto / 1 / auto / -1;
+                    margin-top: .375rem;
+                }
+
+                @variant lg {
+                    justify-content: end;
+                }
+            }
+        }
+    }
+
+    & .proyecto h3 {
+        font-size: inherit;
+        font-weight: 500;
+
+        & a {
+            color: var(--primary-600);
+
+            @variant dark {
+                color: var(--primary-400);
+            }
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+
+    & .lleva {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    & .nada,
+    & .ver-todos {
+        padding-top: .75rem;
     }
 }

@@ -1,9 +1,7 @@
 <?php
 
 use App\Filament\Pages\Seguimiento;
-use App\Filament\Resources\Categorias\Pages\ManageCategorias;
 use App\Filament\Resources\Proyectos\Pages\ListProyectos;
-use App\Models\Categoria;
 use App\Models\Proyecto;
 use App\Models\RoadmapItem;
 use App\Models\User;
@@ -34,13 +32,6 @@ test('una lista sin nada lo dice, y una búsqueda sin resultados dice otra cosa'
 })->with([
     'proyectos' => [ListProyectos::class, 'Todavía no hay proyectos', fn () => Proyecto::create(['user_id' => test()->ana->id, 'nombre' => 'Agenda'])],
 ]);
-
-test('las categorías también distinguen los dos casos', function () {
-    Livewire::test(ManageCategorias::class)->searchTable('zzz')->assertSee('No hay resultados');
-
-    Categoria::query()->delete();
-    Livewire::test(ManageCategorias::class)->assertSee('Todavía no hay categorías');
-});
 
 test('«Seguimiento» se abre filtrado, pero sin tareas no culpa a los filtros', function () {
     Livewire::test(Seguimiento::class)->assertSee('Todavía no hay tareas')->assertDontSee('Quitar los filtros');

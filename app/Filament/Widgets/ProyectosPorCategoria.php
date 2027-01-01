@@ -20,10 +20,10 @@ class ProyectosPorCategoria extends Grafico
 
     protected function barras(): array
     {
-        $barra = fn (string $nombre, int $total, int|string $clave) => [
+        $barra = fn (string $nombre, int $total, ?int $categoria) => [
             'nombre' => $nombre,
             'total' => $total,
-            'enlace' => ProyectoResource::getUrl('index', ['filters' => ['categoria' => ['values' => [$clave]]]]),
+            'enlace' => ProyectoResource::deCategoria($categoria),
         ];
 
         $barras = Categoria::query()
@@ -36,7 +36,7 @@ class ProyectosPorCategoria extends Grafico
             ->all();
 
         if ($sueltos = Proyecto::whereNull('categoria_id')->count()) {
-            $barras[] = ['color' => 'gray', ...$barra('Sin categoría', $sueltos, '__empty')];
+            $barras[] = ['color' => 'gray', ...$barra('Sin categoría', $sueltos, null)];
         }
 
         return $barras;

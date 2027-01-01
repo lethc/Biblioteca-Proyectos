@@ -146,7 +146,7 @@ class ProyectoForm
 
     private static function categoria(): Select|ToggleButtons
     {
-        $categorias = Categoria::orderBy('nombre')->pluck('nombre', 'id');
+        $categorias = Categoria::porNombre()->pluck('nombre', 'id');
 
         $campo = $categorias->count() > self::CATEGORIAS_A_LA_VISTA
             ? Select::make('categoria_id')->placeholder('Sin categoría')->searchable()

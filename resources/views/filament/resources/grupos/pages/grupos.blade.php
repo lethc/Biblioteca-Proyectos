@@ -14,7 +14,7 @@
             <section wire:key="grupo-{{ $grupo->id }}">
                 <header>
                     <div>
-                        <h2><x-color-de-grupo :grupo="$grupo" />{{ $grupo->nombre }}</h2>
+                        <h2><x-muestra-de-color :color="$grupo->color" />{{ $grupo->nombre }}</h2>
                         @if ($grupo->descripcion)
                             <p class="suave">{{ $grupo->descripcion }}</p>
                         @endif
