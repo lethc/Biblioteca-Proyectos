@@ -97,3 +97,23 @@ test('al eliminar una categoría sus proyectos pasan a otra o se quedan sin ning
     Livewire::test(ListCategorias::class)->callAction($eliminar($this->practicas))->assertNotified()->assertSee('Todavía no hay categorías');
     expect(Categoria::count())->toBe(0)->and($this->tienda->fresh()->categoria_id)->toBeNull();
 });
+
+test('el tablero enseña todos los proyectos de cada categoría y mueve varios a la vez', function () {
+    foreach (range(1, 6) as $n) {
+        Proyecto::create(['user_id' => $this->ana->id, 'nombre' => "Encargo {$n}", 'categoria_id' => $this->cliente->id]);
+    }
+    $this->travel(1)->day();
+
+    Livewire::test(ListCategorias::class)->callAction('cambiarVista');
+    $tablero = Livewire::test(ListCategorias::class)->assertSet('vista', 'tablero')
+        ->assertSeeInOrder(['Sin categoría', 'Suelto', 'Cliente', 'Encargo 1', 'Encargo 6', 'Tienda', 'Prácticas', 'Sin proyectos'])
+        ->assertDontSee(['Ver los', 'Elige una y se guarda'])
+        ->call('moverVarias', [$this->suelto->id, $this->tienda->id], $this->practicas->id)->assertNotified('2 proyectos están ahora en Prácticas')
+        ->assertSee('No queda ninguno');
+
+    expect($this->practicas->proyectos()->count())->toBe(2)
+        ->and($this->tienda->fresh()->updated_at->equalTo($this->tienda->updated_at))->toBeTrue();
+
+    $tablero->call('moverVarias', [$this->suelto->id, $this->tienda->id])->assertNotified('2 proyectos se han quedado sin categoría');
+    expect(Proyecto::whereNull('categoria_id')->count())->toBe(2);
+});

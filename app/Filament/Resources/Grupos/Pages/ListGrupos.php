@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Grupos\Pages;
 
+use App\Filament\Concerns\ConTablero;
 use App\Filament\Resources\Grupos\GrupoResource;
 use App\Filament\Resources\Grupos\Schemas\GrupoForm;
 use App\Models\Grupo;
@@ -18,6 +19,8 @@ use Illuminate\Support\Facades\Gate;
  */
 class ListGrupos extends Page
 {
+    use ConTablero;
+
     protected static string $resource = GrupoResource::class;
 
     protected static ?string $title = 'Grupos';
@@ -32,6 +35,7 @@ class ListGrupos extends Page
     protected function getHeaderActions(): array
     {
         return [
+            $this->cambiarVistaAction()->visible(fn () => Grupo::exists()),
             Action::make('crear')
                 ->label('Crear grupo')
                 ->url(GrupoResource::getUrl('create')),
@@ -41,14 +45,30 @@ class ListGrupos extends Page
     /** Sin grupo de destino, la persona se queda sin ninguno. */
     public function mover(int $persona, ?int $grupo = null): void
     {
-        $destino = $grupo === null ? null : Grupo::findOrFail($grupo);
-        $persona = User::where(fn ($query) => $query->practicantes()->orWhereNotNull('grupo_id'))->findOrFail($persona);
-        Gate::authorize('update', $persona);
+        $this->moverVarias([$persona], $grupo);
+    }
 
-        $persona->update(['grupo_id' => $destino?->id]);
+    public function moverVarias(array $elegidas, ?int $destino = null): void
+    {
+        $grupo = $destino === null ? null : Grupo::findOrFail($destino);
+        $personas = User::where(fn ($query) => $query->practicantes()->orWhereNotNull('grupo_id'))
+            ->findOrFail(array_filter($elegidas, is_int(...)))
+            ->each(fn (User $persona) => Gate::authorize('update', $persona))
+            ->where('grupo_id', '!==', $grupo?->id);
+
+        if ($personas->isEmpty()) {
+            return;
+        }
+
+        $personas->each->update(['grupo_id' => $grupo?->id]);
+
+        $una = $personas->count() === 1;
+        $quien = $una ? $personas->first()->name : "{$personas->count()} personas";
 
         Notification::make()
-            ->title($destino ? "{$persona->name} está ahora en {$destino->nombre}" : "{$persona->name} se ha quedado sin grupo")
+            ->title($grupo
+                ? $quien.($una ? ' está' : ' están')." ahora en {$grupo->nombre}"
+                : $quien.($una ? ' se ha' : ' se han').' quedado sin grupo')
             ->success()
             ->send();
     }
@@ -74,6 +94,15 @@ class ListGrupos extends Page
     /** @return array<string, mixed> */
     protected function getViewData(): array
     {
+        $sueltos = User::practicantes()->whereNull('grupo_id')->with('tecnologias', 'roles')->orderBy('name')->get();
+
+        if ($this->enTablero()) {
+            return [
+                'grupos' => Grupo::with(['usuarios' => fn ($query) => $query->orderBy('name')])->orderBy('nombre')->get(),
+                'sueltos' => $sueltos,
+            ];
+        }
+
         $proyectos = Proyecto::abiertos()
             ->with(['usuario', 'miembros', 'roadmapItems'])
             // Sin fecha de entrega, al final.
@@ -86,7 +115,7 @@ class ListGrupos extends Page
                 'usuarios' => fn ($query) => $query->with('tecnologias', 'roles')->orderBy('name'),
             ])->orderBy('nombre')->get()->each(fn (Grupo $grupo) => $grupo->setRelation('proyectos', $proyectos
                 ->filter(fn (Proyecto $proyecto) => $proyecto->equipo()->contains('grupo_id', $grupo->id)))),
-            'sueltos' => User::practicantes()->whereNull('grupo_id')->with('tecnologias', 'roles')->orderBy('name')->get(),
+            'sueltos' => $sueltos,
         ];
     }
 }

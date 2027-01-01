@@ -94,3 +94,33 @@ test('al borrar un grupo se dice quién se queda sin él', function () {
 
     expect(Grupo::find($this->web->id))->toBeNull()->and($this->ana->refresh()->grupo_id)->toBeNull();
 });
+
+test('el tablero es otra vista de los mismos grupos y se recuerda', function () {
+    Livewire::test(ListGrupos::class)
+        ->assertSet('vista', 'lista')->assertSee('En qué trabajan')
+        ->callAction('cambiarVista');
+
+    Livewire::test(ListGrupos::class)->assertSet('vista', 'tablero')
+        ->assertSeeInOrder(['Sin grupo', 'Pablo', 'Móvil', 'Luis', 'Web', 'Ana', 'Mover a'])
+        ->assertDontSee(['En qué trabajan', 'Pendiente', 'Jefe'])
+        ->callAction('cambiarVista')->assertSee('En qué trabajan');
+
+    // Sin grupos no hay columnas: queda el aviso de la lista.
+    Grupo::query()->delete();
+    Livewire::test(ListGrupos::class)->set('vista', 'tablero')->assertSee('Todavía no hay grupos')->assertActionHidden('cambiarVista');
+});
+
+test('en el tablero se mueve a varias personas a la vez', function () {
+    $tablero = Livewire::test(ListGrupos::class)->set('vista', 'tablero');
+
+    $tablero->call('moverVarias', [$this->pablo->id, $this->luis->id, $this->ana->id], $this->web->id)
+        ->assertNotified('2 personas están ahora en Web')->assertSee('No queda nadie');
+    expect($this->web->usuarios()->count())->toBe(3);
+
+    $tablero->call('moverVarias', [$this->pablo->id, $this->luis->id])->assertNotified('2 personas se han quedado sin grupo');
+    expect($this->web->usuarios()->pluck('name')->all())->toBe(['Ana']);
+
+    // Si una no se puede mover, no se mueve ninguna.
+    Livewire::test(ListGrupos::class)->call('moverVarias', [$this->pablo->id, $this->pendiente->id], $this->web->id)->assertNotFound();
+    expect($this->pablo->refresh()->grupo_id)->toBeNull();
+});

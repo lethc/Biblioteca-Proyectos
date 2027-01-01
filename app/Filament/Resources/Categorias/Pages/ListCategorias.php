@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Categorias\Pages;
 
+use App\Filament\Concerns\ConTablero;
 use App\Filament\Resources\Categorias\CategoriaResource;
 use App\Models\Categoria;
 use App\Models\Proyecto;
@@ -19,6 +20,8 @@ use Illuminate\Support\Facades\Gate;
  */
 class ListCategorias extends Page
 {
+    use ConTablero;
+
     /** Los más recientes de cada categoría. El resto se ve en la lista de proyectos. */
     public const A_LA_VISTA = 5;
 
@@ -36,6 +39,7 @@ class ListCategorias extends Page
     protected function getHeaderActions(): array
     {
         return [
+            $this->cambiarVistaAction()->visible(fn () => Categoria::exists()),
             CreateAction::make()
                 ->model(Categoria::class)
                 ->schema(fn (Schema $schema) => CategoriaResource::form($schema))
@@ -83,15 +87,30 @@ class ListCategorias extends Page
     /** Sin categoría de destino, el proyecto se queda sin ninguna. */
     public function mover(int $proyecto, ?int $categoria = null): void
     {
-        $destino = $categoria === null ? null : Categoria::findOrFail($categoria);
-        $proyecto = Proyecto::findOrFail($proyecto);
-        Gate::authorize('update', $proyecto);
+        $this->moverVarias([$proyecto], $categoria);
+    }
 
-        // No es trabajar en él: no cuenta como el último proyecto tocado.
-        Proyecto::withoutTimestamps(fn () => $proyecto->update(['categoria_id' => $destino?->id]));
+    public function moverVarias(array $elegidas, ?int $destino = null): void
+    {
+        $categoria = $destino === null ? null : Categoria::findOrFail($destino);
+        $proyectos = Proyecto::findOrFail(array_filter($elegidas, is_int(...)))
+            ->each(fn (Proyecto $proyecto) => Gate::authorize('update', $proyecto))
+            ->where('categoria_id', '!==', $categoria?->id);
+
+        if ($proyectos->isEmpty()) {
+            return;
+        }
+
+        // No es trabajar en ellos: no cuentan como los últimos proyectos tocados.
+        Proyecto::withoutTimestamps(fn () => $proyectos->each->update(['categoria_id' => $categoria?->id]));
+
+        $uno = $proyectos->count() === 1;
+        $cual = $uno ? "«{$proyectos->first()->nombre}»" : "{$proyectos->count()} proyectos";
 
         Notification::make()
-            ->title($destino ? "«{$proyecto->nombre}» está ahora en {$destino->nombre}" : "«{$proyecto->nombre}» se ha quedado sin categoría")
+            ->title($categoria
+                ? $cual.($uno ? ' está' : ' están')." ahora en {$categoria->nombre}"
+                : $cual.($uno ? ' se ha' : ' se han').' quedado sin categoría')
             ->success()
             ->send();
     }
@@ -99,6 +118,15 @@ class ListCategorias extends Page
     /** @return array<string, mixed> */
     protected function getViewData(): array
     {
+        if ($this->enTablero()) {
+            $todos = fn ($query) => $query->with('usuario')->orderBy('nombre');
+
+            return [
+                'categorias' => Categoria::porNombre(Categoria::with(['proyectos' => $todos])),
+                'sueltos' => $todos(Proyecto::whereNull('categoria_id'))->get(),
+            ];
+        }
+
         $recientes = fn ($query) => $query->with('usuario')->latest()->latest('id')->limit(self::A_LA_VISTA);
 
         return [
