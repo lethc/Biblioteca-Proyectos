@@ -116,7 +116,7 @@ class MiPerfil extends Page implements HasForms
 
                         Repeater::make('objetivos')
                             ->label('Objetivos')
-                            ->helperText('Qué quieres aprender o conseguir. Los ven tu grupo y el administrador.')
+                            ->helperText('Qué quieres aprender o conseguir. Los ven tu grupo, la gente de tus proyectos y el administrador.')
                             ->schema([
                                 TextInput::make('texto')
                                     ->hiddenLabel()
