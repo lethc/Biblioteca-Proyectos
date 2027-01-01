@@ -152,6 +152,19 @@ test('descartar vuelve a lo último que se guardó', function () {
     expect($this->proyecto->refresh()->nombre)->toBe('Agenda');
 });
 
+test('se puede escribir en una lista dentro del editor', function () {
+    // El texto de una lista está a once niveles, y Livewire corta en diez si no se le dice otra cosa.
+    $this->proyecto->update(['objetivo' => '<ul><li><p>Uno</p></li></ul>']);
+
+    ($this->editar)()
+        ->set('data.objetivo.content.0.content.0.content.0.content.0.text', 'Dos')
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($this->proyecto->refresh()->objetivo)->toContain('<li><p>Dos</p></li>')
+        ->and(config('livewire.payload.max_nesting_depth'))->toBeGreaterThan(20);
+});
+
 test('solo el administrador ve cómo borrar el proyecto', function () {
     ($this->editar)()->assertDontSee('Borrar el proyecto')->assertActionHidden(DeleteAction::class);
 
