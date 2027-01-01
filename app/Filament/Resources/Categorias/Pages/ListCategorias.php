@@ -10,9 +10,10 @@ use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
-use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Page;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -93,7 +94,7 @@ class ListCategorias extends Page
     public function moverVarias(array $elegidas, ?int $destino = null): void
     {
         $categoria = $destino === null ? null : Categoria::findOrFail($destino);
-        $proyectos = Proyecto::findOrFail(array_filter($elegidas, is_int(...)))
+        $proyectos = $this->tarjetas()->findOrFail(array_filter($elegidas, is_int(...)))
             ->each(fn (Proyecto $proyecto) => Gate::authorize('update', $proyecto))
             ->where('categoria_id', '!==', $categoria?->id);
 
@@ -101,18 +102,36 @@ class ListCategorias extends Page
             return;
         }
 
-        // No es trabajar en ellos: no cuentan como los últimos proyectos tocados.
-        Proyecto::withoutTimestamps(fn () => $proyectos->each->update(['categoria_id' => $categoria?->id]));
+        $origenes = $proyectos->pluck('categoria_id', 'id')->all();
+        $this->colocar($proyectos, $categoria?->id);
 
         $uno = $proyectos->count() === 1;
         $cual = $uno ? "«{$proyectos->first()->nombre}»" : "{$proyectos->count()} proyectos";
 
-        Notification::make()
-            ->title($categoria
-                ? $cual.($uno ? ' está' : ' están')." ahora en {$categoria->nombre}"
-                : $cual.($uno ? ' se ha' : ' se han').' quedado sin categoría')
-            ->success()
-            ->send();
+        $this->avisarDelMovimiento($categoria
+            ? $cual.($uno ? ' está' : ' están')." ahora en {$categoria->nombre}"
+            : $cual.($uno ? ' se ha' : ' se han').' quedado sin categoría', $origenes, $categoria?->id);
+    }
+
+    protected function tarjetas(): Builder
+    {
+        return Proyecto::query();
+    }
+
+    protected function columnas(): Builder
+    {
+        return Categoria::query();
+    }
+
+    protected function campo(): string
+    {
+        return 'categoria_id';
+    }
+
+    protected function colocar(Collection $tarjetas, ?int $columna): void
+    {
+        // No es trabajar en ellos: no cuentan como los últimos proyectos tocados.
+        Proyecto::withoutTimestamps(fn () => $tarjetas->each->update(['categoria_id' => $columna]));
     }
 
     /** @return array<string, mixed> */

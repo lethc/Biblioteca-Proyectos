@@ -12,6 +12,7 @@ use App\Models\User;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Filament\Notifications\NotificationMailbox;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -123,4 +124,29 @@ test('en el tablero se mueve a varias personas a la vez', function () {
     // Si una no se puede mover, no se mueve ninguna.
     Livewire::test(ListGrupos::class)->call('moverVarias', [$this->pablo->id, $this->pendiente->id], $this->web->id)->assertNotFound();
     expect($this->pablo->refresh()->grupo_id)->toBeNull();
+});
+
+test('deshacer devuelve a cada persona al grupo de donde salió', function () {
+    $mover = [[$this->pablo->id, $this->luis->id], $this->web->id];
+    $deshacer = ['origenes' => [$this->pablo->id => null, $this->luis->id => $this->movil->id], 'destino' => $this->web->id];
+    $grupos = fn () => [$this->pablo->refresh()->grupo_id, $this->luis->refresh()->grupo_id];
+
+    $tablero = Livewire::test(ListGrupos::class)->set('vista', 'tablero')->call('moverVarias', ...$mover);
+    app(NotificationMailbox::class)->flush();
+    expect(app(NotificationMailbox::class)->pull()[0]['actions'][0])->toMatchArray(['label' => 'Deshacer', 'event' => 'deshacer-movimiento', 'eventData' => $deshacer]);
+
+    $tablero->dispatch('deshacer-movimiento', ...$deshacer)->assertNotified('Movimiento deshecho');
+    expect($grupos())->toBe([null, $this->movil->id]);
+
+    // A quien se ha vuelto a mover se le deja donde está.
+    $tablero->call('moverVarias', ...$mover)->call('mover', $this->pablo->id, $this->movil->id)
+        ->dispatch('deshacer-movimiento', ...$deshacer);
+    expect($grupos())->toBe([$this->movil->id, $this->movil->id]);
+
+    // Y a quien venía de un grupo que ya no existe, también.
+    $tablero->call('mover', $this->luis->id, $this->web->id);
+    $this->movil->delete();
+    $tablero->dispatch('deshacer-movimiento', origenes: [$this->luis->id => $this->movil->id], destino: $this->web->id)
+        ->assertNotified('Ya no se puede deshacer');
+    expect($this->luis->refresh()->grupo_id)->toBe($this->web->id);
 });

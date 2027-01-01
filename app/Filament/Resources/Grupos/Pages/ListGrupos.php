@@ -10,8 +10,9 @@ use App\Models\Proyecto;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
-use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Page;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -51,8 +52,7 @@ class ListGrupos extends Page
     public function moverVarias(array $elegidas, ?int $destino = null): void
     {
         $grupo = $destino === null ? null : Grupo::findOrFail($destino);
-        $personas = User::where(fn ($query) => $query->practicantes()->orWhereNotNull('grupo_id'))
-            ->findOrFail(array_filter($elegidas, is_int(...)))
+        $personas = $this->tarjetas()->findOrFail(array_filter($elegidas, is_int(...)))
             ->each(fn (User $persona) => Gate::authorize('update', $persona))
             ->where('grupo_id', '!==', $grupo?->id);
 
@@ -60,17 +60,35 @@ class ListGrupos extends Page
             return;
         }
 
-        $personas->each->update(['grupo_id' => $grupo?->id]);
+        $origenes = $personas->pluck('grupo_id', 'id')->all();
+        $this->colocar($personas, $grupo?->id);
 
         $una = $personas->count() === 1;
         $quien = $una ? $personas->first()->name : "{$personas->count()} personas";
 
-        Notification::make()
-            ->title($grupo
-                ? $quien.($una ? ' está' : ' están')." ahora en {$grupo->nombre}"
-                : $quien.($una ? ' se ha' : ' se han').' quedado sin grupo')
-            ->success()
-            ->send();
+        $this->avisarDelMovimiento($grupo
+            ? $quien.($una ? ' está' : ' están')." ahora en {$grupo->nombre}"
+            : $quien.($una ? ' se ha' : ' se han').' quedado sin grupo', $origenes, $grupo?->id);
+    }
+
+    protected function tarjetas(): Builder
+    {
+        return User::where(fn ($query) => $query->practicantes()->orWhereNotNull('grupo_id'));
+    }
+
+    protected function columnas(): Builder
+    {
+        return Grupo::query();
+    }
+
+    protected function campo(): string
+    {
+        return 'grupo_id';
+    }
+
+    protected function colocar(Collection $tarjetas, ?int $columna): void
+    {
+        $tarjetas->each->update(['grupo_id' => $columna]);
     }
 
     public function anadirAction(): Action

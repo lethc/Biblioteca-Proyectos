@@ -117,3 +117,16 @@ test('el tablero enseña todos los proyectos de cada categoría y mueve varios a
     $tablero->call('moverVarias', [$this->suelto->id, $this->tienda->id])->assertNotified('2 proyectos se han quedado sin categoría');
     expect(Proyecto::whereNull('categoria_id')->count())->toBe(2);
 });
+
+test('deshacer devuelve cada proyecto a su categoría sin contarlo como trabajo', function () {
+    $this->travel(1)->day();
+
+    Livewire::test(ListCategorias::class)->set('vista', 'tablero')
+        ->call('moverVarias', [$this->suelto->id, $this->tienda->id], $this->practicas->id)
+        ->dispatch('deshacer-movimiento', origenes: [$this->suelto->id => null, $this->tienda->id => $this->cliente->id], destino: $this->practicas->id)
+        ->assertNotified('Movimiento deshecho');
+
+    expect($this->suelto->fresh()->categoria_id)->toBeNull()
+        ->and($this->tienda->fresh()->categoria_id)->toBe($this->cliente->id)
+        ->and($this->tienda->fresh()->updated_at->equalTo($this->tienda->updated_at))->toBeTrue();
+});
