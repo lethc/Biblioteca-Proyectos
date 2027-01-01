@@ -2,7 +2,6 @@
 
 namespace App\Filament\Widgets;
 
-use App\Enums\Estado;
 use App\Enums\Plazo;
 use App\Filament\Pages\Seguimiento;
 use App\Models\RoadmapItem;
@@ -31,10 +30,7 @@ class ProximasEntregas extends Grafico
         return array_map(fn (Plazo $plazo) => [
             'nombre' => $plazo->getLabel(),
             'total' => RoadmapItem::abiertas()->conPlazo($plazo)->count(),
-            'enlace' => Seguimiento::getUrl(['filters' => [
-                'estado' => ['values' => array_column(Estado::abiertos(), 'value')],
-                'entrega' => ['value' => $plazo->value],
-            ]]),
+            'enlace' => Seguimiento::getUrl(['tareas' => $plazo->value]),
             ...match ($plazo) {
                 Plazo::Atrasada => ['color' => 'danger', 'icono' => 'heroicon-m-exclamation-triangle'],
                 Plazo::SinFecha => ['color' => 'gray'],

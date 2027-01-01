@@ -46,7 +46,7 @@ test('las categorías también distinguen los dos casos', function () {
 });
 
 test('«Seguimiento» se abre filtrado, pero sin tareas no culpa a los filtros', function () {
-    Livewire::test(Seguimiento::class)->assertSee('Todavía no hay tareas')->assertDontSee('Quitar la búsqueda y los filtros');
+    Livewire::test(Seguimiento::class)->assertSee('Todavía no hay tareas')->assertDontSee('Quitar los filtros');
 
     $hecha = RoadmapItem::create([
         'proyecto_id' => Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Agenda'])->id,
@@ -55,10 +55,11 @@ test('«Seguimiento» se abre filtrado, pero sin tareas no culpa a los filtros',
     ]);
 
     Livewire::test(Seguimiento::class)
-        ->assertSee('Quitar la búsqueda y los filtros')
+        ->set('buscar', 'hecha')
+        ->assertSee(['Nada coincide', 'Quitar los filtros'])
         ->assertDontSee('Todavía no hay tareas')
-        ->callAction([['name' => 'verTodo', 'context' => ['table' => true]]])
-        ->assertCanSeeTableRecords([$hecha]);
+        ->call('quitarFiltros')
+        ->assertSee($hecha->titulo);
 });
 
 test('sin proyectos propios se invita a crear uno o a mirar los demás', function () {

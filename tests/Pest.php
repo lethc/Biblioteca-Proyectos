@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Features\SupportTesting\Testable;
 use Tests\TestCase;
 
 /*
@@ -47,4 +48,16 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * Las tareas que se ven en «Seguimiento», de arriba abajo.
+ *
+ * @return array<int, int>
+ */
+function tareasDe(Testable $pagina): array
+{
+    preg_match_all('/verTarea[^}]*tarea: (\d+)/', $pagina->html(), $encontradas);
+
+    return array_map(intval(...), $encontradas[1]);
 }

@@ -4,7 +4,6 @@ use App\Enums\Estado;
 use App\Filament\Actions\ActualizarTareaAction;
 use App\Filament\Actions\CompletarTareaAction;
 use App\Filament\Actions\VerTareaAction;
-use App\Filament\Pages\Seguimiento;
 use App\Filament\Resources\Proyectos\Pages\VistaProyecto;
 use App\Filament\Widgets\MisTareas;
 use App\Filament\Widgets\TareasPendientes;
@@ -47,7 +46,6 @@ test('al pulsar una tarea se abre su detalle en la misma página', function (str
 })->with([
     [MisTareas::class, false],
     [TareasPendientes::class, true],
-    [Seguimiento::class, false],
 ]);
 
 test('la ventana del detalle no es un formulario, porque dentro va el de las subtareas', function () {

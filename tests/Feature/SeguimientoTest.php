@@ -4,14 +4,15 @@ use App\Enums\Estado;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Seguimiento;
 use App\Filament\Widgets\TareasPendientes;
-use App\Filament\Widgets\TiempoPorPersona;
 use App\Filament\Widgets\UltimosProyectos;
 use App\Models\CambioEstado;
 use App\Models\Grupo;
 use App\Models\Proyecto;
 use App\Models\RoadmapItem;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -93,46 +94,118 @@ test('la actividad guarda quién cambió el estado, solo cuando cambia', functio
 });
 
 test('cada quien ve las tareas de su grupo y el administrador todas', function () {
-    $ana = ($this->tarea)($this->ana);
-    $luis = ($this->tarea)($this->luis);
-    $marta = ($this->tarea)($this->marta);
-    $terminada = ($this->tarea)($this->ana, ['estado' => 'completado']);
+    $ana = ($this->tarea)($this->ana)->id;
+    $luis = ($this->tarea)($this->luis)->id;
+    $marta = ($this->tarea)($this->marta)->id;
+    $terminada = ($this->tarea)($this->ana, ['estado' => 'completado'])->id;
 
-    $this->actingAs($this->jefe)->get(Seguimiento::getUrl())->assertOk()->assertSee('Web')->assertSee('Datos');
-    Livewire::test(Seguimiento::class)
-        ->assertCanSeeTableRecords([$ana, $luis, $marta])
-        ->assertCanNotSeeTableRecords([$terminada])
-        ->filterTable('grupo', $this->datos->id)
-        ->assertCanSeeTableRecords([$marta])
-        ->assertCanNotSeeTableRecords([$ana, $luis])
-        ->resetTableFilters()
-        ->set('tableGrouping', 'responsable.name:asc')
-        ->assertCanSeeTableRecords([$ana, $luis, $marta]);
+    $this->actingAs($this->jefe)->get(Seguimiento::getUrl())->assertOk()->assertSeeInOrder(['Datos', 'Marta', 'Web', 'Ana', 'Luis']);
+    $pagina = Livewire::test(Seguimiento::class);
+    expect(tareasDe($pagina))->toBe([$marta, $ana, $luis]);
+    expect(tareasDe($pagina->set('grupo', 'Datos')))->toBe([$marta]);
+    expect(tareasDe($pagina->set('grupo', '')->set('tareas', 'todas')))->toEqualCanonicalizing([$ana, $luis, $marta, $terminada]);
 
-    $this->actingAs($this->luis)->get(Seguimiento::getUrl())->assertOk();
-    Livewire::test(Seguimiento::class)
-        ->assertCanSeeTableRecords([$ana, $luis])
-        ->assertCanNotSeeTableRecords([$marta]);
+    // Cada uno se ve el primero.
+    $this->actingAs($this->luis)->get(Seguimiento::getUrl())->assertOk()->assertDontSee('Marta');
+    expect(tareasDe(Livewire::test(Seguimiento::class)))->toBe([$luis, $ana]);
+    expect(tareasDe(Livewire::test(Seguimiento::class)->set('grupo', 'Datos')))->toBe([]);
 
     $this->luis->update(['grupo_id' => null]);
     $this->actingAs($this->luis->fresh());
-    Livewire::test(Seguimiento::class)
-        ->assertCanSeeTableRecords([$luis])
-        ->assertCanNotSeeTableRecords([$ana, $marta]);
+    expect(tareasDe(Livewire::test(Seguimiento::class)))->toBe([$luis]);
 });
 
-test('se pueden filtrar las tareas atrasadas', function () {
-    $atrasada = ($this->tarea)($this->ana, ['fecha_fin' => '2026-05-31']);
-    $hoy = ($this->tarea)($this->ana, ['fecha_fin' => '2026-06-01']);
-    $cancelada = ($this->tarea)($this->ana, ['fecha_fin' => '2026-05-31', 'estado' => 'cancelado']);
+test('el titular dice quién va con retraso y quién está libre', function () {
+    $this->actingAs($this->jefe);
+    Livewire::test(Seguimiento::class)->assertSee('Todavía no hay tareas')->assertSee(['Ana', 'Sin tareas abiertas']);
+
+    ($this->tarea)($this->luis, ['fecha_fin' => '2026-06-08']);
+    Livewire::test(Seguimiento::class)->assertSee(['Ninguna tarea atrasada', 'Hay 1 abierta. Ana y Marta no tienen ninguna.', 'vence el 8 jun']);
+
+    ($this->tarea)($this->luis, ['fecha_fin' => '2026-05-31']);
+    ($this->tarea)($this->marta, ['fecha_fin' => '2026-05-20']);
+    ($this->tarea)($this->marta, ['fecha_fin' => '2026-05-10', 'estado' => 'cancelado']);
+    Livewire::test(Seguimiento::class)
+        ->assertSee(['2 tareas atrasadas, de', 'Hay 3 abiertas. Ana no tiene ninguna.', 'venció ayer', 'venció hace 12 días'])
+        ->set('quienes', 'atrasos')->assertSee(['Luis', 'Marta'])->assertDontSee('Sin tareas abiertas')
+        ->set('quienes', 'libres')->assertSee('Sin tareas abiertas')->assertDontSee('venció');
+
+    $this->actingAs($this->luis);
+    Livewire::test(Seguimiento::class)->assertSee('Tienes 1 tarea atrasada')->assertDontSee('Darle una');
+});
+
+test('se busca por tarea, por proyecto o por persona, sin mirar las tildes', function () {
+    $base = ($this->tarea)($this->ana, ['titulo' => 'Diseñar la base'])->id;
+    $pruebas = ($this->tarea)($this->ana, ['titulo' => 'Pruebas'])->id;
+    $otra = ($this->tarea)($this->luis, ['titulo' => 'Publicación'])->id;
+    $this->actingAs($this->jefe);
+    $buscar = fn (string $texto) => tareasDe(Livewire::test(Seguimiento::class)->set('buscar', $texto));
+
+    expect($buscar('PUBLICACION'))->toBe([$otra])
+        ->and($buscar('disenar'))->toBe([$base])
+        ->and($buscar('ana'))->toBe([$base, $pruebas])
+        ->and($buscar('biblioteca'))->toBe([$base, $pruebas, $otra])
+        ->and($buscar('zzz'))->toBe([]);
+});
+
+test('las tareas que no lleva nadie salen al final, solo para el administrador', function () {
+    $suelta = ($this->tarea)($this->ana, ['responsable_id' => null, 'titulo' => 'Suelta', 'fecha_fin' => '2026-05-20'])->id;
+    $ana = ($this->tarea)($this->ana)->id;
     $this->actingAs($this->jefe);
 
-    Livewire::test(Seguimiento::class)
-        ->filterTable('entrega', 'atrasada')
-        ->assertCanSeeTableRecords([$atrasada])
-        ->assertCanNotSeeTableRecords([$hoy, $cancelada]);
+    $pagina = Livewire::test(Seguimiento::class)->assertSee(['Sin asignar', '1 tarea atrasada, sin asignar']);
+    expect(tareasDe($pagina))->toBe([$ana, $suelta]);
 
-    expect($atrasada->estaAtrasada())->toBeTrue()->and($hoy->estaAtrasada())->toBeFalse()->and($cancelada->estaAtrasada())->toBeFalse();
+    $this->actingAs($this->ana);
+    Livewire::test(Seguimiento::class)->assertDontSee('Suelta');
+});
+
+test('desde «Seguimiento» se abre el detalle, pero no el de otro grupo', function () {
+    $luis = ($this->tarea)($this->luis, ['descripcion' => '<p>Con sus relaciones</p>']);
+    $marta = ($this->tarea)($this->marta);
+    $this->actingAs($this->luis);
+
+    Livewire::test(Seguimiento::class)
+        ->mountAction('verTarea', ['tarea' => $luis->id])
+        ->assertMountedActionModalSee(['Con sus relaciones', 'Ver la hoja de ruta', 'Actualizar'])
+        ->assertMountedActionModalDontSee('Borrar');
+
+    Livewire::test(Seguimiento::class)
+        ->call('mountAction', 'verTarea', ['tarea' => $marta->id])
+        ->assertNotFound();
+});
+
+test('a quien está libre se le da una tarea, y entra en el equipo si hace falta', function () {
+    $pablo = User::factory()->create(['name' => 'Pablo']);
+    $this->actingAs($this->jefe);
+    $dar = TestAction::make('darTarea')->arguments(['persona' => $pablo->id]);
+
+    Livewire::test(Seguimiento::class)
+        ->callAction($dar, ['titulo' => 'Sin proyecto'])
+        ->assertHasFormErrors(['proyecto']);
+
+    Livewire::test(Seguimiento::class)
+        ->mountAction($dar)
+        ->setActionData(['titulo' => 'Revisar los textos', 'proyecto' => $this->proyecto->id])
+        ->assertMountedActionModalSee('Pablo entrará en el equipo de este proyecto.')
+        ->callMountedAction()
+        ->assertHasNoFormErrors()
+        ->assertSee('Revisar los textos');
+
+    expect(RoadmapItem::sole()->responsable_id)->toBe($pablo->id)
+        ->and($this->proyecto->participa($pablo))->toBeTrue();
+
+    // Con quien ya está en el equipo no se repite, y se propone su proyecto.
+    Livewire::test(Seguimiento::class)
+        ->mountAction(TestAction::make('darTarea')->arguments(['persona' => $this->luis->id]))
+        ->assertActionDataSet(['proyecto' => $this->proyecto->id])
+        ->setActionData(['titulo' => 'Otra'])
+        ->callMountedAction()
+        ->assertHasNoFormErrors();
+    expect($this->proyecto->miembros()->count())->toBe(3);
+
+    $this->actingAs($this->luis);
+    Livewire::test(Seguimiento::class)->assertActionHidden(TestAction::make('darTarea')->arguments(['persona' => $this->ana->id]));
 });
 
 test('el tiempo por persona solo compara tareas con los dos datos', function () {
@@ -143,17 +216,35 @@ test('el tiempo por persona solo compara tareas con los dos datos', function () 
     expect($this->ana->tiempos())->toBe(['tareas' => 1, 'previsto' => 5, 'real' => 8]);
 
     $this->actingAs($this->jefe);
-    Livewire::test(TiempoPorPersona::class)
-        ->assertCanSeeTableRecords([$this->ana, $this->luis, $this->marta])
-        ->assertCanNotSeeTableRecords([$this->jefe])
-        ->assertTableColumnStateSet('diferencia', '3 d más', $this->ana)
-        ->assertTableColumnStateSet('atrasadas', 1, $this->ana)
-        ->assertTableColumnStateSet('diferencia', null, $this->luis);
+    Livewire::test(Seguimiento::class)->assertSee(['3 días más', 'en 1 terminada', 'Nada terminado']);
 
+    // La comparación entre personas es para el administrador; cada uno ve la suya.
     $this->actingAs($this->luis);
-    Livewire::test(TiempoPorPersona::class)
-        ->assertCanSeeTableRecords([$this->luis])
-        ->assertCanNotSeeTableRecords([$this->ana, $this->marta]);
+    Livewire::test(Seguimiento::class)->assertSee(['Ana', 'Nada terminado'])->assertDontSee('3 días más');
+    $this->actingAs($this->ana);
+    Livewire::test(Seguimiento::class)->assertSee('3 días más')->assertDontSee('Nada terminado');
+});
+
+test('«Seguimiento» no consulta la base de datos por cada tarea ni por cada persona', function () {
+    $this->actingAs($this->jefe);
+    $contar = function (): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        Livewire::test(Seguimiento::class)->set('tareas', 'todas');
+
+        return count(DB::getQueryLog());
+    };
+    $datos = ['estado' => 'completado', 'fecha_inicio' => '2026-05-01', 'fecha_fin' => '2026-05-05', 'inicio_real' => '2026-05-01'];
+    ($this->tarea)($this->ana, $datos);
+    $contar();
+    $una = $contar();
+
+    foreach (range(1, 4) as $n) {
+        $nueva = User::factory()->create(['grupo_id' => $this->datos->id]);
+        ($this->tarea)($nueva, $datos);
+        ($this->tarea)($nueva);
+    }
+    expect($contar())->toBe($una);
 });
 
 test('el inicio del administrador muestra los últimos proyectos y las tareas pendientes', function () {

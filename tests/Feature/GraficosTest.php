@@ -80,19 +80,17 @@ test('la semana cuenta desde el día de Lima, también a caballo entre dos meses
 test('cada barra de las entregas abre justo sus tareas', function () {
     $tarde = ($this->tarea)('2026-06-01');
     $semana = ($this->tarea)('2026-06-10');
-    $cerrada = ($this->tarea)('2026-06-10', 'completado');
+    ($this->tarea)('2026-06-10', 'completado');
     $sinFecha = ($this->tarea)(null);
 
     foreach (['Atrasadas' => $tarde, '8–14 jun' => $semana, 'Sin fecha' => $sinFecha] as $nombre => $tarea) {
         Livewire::withQueryParams(filtrosDe(ProximasEntregas::class, $nombre))
             ->test(Seguimiento::class)
-            ->assertCanSeeTableRecords([$tarea])
-            ->assertCountTableRecords(1);
+            ->tap(fn ($pagina) => expect(tareasDe($pagina))->toBe([$tarea->id]));
     }
 
     Livewire::withQueryParams([])->test(Seguimiento::class)
-        ->assertCanSeeTableRecords([$tarde, $semana, $sinFecha])
-        ->assertCanNotSeeTableRecords([$cerrada]);
+        ->tap(fn ($pagina) => expect(tareasDe($pagina))->toBe([$tarde->id, $semana->id, $sinFecha->id]));
 });
 
 test('las tareas se cuentan por estado y la barra abre las de ese estado', function () {
@@ -105,8 +103,7 @@ test('las tareas se cuentan por estado y la barra abre las de ese estado', funct
 
     Livewire::withQueryParams(filtrosDe(TareasPorEstado::class, 'Completado'))
         ->test(Seguimiento::class)
-        ->assertCanSeeTableRecords([$hecha])
-        ->assertCountTableRecords(1);
+        ->tap(fn ($pagina) => expect(tareasDe($pagina))->toBe([$hecha->id]));
 });
 
 test('los proyectos se cuentan por categoría, con los que no tienen al final', function () {

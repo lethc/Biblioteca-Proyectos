@@ -27,13 +27,11 @@
 
     <div class="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label="Qué tareas se ven">
         @foreach ($this->filtrosDeTareas($todas) as $clave => [$nombre, $cuantas])
-            <button type="button" wire:click="$set('filtroTareas', '{{ $clave }}')" aria-pressed="{{ $filtroTareas === $clave ? 'true' : 'false' }}"
-                @class(['filtro', 'atrasadas' => $clave === 'atrasadas'])>
-                {{ $nombre }} <span class="font-semibold">{{ $cuantas }}</span>
-            </button>
+            <x-filtro :activo="$filtroTareas === $clave" :total="$cuantas" :peligro="$clave === 'atrasadas'"
+                wire:key="filtro-{{ $clave }}" wire:click="$set('filtroTareas', '{{ $clave }}')">{{ $nombre }}</x-filtro>
         @endforeach
 
-        <x-filament::input.wrapper prefix-icon="heroicon-m-magnifying-glass" inline-prefix class="w-full sm:ms-auto sm:w-60">
+        <x-filament::input.wrapper wire:key="buscar" prefix-icon="heroicon-m-magnifying-glass" inline-prefix class="w-full sm:ms-auto sm:w-60">
             <x-filament::input inline-prefix type="search" wire:model.live.debounce.300ms="buscarTarea" placeholder="Tarea o persona" aria-label="Buscar una tarea o a una persona" />
         </x-filament::input.wrapper>
     </div>

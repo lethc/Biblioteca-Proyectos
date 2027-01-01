@@ -53,6 +53,21 @@ enum Plazo: string implements HasLabel
         };
     }
 
+    /**
+     * Lo mismo que RoadmapItem::scopeConPlazo(), para una fecha que ya se tiene.
+     */
+    public function incluye(?CarbonInterface $fecha): bool
+    {
+        if ($fecha === null || $this === self::SinFecha) {
+            return $fecha === null && $this === self::SinFecha;
+        }
+
+        [$desde, $hasta] = $this->limites();
+        $dia = $fecha->toDateString();
+
+        return (! $desde || $dia >= $desde->toDateString()) && (! $hasta || $dia <= $hasta->toDateString());
+    }
+
     private static function semana(CarbonInterface $desde, CarbonInterface $hasta): string
     {
         $mes = fn (CarbonInterface $dia) => rtrim($dia->isoFormat('MMM'), '.');

@@ -4,39 +4,24 @@ namespace App\Filament\Pages;
 
 use App\Enums\Estado;
 use App\Enums\Plazo;
+use App\Filament\Actions\DarTareaAction;
 use App\Filament\Actions\NuevaTareaAction;
 use App\Filament\Actions\VerTareaAction;
-use App\Filament\Columns\EntregaColumn;
-use App\Filament\Widgets\TiempoPorPersona;
-use App\Models\Grupo;
 use App\Models\RoadmapItem;
-use App\Models\User;
-use App\Support\ListaVacia;
+use App\Support\EquipoEnMarcha;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Concerns\InteractsWithTable;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Grouping\Group;
-use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Url;
 use UnitEnum;
 
 /**
- * En qué está cada practicante, por grupo.
+ * En qué está cada practicante, por grupo, y cómo va frente a lo previsto.
  */
-class Seguimiento extends Page implements HasTable
+class Seguimiento extends Page
 {
-    use InteractsWithTable;
-
-    /** En la dirección, para que los gráficos del Escritorio abran la lista ya filtrada. */
-    #[Url(as: 'filters')]
-    public ?array $tableFilters = null;
-
     protected string $view = 'filament.pages.seguimiento';
 
     protected static ?string $title = 'Seguimiento';
@@ -46,6 +31,20 @@ class Seguimiento extends Page implements HasTable
     protected static string|UnitEnum|null $navigationGroup = 'Trabajo';
 
     protected static ?int $navigationSort = 10;
+
+    /** Qué personas se enseñan: todos, atrasos o libres. */
+    #[Url(as: 'quien', except: 'todos')]
+    public string $quienes = 'todos';
+
+    #[Url(except: '')]
+    public string $grupo = '';
+
+    /** «abiertas», «todas», un estado o un plazo de entrega. Los gráficos del Escritorio enlazan con él. */
+    #[Url(except: 'abiertas')]
+    public string $tareas = 'abiertas';
+
+    #[Url(except: '')]
+    public string $buscar = '';
 
     public function getSubheading(): ?string
     {
@@ -63,115 +62,37 @@ class Seguimiento extends Page implements HasTable
         ];
     }
 
-    protected function getFooterWidgets(): array
+    public function verTareaAction(): Action
     {
-        return [TiempoPorPersona::class];
+        return VerTareaAction::make('verTarea')
+            ->record(fn (array $arguments) => RoadmapItem::visiblesPara(Auth::user())->findOrFail($arguments['tarea'] ?? null));
     }
 
-    public function getFooterWidgetsColumns(): int|array
+    public function darTareaAction(): Action
     {
-        return 1;
+        return DarTareaAction::make();
     }
 
-    public function table(Table $table): Table
+    public function quitarFiltros(): void
     {
-        $esAdmin = Auth::user()->hasRole('admin');
-
-        return ListaVacia::en($table
-            ->modelLabel('tarea')
-            ->pluralModelLabel('tareas')
-            ->query(
-                RoadmapItem::query()
-                    ->visiblesPara(Auth::user())
-                    ->with(['proyecto', 'responsable.grupo', 'cambiosEstado'])
-            )
-            ->heading('Tareas')
-            ->defaultSort(fn (Builder $query) => $query->porUrgencia())
-            ->columns([
-                TextColumn::make('titulo')
-                    ->label('Tarea')
-                    ->description(fn (RoadmapItem $record) => $record->proyecto->nombre)
-                    ->wrap()
-                    ->searchable()
-                    ->sortable(),
-
-                TextColumn::make('responsable.name')
-                    ->label('Responsable')
-                    ->placeholder('Sin asignar')
-                    ->searchable(),
-
-                TextColumn::make('estado')
-                    ->badge(),
-
-                TextColumn::make('progreso')
-                    ->suffix('%')
-                    ->sortable(),
-
-                EntregaColumn::make(),
-
-                TextColumn::make('previsto')
-                    ->label('Previsto')
-                    ->state(fn (RoadmapItem $record) => self::dias($record->diasPrevistos()))
-                    ->placeholder('—'),
-
-                TextColumn::make('real')
-                    ->label('Real')
-                    ->state(fn (RoadmapItem $record) => self::dias($record->diasReales()))
-                    ->placeholder('—'),
-            ])
-            ->groups([
-                Group::make('responsable.grupo.nombre')
-                    ->label('Grupo')
-                    ->titlePrefixedWithLabel(false)
-                    ->getTitleFromRecordUsing(fn (RoadmapItem $record) => $record->responsable?->grupo?->nombre ?? 'Sin grupo')
-                    ->collapsible(),
-
-                Group::make('responsable.name')
-                    ->label('Practicante')
-                    ->titlePrefixedWithLabel(false)
-                    ->getTitleFromRecordUsing(fn (RoadmapItem $record) => $record->responsable?->name ?? 'Sin asignar')
-                    ->collapsible(),
-            ])
-            ->defaultGroup($esAdmin ? 'responsable.grupo.nombre' : 'responsable.name')
-            ->filters([
-                SelectFilter::make('estado')
-                    ->options(Estado::class)
-                    ->multiple()
-                    ->default(array_column(Estado::abiertos(), 'value')),
-
-                SelectFilter::make('grupo')
-                    ->options(fn () => Grupo::orderBy('nombre')->pluck('nombre', 'id'))
-                    ->query(fn (Builder $query, array $data) => $query->when(
-                        $data['value'],
-                        fn (Builder $query, $grupo) => $query->whereRelation('responsable', 'grupo_id', $grupo),
-                    ))
-                    ->visible($esAdmin),
-
-                SelectFilter::make('responsable_id')
-                    ->label('Practicante')
-                    ->options(fn () => User::whereIn('id', RoadmapItem::visiblesPara(Auth::user())->select('responsable_id'))
-                        ->orderBy('name')
-                        ->pluck('name', 'id'))
-                    ->searchable(),
-
-                SelectFilter::make('entrega')
-                    ->options(Plazo::class)
-                    ->query(fn (Builder $query, array $data) => $query->when(
-                        Plazo::tryFrom($data['value'] ?? ''),
-                        fn (Builder $query, Plazo $plazo) => $query->conPlazo($plazo),
-                    )),
-            ])
-            ->recordAction('view')
-            ->recordActions([VerTareaAction::make()]),
-            icono: 'heroicon-o-clipboard-document-check',
-            titulo: 'Todavía no hay tareas',
-            descripcion: 'Aquí saldrá en qué está cada uno, con sus fechas.',
-            hayAlgo: fn () => RoadmapItem::visiblesPara(Auth::user())->exists(),
-        );
+        $this->reset('quienes', 'grupo', 'buscar');
+        // Si no queda nada abierto, volver a «abiertas» dejaría la pantalla igual de vacía.
+        $this->tareas = RoadmapItem::visiblesPara(Auth::user())->abiertas()->exists() ? 'abiertas' : 'todas';
     }
 
-    private static function dias(?int $dias): ?string
+    protected function getViewData(): array
     {
-        return $dias === null ? null : trans_choice('{1} 1 día|[0,*] :count días', $dias);
+        $equipo = new EquipoEnMarcha(Auth::user());
+
+        return [
+            'equipo' => $equipo,
+            'grupos' => $equipo->buscar($this->quienes, $this->grupo, $this->tareas, $this->buscar),
+            'cuentas' => $equipo->cuentas($this->grupo),
+            'esAdmin' => Auth::user()->hasRole('admin'),
+            'opciones' => [
+                'Por estado' => collect(Estado::cases())->mapWithKeys(fn (Estado $estado) => [$estado->value => $estado->getLabel()]),
+                'Por entrega' => collect(Plazo::cases())->mapWithKeys(fn (Plazo $plazo) => [$plazo->value => $plazo->getLabel()]),
+            ],
+        ];
     }
 }

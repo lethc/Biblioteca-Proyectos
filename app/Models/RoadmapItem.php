@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Estado;
 use App\Enums\Plazo;
+use App\Support\Fecha;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -180,6 +181,29 @@ class RoadmapItem extends Model
             0 => 'Es hoy',
             1 => 'Es mañana',
             default => $this->estaAtrasada() ? 'Atrasada' : null,
+        };
+    }
+
+    /**
+     * La entrega dicha con palabras: «venció hace 3 días», «vence mañana», «vence el 7 ene».
+     */
+    public function textoEntrega(): string
+    {
+        if ($this->fecha_fin === null) {
+            return 'sin fecha';
+        }
+
+        if (! in_array($this->estado, Estado::abiertos(), true)) {
+            return 'para el '.Fecha::corta($this->fecha_fin);
+        }
+
+        $dias = (int) Carbon::parse(self::hoy())->diffInDays($this->fecha_fin->toDateString(), false);
+
+        return match (true) {
+            $dias < 0 => trans_choice('{1} venció ayer|[2,*] venció hace :count días', -$dias),
+            $dias === 0 => 'vence hoy',
+            $dias === 1 => 'vence mañana',
+            default => 'vence el '.Fecha::corta($this->fecha_fin),
         };
     }
 

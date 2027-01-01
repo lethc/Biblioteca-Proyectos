@@ -28,7 +28,7 @@ class TareasPorEstado extends Grafico
         return array_map(fn (Estado $estado) => [
             'nombre' => $estado->getLabel(),
             'total' => (int) $totales->get($estado->value, 0),
-            'enlace' => Seguimiento::getUrl(['filters' => ['estado' => ['values' => [$estado->value]]]]),
+            'enlace' => Seguimiento::getUrl(['tareas' => $estado->value]),
             'color' => $estado->getColor(),
             'icono' => $estado->getIcon(),
         ], Estado::cases());
