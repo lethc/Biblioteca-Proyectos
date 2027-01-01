@@ -38,16 +38,7 @@ class RoadmapItemForm
                         ->selectablePlaceholder(false)
                         ->required(),
 
-                    RichEditor::make('descripcion')
-                        ->label('Descripción')
-                        ->toolbarButtons([
-                            'bold',
-                            'italic',
-                            'bulletList',
-                            'orderedList',
-                            'link',
-                        ])
-                        ->columnSpanFull(),
+                    self::descripcion(),
                 ]),
 
             Section::make('Previsión')
@@ -60,6 +51,14 @@ class RoadmapItemForm
                     Grid::make(2)->schema(self::seguimiento()),
                 ]),
         ];
+    }
+
+    public static function descripcion(): RichEditor
+    {
+        return RichEditor::make('descripcion')
+            ->label('Descripción')
+            ->toolbarButtons(['bold', 'italic', 'bulletList', 'orderedList', 'link'])
+            ->columnSpanFull();
     }
 
     public static function prevision(): array

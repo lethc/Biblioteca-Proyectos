@@ -1,93 +1,106 @@
 @php
-    $subtareas = $tarea->checklistItems()->count();
-    $aviso = $tarea->avisoEntrega();
+    use App\Enums\Estado;
+
+    $resumen = new \App\Support\ResumenDeTarea($tarea);
+    $linea = new \App\Support\LineaDeTiempo($tarea->proyecto, $tarea);
+    $tiempo = $linea->filas()->first();
+    $actividad = $resumen->actividad();
+    $color = $tarea->estado->getColor();
+    $dias = fn (?int $dias) => $dias === null ? null : trans_choice('{1} 1 día|[2,*] :count días', $dias);
+    $describir = ($describir ?? null)?->isVisible() ? $describir : null;
 @endphp
 
-<div class="space-y-6">
+<div class="detalle-tarea linea-de-tiempo">
 
-    <x-filament::section>
-        <div class="space-y-5">
+    <div class="hechos">
+        <p class="estado font-medium" style="--claro: var(--{{ $color }}-{{ $color === 'success' ? 800 : 700 }}); --oscuro: var(--{{ $color }}-400)">
+            <x-filament::icon :icon="$tarea->estado->getIcon()" class="size-4" />
+            {{ $tarea->estado->getLabel() }}
+        </p>
+        @if ($tarea->responsable)
+            <p>
+                <x-foto-persona :user="$tarea->responsable" class="size-7 text-[0.625rem]" />
+                <span class="sr-only">Responsable:</span>
+                {{ $tarea->responsable->name }}
+            </p>
+        @else
+            <p class="suave">Sin asignar</p>
+        @endif
+        <p class="suave">Prioridad {{ $tarea->prioridad }}</p>
+    </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-                <x-filament::badge :color="$tarea->estado->getColor()" :icon="$tarea->estado->getIcon()">
-                    {{ $tarea->estado->getLabel() }}
-                </x-filament::badge>
+    <div>
+        {{-- Recibe el foco al abrir: si no, iría al campo de las subtareas y sacaría el teclado del móvil. --}}
+        <h3 class="titular" tabindex="-1" autofocus>{{ $resumen->titular() }}</h3>
+        @if ($fechasDichas = $resumen->fechas())
+            <p class="suave">{{ $fechasDichas }}</p>
+        @endif
+        @if (in_array($tarea->estado, [Estado::EnProgreso, Estado::Pausado], true))
+            <x-ficha.avance :valor="$tarea->progreso" class="mt-3" />
+        @endif
+    </div>
 
-                <x-filament::badge :color="match ($tarea->prioridad) {
-                    'alta' => 'danger',
-                    'media' => 'warning',
-                    'baja' => 'success',
-                    default => 'gray',
-                }">
-                    Prioridad {{ $tarea->prioridad }}
-                </x-filament::badge>
-
-                @if ($aviso)
-                    <x-filament::badge :color="$tarea->estaAtrasada() ? 'danger' : 'warning'" icon="heroicon-m-clock">
-                        {{ $tarea->estaAtrasada() ? $aviso : 'Se entrega '.($aviso === 'Es hoy' ? 'hoy' : 'mañana') }}
-                    </x-filament::badge>
+    @if ($tiempo && ($tiempo['previsto'] || $tiempo['real']))
+        <dl class="tiempos">
+            @foreach ([
+                ['Previsto', 'previsto', $tiempo['previsto'], $tiempo['previstoTexto'], $dias($tarea->diasPrevistos())],
+                ['Real', $tiempo['tardo'] ? 'real tardo' : 'real', $tiempo['real'], $tiempo['realTexto'], $dias($tarea->diasReales())],
+            ] as [$nombre, $clase, $barra, $fechas, $cuantos])
+                @if ($barra)
+                    <div>
+                        <dt class="suave">{{ $nombre }}</dt>
+                        <dd class="cuanto"><span class="suave me-2">{{ $fechas }}</span> {{ $cuantos }}</dd>
+                        <dd class="via" aria-hidden="true">
+                            <span class="barra {{ $clase }}" style="inset-inline-start: {{ $barra[0] }}%; width: {{ $barra[1] }}%"></span>
+                        </dd>
+                    </div>
                 @endif
+            @endforeach
+        </dl>
+    @endif
+
+    <livewire:checklist-manager :roadmap-item="$tarea" :key="'subtareas-'.$tarea->id" />
+
+    @if ($tarea->tieneDescripcion())
+        <section>
+            <div class="rotulo">
+                <h3>Descripción</h3>
+                {{ $describir }}
             </div>
-
-            <div>
-                <div class="mb-2 flex justify-between text-sm">
-                    <span class="text-gray-500 dark:text-gray-400">
-                        Progreso{{ $subtareas ? ', según las subtareas' : '' }}
-                    </span>
-                    <span class="font-semibold">{{ $tarea->progreso }}%</span>
-                </div>
-                <div class="h-3 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800" role="progressbar"
-                    aria-label="Progreso de la tarea" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $tarea->progreso }}">
-                    <div class="h-full bg-primary-500" style="width: {{ $tarea->progreso }}%"></div>
-                </div>
-            </div>
-
-            <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-                <dt class="text-gray-500 dark:text-gray-400">Responsable</dt>
-                <dd class="font-medium">{{ $tarea->responsable?->name ?? 'Sin asignar' }}</dd>
-                <dt class="text-gray-500 dark:text-gray-400">Previsto</dt>
-                <dd class="font-medium">
-                    {{ $tarea->fecha_inicio?->format('d/m/Y') ?? '—' }} al {{ $tarea->fecha_fin?->format('d/m/Y') ?? '—' }}
-                </dd>
-                <dt class="text-gray-500 dark:text-gray-400">Real</dt>
-                <dd class="font-medium">
-                    {{ $tarea->inicio_real?->format('d/m/Y') ?? '—' }} al {{ $tarea->fin_real?->format('d/m/Y') ?? '—' }}
-                </dd>
-            </dl>
-
-        </div>
-    </x-filament::section>
-
-    <x-filament::section heading="Descripción">
-        {{-- El editor guarda «<p></p>» cuando no se escribe nada. --}}
-        @if (filled(trim(strip_tags($tarea->descripcion ?? ''))))
-            <div class="prose dark:prose-invert max-w-none">
+            <div class="texto-ficha prose prose-sm dark:prose-invert mt-3 max-w-[70ch]">
                 {!! str($tarea->descripcion)->sanitizeHtml() !!}
             </div>
-        @else
-            <p class="text-sm text-gray-500 dark:text-gray-400">Esta tarea todavía no tiene descripción.</p>
+        </section>
+    @endif
+
+    <div class="pie">
+        @php
+            $ultima = $actividad->isEmpty() ? null
+                : $actividad[0]['frase'].' el '.\App\Support\Fecha::larga($actividad[0]['cambio']->fecha).'.';
+        @endphp
+        @if ($actividad->count() === 1)
+            <p class="suave">{{ $ultima }}</p>
+        @elseif ($actividad->isNotEmpty())
+            {{-- Livewire la cerraría al marcar una subtarea. --}}
+            <details wire:ignore.self>
+                <summary>
+                    <span class="suave">{{ $ultima }}</span>
+                    <span class="enlace si-plegada">Ver toda la actividad</span>
+                    <span class="enlace si-abierta">Ocultar la actividad</span>
+                </summary>
+                <ol>
+                    @foreach ($actividad as ['cambio' => $cambio, 'frase' => $frase])
+                        <li>
+                            <span class="suave">{{ \App\Support\Fecha::corta($cambio->fecha) }}</span>
+                            <span>{{ $frase }}</span>
+                        </li>
+                    @endforeach
+                </ol>
+            </details>
         @endif
-    </x-filament::section>
-
-    <x-filament::section heading="Subtareas">
-        <livewire:checklist-manager :roadmap-item="$tarea" :key="'subtareas-'.$tarea->id" />
-    </x-filament::section>
-
-    <x-filament::section heading="Actividad">
-        <ul class="space-y-2 text-sm">
-            @forelse ($tarea->cambiosEstado()->with('usuario')->get()->reverse() as $cambio)
-                <li class="flex flex-wrap items-center gap-2">
-                    <x-filament::badge :color="$cambio->estado->getColor()" :icon="$cambio->estado->getIcon()">
-                        {{ $cambio->estado->getLabel() }}
-                    </x-filament::badge>
-                    <span class="text-gray-500 dark:text-gray-400">
-                        {{ $cambio->fecha->format('d/m/Y') }}{{ $cambio->usuario ? ' · '.$cambio->usuario->name : '' }}
-                    </span>
-                </li>
-            @empty
-                <li class="text-gray-500 dark:text-gray-400">Sin cambios de estado registrados.</li>
-            @endforelse
-        </ul>
-    </x-filament::section>
+        @unless ($tarea->tieneDescripcion())
+            {{ $describir }}
+        @endunless
+    </div>
 
 </div>

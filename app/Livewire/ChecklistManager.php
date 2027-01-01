@@ -25,15 +25,19 @@ class ChecklistManager extends Component
     public function mount(RoadmapItem $roadmapItem): void
     {
         $this->roadmapItem = $roadmapItem;
-
-        $this->recargarChecklist();
     }
 
     protected function recargarChecklist(): void
     {
-        $this->roadmapItem->refresh()->load([
+        $this->roadmapItem->refresh();
+    }
+
+    /** Primero las que quedan por hacer. */
+    protected function cargarSubtareas(): void
+    {
+        $this->roadmapItem->load([
             'checklistItems' => fn ($query) => $query
-                ->orderBy('completado')
+                ->reorder('completado')
                 ->orderBy('orden'),
         ]);
     }
@@ -202,8 +206,16 @@ class ChecklistManager extends Component
         $this->recargarChecklist();
     }
 
+    protected function validationAttributes(): array
+    {
+        return ['titulo' => 'nombre', 'tituloEditando' => 'nombre'];
+    }
+
     public function render()
     {
+        // Entre una petición y otra, Livewire olvida en qué orden se cargaron.
+        $this->cargarSubtareas();
+
         return view('livewire.checklist-manager', [
             'puedeEditar' => Auth::user()->can('update', $this->roadmapItem),
         ]);

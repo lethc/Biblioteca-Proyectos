@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Las tareas de un proyecto en el calendario: lo previsto junto a lo que de verdad duró.
+ * Las tareas de un proyecto, o una sola, en el calendario: lo previsto junto a lo que de verdad duró.
  * Las posiciones van en porcentaje del ancho, de la primera fecha a la última.
  */
 class LineaDeTiempo
@@ -24,11 +24,12 @@ class LineaDeTiempo
 
     private int $dias = 0;
 
-    public function __construct(Proyecto $proyecto)
+    public function __construct(Proyecto $proyecto, ?RoadmapItem $sola = null)
     {
         $this->hoy = Carbon::parse(RoadmapItem::hoy());
 
         $this->tareas = $proyecto->roadmapItems()
+            ->when($sola, fn ($query) => $query->whereKey($sola->id))
             ->with(['responsable', 'cambiosEstado'])
             ->get()
             ->sortBy(fn (RoadmapItem $tarea) => [
@@ -45,8 +46,10 @@ class LineaDeTiempo
             return;
         }
 
+        $entrega = $sola ? '' : $proyecto->fecha_fin?->toDateString() ?? '';
+
         $this->inicio = Carbon::parse($fechas->min());
-        $this->dias = (int) $this->inicio->diffInDays(max($fechas->max(), $proyecto->fecha_fin?->toDateString() ?? '')) + 1;
+        $this->dias = (int) $this->inicio->diffInDays(max($fechas->max(), $entrega)) + 1;
     }
 
     public function tieneFechas(): bool
@@ -55,7 +58,7 @@ class LineaDeTiempo
     }
 
     /**
-     * @return Collection<int, array{tarea: RoadmapItem, previsto: ?array{float, float}, real: ?array{float, float}, tardo: bool, detalle: string}>
+     * @return Collection<int, array{tarea: RoadmapItem, previsto: ?array{float, float}, real: ?array{float, float}, tardo: bool, previstoTexto: ?string, realTexto: ?string, detalle: string}>
      */
     public function filas(): Collection
     {
@@ -65,20 +68,23 @@ class LineaDeTiempo
             $desde = $tarea->fecha_inicio ?? $tarea->fecha_fin;
             $hasta = $tarea->fecha_fin ?? $tarea->fecha_inicio;
 
+            $previstoTexto = $desde ? $this->intervalo($desde, $hasta) : null;
+            $realTexto = $tarea->inicio_real && $finReal ? match ($tarea->estado) {
+                Estado::Completado => $this->intervalo($tarea->inicio_real, $finReal),
+                Estado::Pausado => $this->intervalo($tarea->inicio_real, $finReal).', en pausa',
+                default => 'desde el '.Fecha::corta($tarea->inicio_real),
+            } : null;
+
             return [
                 'tarea' => $tarea,
                 'previsto' => $desde ? $this->barra($desde, $hasta) : null,
                 'real' => $tarea->inicio_real && $finReal ? $this->barra($tarea->inicio_real, $finReal) : null,
                 'tardo' => $diasReales !== null && $tarea->diasPrevistos() !== null && $diasReales > $tarea->diasPrevistos(),
+                'previstoTexto' => $previstoTexto,
+                'realTexto' => $realTexto,
                 'detalle' => implode(' ', array_filter([
-                    $desde ? 'Previsto: '.$this->intervalo($desde, $hasta).'.' : null,
-                    $tarea->inicio_real && $finReal
-                        ? 'Real: '.match ($tarea->estado) {
-                            Estado::Completado => $this->intervalo($tarea->inicio_real, $finReal),
-                            Estado::Pausado => $this->intervalo($tarea->inicio_real, $finReal).', en pausa',
-                            default => 'desde el '.Fecha::corta($tarea->inicio_real),
-                        }.'.'
-                        : null,
+                    $previstoTexto ? "Previsto: {$previstoTexto}." : null,
+                    $realTexto ? "Real: {$realTexto}." : null,
                 ])),
             ];
         });

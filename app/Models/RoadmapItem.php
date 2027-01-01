@@ -75,6 +75,14 @@ class RoadmapItem extends Model
     }
 
     /**
+     * El editor guarda «<p></p>» cuando no se escribe nada.
+     */
+    public function tieneDescripcion(): bool
+    {
+        return filled(trim(strip_tags($this->descripcion ?? '')));
+    }
+
+    /**
      * Qué parte de las subtareas está hecha. Sin subtareas, el progreso se pone a mano.
      */
     public function progresoSubtareas(): ?int
@@ -169,6 +177,16 @@ class RoadmapItem extends Model
     }
 
     /**
+     * Cuántos días faltan para la entrega; en negativo, los que han pasado.
+     */
+    public function diasHastaEntrega(): ?int
+    {
+        return $this->fecha_fin
+            ? (int) Carbon::parse(self::hoy())->diffInDays($this->fecha_fin->toDateString(), false)
+            : null;
+    }
+
+    /**
      * Lo que conviene saber de la entrega de una tarea abierta.
      */
     public function avisoEntrega(): ?string
@@ -177,7 +195,7 @@ class RoadmapItem extends Model
             return null;
         }
 
-        return match ((int) Carbon::parse(self::hoy())->diffInDays($this->fecha_fin->toDateString(), false)) {
+        return match ($this->diasHastaEntrega()) {
             0 => 'Es hoy',
             1 => 'Es mañana',
             default => $this->estaAtrasada() ? 'Atrasada' : null,
@@ -197,7 +215,7 @@ class RoadmapItem extends Model
             return 'para el '.Fecha::corta($this->fecha_fin);
         }
 
-        $dias = (int) Carbon::parse(self::hoy())->diffInDays($this->fecha_fin->toDateString(), false);
+        $dias = $this->diasHastaEntrega();
 
         return match (true) {
             $dias < 0 => trans_choice('{1} venció ayer|[2,*] venció hace :count días', -$dias),
@@ -223,25 +241,33 @@ class RoadmapItem extends Model
      */
     public function diasReales(): ?int
     {
-        if (! $this->inicio_real || $this->estado === Estado::Cancelado) {
-            return null;
-        }
+        $fin = $this->finDeLaCuenta();
 
-        $fin = $this->estado === Estado::Completado ? $this->fin_real : Carbon::parse(self::hoy());
+        return $fin ? max(1, self::dias($this->inicio_real, $fin) - $this->diasParados()) : null;
+    }
 
-        if (! $fin) {
-            return null;
-        }
-
-        return max(1, self::dias($this->inicio_real, $fin) - $this->diasParados($this->inicio_real, $fin));
+    private function finDeLaCuenta(): ?CarbonInterface
+    {
+        return match (true) {
+            ! $this->inicio_real, $this->estado === Estado::Cancelado => null,
+            $this->estado === Estado::Completado => $this->fin_real,
+            default => Carbon::parse(self::hoy()),
+        };
     }
 
     /**
      * Los días enteros que la tarea estuvo parada: el día en que se pausa
      * y el día en que se retoma cuentan como trabajados.
      */
-    private function diasParados(CarbonInterface $inicio, CarbonInterface $fin): int
+    public function diasParados(): int
     {
+        $inicio = $this->inicio_real;
+        $fin = $this->finDeLaCuenta();
+
+        if (! $fin) {
+            return 0;
+        }
+
         $cambios = $this->cambiosEstado->values();
 
         return $cambios->map(function (CambioEstado $cambio, int $i) use ($cambios, $inicio, $fin) {

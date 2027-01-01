@@ -6,7 +6,6 @@ use App\Filament\Resources\Proyectos\Forms\RoadmapItemForm;
 use App\Filament\Resources\Proyectos\Pages\VistaProyecto;
 use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\RoadmapItem;
-use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -27,12 +26,21 @@ class VerTareaAction extends ViewAction
             // Dentro va el formulario de las subtareas, y un formulario no puede contener otro.
             ->formWrapper(false)
             ->modalWidth('3xl')
+            ->extraModalWindowAttributes(['class' => 'ventana-tarea'])
             ->modalHeading(fn (RoadmapItem $record) => $record->titulo)
-            ->modalDescription(fn (RoadmapItem $record) => $record->proyecto->nombre)
-            ->modalContent(fn (RoadmapItem $record) => view('filament.roadmap.detalle-tarea', ['tarea' => $record]))
+            ->modalDescription(fn (RoadmapItem $record, Component $livewire) => $livewire instanceof VistaProyecto
+                ? $record->proyecto->nombre
+                : str('<a href="'.e(ProyectoResource::hojaDeRuta($record->proyecto_id)).'" title="Ver la hoja de ruta">'
+                    .e($record->proyecto->nombre).'</a>')->toHtmlString())
+            ->modalCancelAction(false)
+            ->registerModalActions([DescribirTareaAction::make()])
+            ->modalContent(fn (RoadmapItem $record, self $action) => view('filament.roadmap.detalle-tarea', [
+                'tarea' => $record,
+                'describir' => $action->getModalAction('describir'),
+            ]))
             ->extraModalFooterActions([
-                ActualizarTareaAction::make(),
-                CompletarTareaAction::make(),
+                CompletarTareaAction::make()->color('primary')->icon(null),
+                ActualizarTareaAction::make()->color('gray')->icon(null),
                 // Cambiar los datos o borrarla, solo desde su proyecto.
                 EditAction::make()
                     ->color('gray')
@@ -50,12 +58,6 @@ class VerTareaAction extends ViewAction
                     ->successNotificationTitle('Tarea borrada')
                     ->modalDescription('Se borran también sus subtareas y su actividad. No se puede deshacer.')
                     ->cancelParentActions(),
-                Action::make('hojaDeRuta')
-                    ->label('Ver la hoja de ruta')
-                    ->icon('heroicon-o-list-bullet')
-                    ->color('gray')
-                    ->hidden(fn (Component $livewire) => $livewire instanceof VistaProyecto)
-                    ->url(fn (RoadmapItem $record) => ProyectoResource::hojaDeRuta($record->proyecto_id)),
             ]);
     }
 }

@@ -88,7 +88,7 @@ test('la actividad guarda quién cambió el estado, solo cuando cambia', functio
     expect(CambioEstado::pluck('estado')->all())->toBe([Estado::Pendiente, Estado::EnProgreso])
         ->and(CambioEstado::pluck('user_id')->unique()->all())->toBe([$this->ana->id]);
 
-    expect(view('filament.roadmap.detalle-tarea', ['tarea' => $tarea])->render())->toContain('01/06/2026 · Ana');
+    expect(view('filament.roadmap.detalle-tarea', ['tarea' => $tarea])->render())->toContain('Ana la puso en marcha el 1 de junio.');
 });
 
 test('cada quien ve las tareas de su grupo y el administrador todas', function () {

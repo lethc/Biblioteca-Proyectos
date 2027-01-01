@@ -1295,3 +1295,257 @@
         }
     }
 }
+
+/* Una tarea abierta: cómo va y qué falta. Los colores de las barras son los de la línea de tiempo. */
+.detalle-tarea {
+    display: grid;
+    gap: 1.5rem;
+
+    & .hechos {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem 1.5rem;
+
+        @variant max-sm {
+            column-gap: 1rem;
+        }
+
+        & > p {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+    }
+
+    & .titular {
+        font-family: var(--font-titulo);
+        font-size: var(--text-xl);
+        line-height: 1.75rem;
+        font-weight: 600;
+        text-wrap: balance;
+        outline: none;
+    }
+
+    & .tiempos {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: .5rem 1rem;
+
+        & > div {
+            display: grid;
+            grid-column: 1 / -1;
+            grid-template-columns: subgrid;
+            align-items: center;
+        }
+
+        & .cuanto {
+            grid-column: 3;
+            text-align: end;
+            font-variant-numeric: tabular-nums;
+        }
+
+        & .via {
+            position: relative;
+            grid-row: 1;
+            grid-column: 2;
+            height: .55rem;
+        }
+
+        & .via .barra:is(.previsto, .real) {
+            inset-block: 0;
+        }
+
+        /* En estrecho, la barra baja de línea y ocupa todo el ancho. */
+        @variant max-sm {
+            grid-template-columns: auto minmax(0, 1fr);
+
+            & .cuanto {
+                grid-column: 2;
+            }
+
+            & .via {
+                grid-row: 2;
+                grid-column: 1 / -1;
+                margin-top: .375rem;
+            }
+        }
+    }
+
+    & .rotulo {
+        display: flex;
+        align-items: baseline;
+        gap: .625rem;
+        padding-bottom: .5rem;
+        border-bottom: 1px solid var(--linea);
+
+        & h3 {
+            font-weight: 600;
+        }
+
+        & .fi-link {
+            margin-inline-start: auto;
+        }
+    }
+
+    & .subtareas > li,
+    & .nueva {
+        display: flex;
+        min-height: 2.75rem;
+        align-items: center;
+        gap: .75rem;
+        padding-block: .25rem;
+        border-bottom: 1px solid var(--linea);
+    }
+
+    & .subtareas .nombre {
+        flex: 1;
+        min-width: 0;
+        padding-block: .375rem;
+        text-align: start;
+        overflow-wrap: anywhere;
+    }
+
+    & .hecha .nombre {
+        color: var(--gray-600);
+        text-decoration: line-through;
+
+        @variant dark {
+            color: var(--gray-400);
+        }
+    }
+
+    & .fi-checkbox-input {
+        margin-inline: .125rem;
+    }
+
+    & .nueva {
+        color: var(--gray-600);
+
+        @variant dark {
+            color: var(--gray-400);
+        }
+
+        &:focus-within {
+            border-color: var(--real);
+        }
+    }
+
+    & .escribir {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        padding: .375rem 0;
+        border: 0;
+        background: transparent;
+        font-size: inherit;
+        color: var(--gray-950);
+        outline: none;
+        box-shadow: none;
+
+        &::placeholder {
+            color: var(--gray-600);
+            opacity: 1;
+        }
+
+        @variant dark {
+            color: white;
+
+            &::placeholder {
+                color: var(--gray-400);
+            }
+        }
+    }
+
+    & li .escribir {
+        border-bottom: 1px solid var(--real);
+    }
+
+    & .error {
+        margin-top: .375rem;
+        color: var(--danger-700);
+
+        @variant dark {
+            color: var(--danger-400);
+        }
+    }
+
+    & .pie {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: start;
+        gap: .5rem 1rem;
+    }
+
+    & .enlace {
+        font-weight: 500;
+        color: var(--primary-600);
+
+        @variant dark {
+            color: var(--primary-400);
+        }
+    }
+
+    & summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1rem;
+        cursor: pointer;
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &:hover .enlace {
+            text-decoration: underline;
+        }
+    }
+
+    & details[open] {
+        flex-basis: 100%;
+
+        & .si-plegada {
+            display: none;
+        }
+    }
+
+    & details:not([open]) .si-abierta {
+        display: none;
+    }
+
+    & details li {
+        display: grid;
+        grid-template-columns: 4rem minmax(0, 1fr);
+        gap: 1rem;
+        padding-top: .5rem;
+    }
+}
+
+/* El título de la tarea no puede ser más pequeño que la frase que lo sigue. */
+.ventana-tarea {
+    & .fi-modal-heading {
+        font-size: var(--text-xl);
+        line-height: 1.75rem;
+        overflow-wrap: anywhere;
+    }
+
+    @variant max-sm {
+        & .fi-modal-footer-actions > * {
+            flex: 1 1 40%;
+        }
+    }
+}
+
+.fi-modal-description a {
+    font-weight: 500;
+    color: var(--primary-600);
+
+    @variant dark {
+        color: var(--primary-400);
+    }
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
