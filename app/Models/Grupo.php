@@ -21,6 +21,18 @@ class Grupo extends Model
         return $this->hasMany(User::class);
     }
 
+    /**
+     * Deja en el grupo solo a estas personas. Quien sale se queda sin grupo.
+     *
+     * @param  array<int|string>  $ids
+     */
+    public function cambiarMiembros(array $ids): void
+    {
+        $this->usuarios()->whereKeyNot($ids)->update(['grupo_id' => null]);
+
+        User::whereKey($ids)->update(['grupo_id' => $this->id]);
+    }
+
     public function avisoAlEliminar(): string
     {
         $miembros = $this->usuarios()->orderBy('name')->pluck('name');

@@ -2170,209 +2170,112 @@
     }
 }
 
-/* Grupos, Usuarios y Categorías: la lista a un lado y la ficha de lo elegido al otro. */
-.con-indice {
-    align-items: start;
-
-    @variant lg {
-        grid-template-columns: 16rem minmax(0, 1fr);
-        gap: 3rem;
+/* Usuarios: como Compañeros, con lo que puede hacer un administrador. */
+.usuarios {
+    & .buscador {
+        max-width: 24rem;
     }
 
-    /* En el móvil, una cosa cada vez. */
-    &:not(.abierta) > .ficha,
-    &.abierta > .indice {
-        @variant max-lg {
-            display: none;
-        }
-    }
-
-    /* Ahí la lista aún no enseña ninguna ficha: no se marca la primera. */
-    &:not(.abierta) > .indice a[aria-current]:not(:hover) {
-        @variant max-lg {
-            color: inherit;
-            background: none;
-        }
-    }
-
-    & .volver {
-        justify-self: start;
-
-        @variant lg {
-            display: none;
-        }
-    }
-
-    & > .indice {
-        display: grid;
-        gap: .25rem;
-
-        @variant lg {
-            position: sticky;
-            top: 5.5rem;
-            max-height: calc(100dvh - 7rem);
-            /* Sin recortar el borde del foco. */
-            margin: -.25rem;
-            padding: .25rem;
-            overflow-y: auto;
-        }
-
-        & h2 {
-            padding: .75rem .75rem .25rem;
-            border: 0;
-            font-size: .8125rem;
-            color: var(--gray-600);
-
-            @variant dark {
-                color: var(--gray-400);
-            }
-        }
-
-        & li a {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: .75rem;
-            padding: .5rem .75rem;
-            border-radius: .5rem;
-            color: inherit;
-            overflow-wrap: anywhere;
-
-            &:hover,
-            &[aria-current] {
-                background: var(--gray-100);
-                text-decoration: none;
-
-                @variant dark {
-                    background: color-mix(in oklab, white 5%, transparent);
-                }
-            }
-
-            &[aria-current] {
-                color: var(--primary-600);
-
-                @variant dark {
-                    color: var(--primary-400);
-                }
-            }
-        }
-
-        & .persona {
-            display: flex;
-            align-items: center;
-            gap: .625rem;
-        }
-
-        & .cuantos {
-            color: var(--gray-600);
-
-            @variant dark {
-                color: var(--gray-400);
-            }
-        }
-
-        & .crear {
-            justify-self: start;
-            margin: .5rem .625rem;
-        }
-    }
-
-    & > .ficha {
-        display: grid;
-        gap: 2rem;
-
-        @variant lg {
-            min-height: 24rem;
-            align-content: start;
-            padding-inline-start: 3rem;
-            border-inline-start: 1px solid var(--linea);
-        }
-    }
-
-    & .titular {
+    & section > header {
         display: flex;
-        align-items: center;
+        align-items: end;
+        justify-content: space-between;
         gap: 1rem;
+        scroll-margin-top: 5.5rem;
+        border-bottom: 1px solid var(--linea);
 
         & h2 {
-            display: flex;
-            align-items: center;
-            gap: .625rem;
-            padding: 0;
             border: 0;
-            font-size: var(--text-xl);
-            overflow-wrap: anywhere;
         }
 
-        & .color {
-            flex-shrink: 0;
-            width: 2.5rem;
-            height: 2.5rem;
-            border-radius: .5rem;
+        & .fi-btn,
+        & .suave {
+            margin-bottom: .5rem;
+        }
+    }
+
+    & .companero {
+        @variant lg {
+            grid-template-columns: 3.5rem minmax(0, 1.3fr) minmax(0, 1fr) 10rem;
         }
     }
 
     & .contacto {
         flex-direction: row;
+        margin: 0;
+
+        & a {
+            overflow-wrap: anywhere;
+        }
     }
 
-    & section > h3 {
+    /* Una cuenta por aprobar no tiene tareas: en el móvil, sin hueco. */
+    & .ahora:not(:has(*)) {
+        @variant max-lg {
+            display: none;
+        }
+    }
+
+    /* A dónde puede ir algo que aún no está colocado, a un clic. */
+    & .destinos {
         display: flex;
         flex-wrap: wrap;
-        align-items: baseline;
-        gap: .25rem 1rem;
-        padding-bottom: .5rem;
-        border-bottom: 1px solid var(--linea);
-
-        & .suave {
-            font-size: var(--text-sm);
-            font-weight: 400;
-        }
+        gap: .5rem;
     }
 
-    & .filas > li {
-        display: grid;
-        gap: .125rem 1rem;
+    & .acciones {
+        display: flex;
         align-items: center;
-        padding-block: .625rem;
-        border-bottom: 1px solid var(--linea);
-    }
+        align-self: start;
+        gap: .75rem;
 
-    & .persona:is(li) {
-        grid-template-columns: 2.5rem minmax(0, 1fr);
-
-        @variant sm {
-            grid-template-columns: 2.5rem minmax(0, 1.3fr) minmax(0, 1fr) 12rem;
-        }
-
-        & > :nth-child(n + 3) {
-            grid-column-start: 2;
-
-            @variant sm {
-                grid-column-start: auto;
-            }
+        @variant lg {
+            justify-content: end;
         }
     }
+}
 
-    & .trabajo {
-        @variant sm {
-            grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 8rem;
+/* Grupos: la gente a un lado y sus proyectos al otro. */
+.grupos {
+    & section > header > .fi-link {
+        margin-bottom: .5rem;
+    }
 
-            & > :last-child {
-                text-align: end;
-            }
+    & .dentro {
+        display: grid;
+        gap: 1rem 3rem;
+        padding-top: .75rem;
+
+        @variant lg {
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
         }
     }
 
-    & .proyecto {
-        @variant sm {
-            grid-template-columns: minmax(0, 1.5fr) 6.5rem minmax(0, 1fr) 12rem;
-        }
+    & .miembro {
+        display: grid;
+        grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+        gap: .5rem .875rem;
+        align-items: center;
+        padding-block: .5rem;
     }
 
-    & .cambiar-de-sitio {
-        @variant max-sm {
-            margin-top: .375rem;
+    & .dentro ul:not(:empty) + .fi-link {
+        margin-top: .5rem;
+    }
+
+    & .miembro h3 {
+        font-size: inherit;
+    }
+
+    & .trabajos {
+        display: grid;
+        align-content: start;
+        gap: .75rem;
+        padding-block: .5rem;
+
+        & h3 {
+            font-size: inherit;
+            font-weight: 400;
         }
     }
 
@@ -2384,65 +2287,92 @@
         }
     }
 
-    & .anadir {
-        max-width: 24rem;
-        margin-top: 1rem;
-    }
-
     & .sueltos {
+        padding-top: .5rem;
+    }
+
+    & .destinos {
+        @variant max-lg {
+            grid-column: 2 / -1;
+        }
+    }
+}
+
+/* Categorías: cada una con sus proyectos. */
+.categorias {
+    & section > header > .enlaces {
         display: flex;
-        flex-wrap: wrap;
-        gap: .25rem .75rem;
-        margin-top: .625rem;
+        flex-shrink: 0;
+        gap: 1rem;
+        margin-bottom: .5rem;
     }
 
-    & .ver-todos,
-    & .perfil-a-medias {
-        margin-top: .875rem;
-    }
-
-    & .cuenta {
+    & .proyecto {
         display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: .375rem 1.5rem;
-        padding-top: 1rem;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .125rem 1rem;
+        align-items: center;
+        padding-block: .625rem;
 
-        @variant sm {
-            grid-template-columns: 7rem minmax(0, 20rem);
-            row-gap: 1rem;
+        & + .proyecto {
+            border-top: 1px solid var(--linea);
         }
 
-        & dt {
-            align-self: center;
-            font-weight: 500;
-        }
-
-        & dd {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: .375rem .75rem;
-            min-height: 2.25rem;
-
-            @variant max-sm {
-                margin-bottom: .625rem;
+        & > :last-child {
+            @variant max-lg {
+                grid-area: 1 / 2 / span 3;
             }
         }
 
-        & .cambiar-de-sitio {
-            flex: 1;
-            margin: 0;
+        @variant lg {
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, .7fr) minmax(0, 1fr) 2.25rem;
+            min-height: 3.25rem;
+        }
+
+        &.suelto {
+            @variant lg {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+            }
+
+            & .destinos {
+                @variant max-lg {
+                    grid-area: auto / 1 / auto / -1;
+                    margin-top: .375rem;
+                }
+
+                @variant lg {
+                    justify-content: end;
+                }
+            }
         }
     }
 
-    & .roles {
+    & .proyecto h3 {
+        font-size: inherit;
+        font-weight: 500;
+
+        & a {
+            color: var(--primary-600);
+
+            @variant dark {
+                color: var(--primary-400);
+            }
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+
+    & .lleva {
         display: flex;
+        align-items: center;
         gap: .5rem;
     }
 
-    & .borrar {
-        padding-top: 1rem;
-        border-top: 1px solid var(--linea);
+    & .nada,
+    & .ver-todos {
+        padding-top: .75rem;
     }
 }
 
@@ -2488,14 +2418,8 @@
     }
 
     & section > header {
-        display: flex;
         align-items: baseline;
-        gap: 1rem;
-        border-bottom: 1px solid var(--linea);
-
-        & h2 {
-            border: 0;
-        }
+        justify-content: start;
     }
 
     & .galeria {

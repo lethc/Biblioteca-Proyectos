@@ -29,12 +29,11 @@ class ViewUser extends ViewRecord
                 ->icon('heroicon-o-arrow-left')
                 ->color('gray')
                 ->url(
-                    FilamentUrl::volver(UserResource::getUrl('index', ['usuario' => $this->record->getKey()]))
+                    FilamentUrl::volver(UserResource::getUrl('index'))
                 ),
             AprobarCuentaAction::make()
                 ->color('primary'),
-            EditAction::make()
-                ->modalWidth('xl'),
+            EditAction::make(),
         ];
     }
 }

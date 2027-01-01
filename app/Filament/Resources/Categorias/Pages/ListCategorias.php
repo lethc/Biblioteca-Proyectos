@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Categorias\Pages;
 
-use App\Filament\Concerns\ConIndice;
 use App\Filament\Resources\Categorias\CategoriaResource;
 use App\Models\Categoria;
 use App\Models\Proyecto;
@@ -16,14 +15,12 @@ use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Las categorías y, al lado, los proyectos de la elegida.
+ * Qué proyectos hay en cada categoría y cuáles siguen sin una.
  */
 class ListCategorias extends Page
 {
-    use ConIndice;
-
-    /** Los más recientes. El resto se ve en la lista de proyectos. */
-    public const A_LA_VISTA = 15;
+    /** Los más recientes de cada categoría. El resto se ve en la lista de proyectos. */
+    public const A_LA_VISTA = 5;
 
     protected static string $resource = CategoriaResource::class;
 
@@ -31,30 +28,22 @@ class ListCategorias extends Page
 
     protected string $view = 'filament.resources.categorias.pages.categorias';
 
-    /** El proyecto que se acaba de elegir para traerlo a la categoría. */
-    public int|string|null $nuevo = null;
-
-    protected static function enLaDireccion(): string
-    {
-        return 'categoria';
-    }
-
     public function getBreadcrumbs(): array
     {
         return [];
     }
 
-    public function crearAction(): CreateAction
+    protected function getHeaderActions(): array
     {
-        return CreateAction::make('crear')
-            ->model(Categoria::class)
-            ->schema(fn (Schema $schema) => CategoriaResource::form($schema))
-            ->label('Nueva categoría')
-            ->modalHeading('Nueva categoría')
-            ->modalWidth('lg')
-            ->createAnother(false)
-            ->successNotificationTitle('Categoría creada')
-            ->after(fn (Categoria $record) => $this->elegido = $record->id);
+        return [
+            CreateAction::make()
+                ->model(Categoria::class)
+                ->schema(fn (Schema $schema) => CategoriaResource::form($schema))
+                ->label('Nueva categoría')
+                ->modalHeading('Nueva categoría')
+                ->modalWidth('lg')
+                ->createAnother(false),
+        ];
     }
 
     public function editarAction(): EditAction
@@ -66,17 +55,17 @@ class ListCategorias extends Page
             ->modalWidth('lg');
     }
 
-    public function borrarAction(): DeleteAction
+    public function eliminarAction(): DeleteAction
     {
-        return DeleteAction::make('borrar')
-            // Sin findOrFail: se vuelve a buscar después de borrarla.
+        return DeleteAction::make('eliminar')
+            // Sin findOrFail: se vuelve a buscar después de eliminarla.
             ->record(fn (array $arguments) => Categoria::find($arguments['categoria'] ?? null))
-            ->modalHeading(fn (Categoria $record) => "¿Borrar «{$record->nombre}»?")
+            ->modalHeading(fn (Categoria $record) => "¿Eliminar «{$record->nombre}»?")
             ->modalDescription(fn (Categoria $record) => $record->proyectos()->exists()
                 ? 'Sus proyectos no se borran.'
                 : 'No tiene proyectos.')
-            ->modalSubmitActionLabel('Borrar')
-            ->successNotificationTitle('Categoría borrada')
+            ->modalSubmitActionLabel('Eliminar')
+            ->successNotificationTitle('Categoría eliminada')
             ->schema(fn (Categoria $record) => [
                 Select::make('destino')
                     ->label(trans_choice('{1} Su proyecto pasa a|[2,*] Sus :count proyectos pasan a', $record->proyectos()->count()))
@@ -86,37 +75,9 @@ class ListCategorias extends Page
             ])
             ->using(function (Categoria $record, array $data) {
                 $record->eliminar(Categoria::find($data['destino'] ?? null));
-                $this->elegido = null;
 
                 return true;
             });
-    }
-
-    /** Trae un proyecto en cuanto se elige su nombre. */
-    public function traer(Schema $schema): Schema
-    {
-        return $schema->components([
-            Select::make('nuevo')
-                ->hiddenLabel()
-                ->label('Traer un proyecto')
-                ->placeholder('Traer un proyecto por su nombre')
-                ->searchable()
-                ->options(fn () => Proyecto::with('categoria')
-                    ->orderBy('nombre')
-                    ->get()
-                    ->where('categoria_id', '!==', $this->categoriaElegida()?->id)
-                    ->mapWithKeys(fn (Proyecto $proyecto) => [
-                        $proyecto->id => $proyecto->categoria ? "{$proyecto->nombre} (ahora en {$proyecto->categoria->nombre})" : $proyecto->nombre,
-                    ]))
-                ->live()
-                ->afterStateUpdated(function (int|string|null $state) {
-                    $this->nuevo = null;
-
-                    if (filled($state) && $categoria = $this->categoriaElegida()) {
-                        $this->mover((int) $state, $categoria->id);
-                    }
-                }),
-        ]);
     }
 
     /** Sin categoría de destino, el proyecto se queda sin ninguna. */
@@ -135,35 +96,15 @@ class ListCategorias extends Page
             ->send();
     }
 
-    private function categoriaElegida(): ?Categoria
-    {
-        return Categoria::find($this->eleccion($this->claves())['clave']);
-    }
-
-    /** @return array<int, int|string> */
-    private function claves(): array
-    {
-        return [
-            ...Categoria::porNombre()->modelKeys(),
-            ...(Proyecto::whereNull('categoria_id')->exists() ? [self::SUELTOS] : []),
-        ];
-    }
-
     /** @return array<string, mixed> */
     protected function getViewData(): array
     {
-        $eleccion = $this->eleccion($this->claves());
-        $categorias = Categoria::porNombre(Categoria::withCount('proyectos'));
-        $categoria = $categorias->find($eleccion['clave']);
-        $cuantosSueltos = Proyecto::whereNull('categoria_id')->count();
+        $recientes = fn ($query) => $query->with('usuario')->latest()->latest('id')->limit(self::A_LA_VISTA);
 
         return [
-            ...$eleccion,
-            'categorias' => $categorias,
-            'cuantosSueltos' => $cuantosSueltos,
-            'categoria' => $categoria,
-            'proyectos' => Proyecto::where('categoria_id', $categoria?->id)->with('usuario')->latest()->latest('id')->limit(self::A_LA_VISTA)->get(),
-            'cuantos' => $categoria->proyectos_count ?? $cuantosSueltos,
+            'categorias' => Categoria::porNombre(Categoria::withCount('proyectos')->with(['proyectos' => $recientes])),
+            'sueltos' => $recientes(Proyecto::whereNull('categoria_id'))->get(),
+            'cuantosSueltos' => Proyecto::whereNull('categoria_id')->count(),
         ];
     }
 }

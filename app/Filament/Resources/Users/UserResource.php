@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Users;
 
+use App\Filament\Resources\Users\Pages\CreateUser;
+use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\Pages\ViewUser;
 use App\Filament\Resources\Users\Schemas\UserForm;
@@ -54,11 +56,6 @@ class UserResource extends Resource
         return ['Correo' => $record->email];
     }
 
-    public static function getGlobalSearchResultUrl(Model $record): ?string
-    {
-        return self::getUrl('index', ['usuario' => $record->getKey()]);
-    }
-
     /**
      * Cuentas que esperan aprobación.
      */
@@ -83,7 +80,9 @@ class UserResource extends Resource
     {
         return [
             'index' => ListUsers::route('/'),
+            'create' => CreateUser::route('/create'),
             'view' => ViewUser::route('/{record}'),
+            'edit' => EditUser::route('/{record}/edit'),
         ];
     }
 }
