@@ -154,13 +154,33 @@ class Proyecto extends Model
     }
 
     /**
-     * Proyectos donde el responsable o algún miembro es de ese grupo.
+     * Proyectos donde el responsable o algún miembro es de esos grupos.
+     *
+     * @param  array<int, int|string>  $grupos
      */
-    public function scopeDeGrupo(Builder $query, int|string $grupo): void
+    public function scopeDeGrupo(Builder $query, array $grupos): void
     {
+        $deEllos = fn (Builder $query) => $query->whereIn('grupo_id', $grupos);
+
         $query->where(fn (Builder $query) => $query
-            ->whereRelation('usuario', 'grupo_id', $grupo)
-            ->orWhereRelation('miembros', 'grupo_id', $grupo));
+            ->whereHas('usuario', $deEllos)
+            ->orWhereHas('miembros', $deEllos));
+    }
+
+    /**
+     * Cada palabra tiene que salir en el nombre, la descripción o el equipo.
+     */
+    public function scopeBuscar(Builder $query, string $texto): void
+    {
+        foreach (Str::of($texto)->squish()->explode(' ')->filter() as $palabra) {
+            $seLlama = fn (Builder $query) => $query->whereLike('name', "%{$palabra}%");
+
+            $query->where(fn (Builder $query) => $query
+                ->whereLike('nombre', "%{$palabra}%")
+                ->orWhereLike('descripcion', "%{$palabra}%")
+                ->orWhereHas('usuario', $seLlama)
+                ->orWhereHas('miembros', $seLlama));
+        }
     }
 
     public function participa(User $user): bool
@@ -252,6 +272,42 @@ class Proyecto extends Model
         $resumen = $this->resumenTareas();
 
         return $resumen['total'] > 0 && $this->plazoGastado() > $resumen['avance'] + 10;
+    }
+
+    /**
+     * Cómo va y cuándo se entrega, para las listas: «2 tareas atrasadas», «Entrega en 5 días».
+     *
+     * @return array{texto: string, color: string, entrega: ?string}
+     */
+    public function enLista(): array
+    {
+        if (! in_array($this->estado, Estado::abiertos(), true)) {
+            return [
+                'texto' => $this->estado->getLabel(),
+                'color' => 'gray',
+                'entrega' => $this->estado === Estado::Completado && $this->fecha_fin
+                    ? 'Entrega: '.Fecha::corta($this->fecha_fin)
+                    : null,
+            ];
+        }
+
+        $atrasadas = $this->resumenTareas()['atrasadas'];
+        $situacion = $this->situacion();
+        $dias = $this->fecha_fin ? (int) Carbon::parse(RoadmapItem::hoy())->diffInDays($this->fecha_fin->toDateString(), false) : null;
+
+        return [
+            'texto' => $atrasadas ? trans_choice('{1} 1 tarea atrasada|[2,*] :count tareas atrasadas', $atrasadas) : $situacion['texto'],
+            'color' => $situacion['color'],
+            'entrega' => match (true) {
+                $this->estado === Estado::Pausado => $atrasadas ? 'En pausa' : null,
+                $dias === null => null,
+                $dias < 0 => 'Era para el '.Fecha::corta($this->fecha_fin),
+                $dias === 0 => 'Entrega hoy',
+                $dias === 1 => 'Entrega mañana',
+                $dias <= 7 => "Entrega en {$dias} días",
+                default => 'Entrega el '.Fecha::corta($this->fecha_fin),
+            },
+        ];
     }
 
     public function sinEmpezar(): bool

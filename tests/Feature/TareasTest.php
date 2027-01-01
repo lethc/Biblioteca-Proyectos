@@ -265,13 +265,13 @@ test('desde un proyecto no se abren las tareas de otro', function () {
 test('un proyecto también se puede pausar o cancelar', function () {
     $this->actingAs($this->responsable);
 
-    foreach (['pausado' => 'Pausado', 'cancelado' => 'Cancelado'] as $estado => $nombre) {
+    foreach (['pausado' => ['Pausado', 'En pausa'], 'cancelado' => ['Cancelado', 'Cancelado']] as $estado => [$nombre, $enLista]) {
         Livewire::test(EditProyecto::class, ['record' => $this->proyecto->id])
             ->fillForm(['estado' => $estado])
             ->call('save')
             ->assertHasNoFormErrors();
 
         $this->get(ProyectoResource::getUrl('vista', ['record' => $this->proyecto]))->assertOk()->assertSee($nombre);
-        $this->get(ProyectoResource::getUrl('index'))->assertOk()->assertSee($nombre);
+        $this->get(ProyectoResource::getUrl('index'))->assertOk()->assertSee($enLista);
     }
 });

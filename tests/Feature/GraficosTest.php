@@ -110,17 +110,16 @@ test('los proyectos se cuentan por categoría, con los que no tienen al final', 
     $cliente = Categoria::firstOrCreate(['nombre' => 'Cliente'], ['color' => '#00D084']);
     $practicas = Categoria::firstOrCreate(['nombre' => 'Prácticas'], ['color' => '#0EA5E9']);
     Categoria::create(['nombre' => 'Vacía', 'color' => '#EAB308']);
-    $uno = Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Uno', 'categoria_id' => $practicas->id]);
-    $dos = Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Dos', 'categoria_id' => $practicas->id]);
+    Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Uno', 'categoria_id' => $practicas->id]);
+    Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Dos', 'categoria_id' => $practicas->id]);
     Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Tres', 'categoria_id' => $cliente->id]);
 
     expect(totales(ProyectosPorCategoria::class))->toBe(['Prácticas' => 2, 'Cliente' => 1, 'Sin categoría' => 1]);
 
-    foreach (['Prácticas' => [$uno, $dos], 'Sin categoría' => [$this->proyecto]] as $nombre => $proyectos) {
+    foreach (['Prácticas' => ['Dos', 'Uno'], 'Sin categoría' => [$this->proyecto->nombre]] as $nombre => $proyectos) {
         Livewire::withQueryParams(filtrosDe(ProyectosPorCategoria::class, $nombre))
             ->test(ListProyectos::class)
-            ->assertCanSeeTableRecords($proyectos)
-            ->assertCountTableRecords(count($proyectos));
+            ->tap(fn ($pagina) => expect(proyectosDe($pagina))->toBe($proyectos));
     }
 });
 

@@ -61,3 +61,13 @@ function tareasDe(Testable $pagina): array
 
     return array_map(intval(...), $encontradas[1]);
 }
+
+/**
+ * Los proyectos que se ven en la lista, por orden alfabético.
+ *
+ * @return array<int, string>
+ */
+function proyectosDe(Testable $pagina): array
+{
+    return $pagina->viewData('apartados')->pluck('proyectos')->flatten()->pluck('nombre')->sort()->values()->all();
+}

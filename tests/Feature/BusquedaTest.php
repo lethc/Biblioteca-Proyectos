@@ -10,13 +10,10 @@ use Livewire\Livewire;
 test('se encuentra lo mismo con tildes o sin ellas', function (string $busqueda) {
     Filament::setCurrentPanel('admin');
     $this->actingAs($ana = User::factory()->create());
-    $gestion = Proyecto::create(['user_id' => $ana->id, 'nombre' => 'Gestión de Ñandúes']);
-    $otro = Proyecto::create(['user_id' => $ana->id, 'nombre' => 'Agenda']);
+    Proyecto::create(['user_id' => $ana->id, 'nombre' => 'Gestión de Ñandúes']);
+    Proyecto::create(['user_id' => $ana->id, 'nombre' => 'Agenda']);
 
-    Livewire::test(ListProyectos::class)
-        ->searchTable($busqueda)
-        ->assertCanSeeTableRecords([$gestion])
-        ->assertCanNotSeeTableRecords([$otro]);
+    expect(proyectosDe(Livewire::test(ListProyectos::class)->set('buscar', $busqueda)))->toBe(['Gestión de Ñandúes']);
 
     expect(Filament::getGlobalSearchProvider()->getResults($busqueda)->getCategories()->flatten())->toHaveCount(1);
 })->with(['gestion', 'GESTIÓN', 'gestión', 'nandues']);

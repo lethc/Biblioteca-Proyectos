@@ -39,20 +39,10 @@
                     <div class="trabajos">
                         <h3 class="suave">En qué trabajan</h3>
                         @forelse ($grupo->proyectos as $proyecto)
-                            @php
-                                $situacion = $proyecto->situacion();
-                                $enPausa = $proyecto->estado === \App\Enums\Estado::Pausado;
-                                $porEntregar = $proyecto->fecha_fin?->toDateString() >= \App\Models\RoadmapItem::hoy();
-                                $atrasadas = $proyecto->resumenTareas()['atrasadas'];
-                                $antes = match (true) {
-                                    $enPausa && $atrasadas > 0 => 'En pausa. ',
-                                    ! $enPausa && $porEntregar => 'Se entrega el '.\App\Support\Fecha::corta($proyecto->fecha_fin).'. ',
-                                    default => '',
-                                };
-                            @endphp
+                            @php($va = $proyecto->enLista())
                             <div>
                                 <a href="{{ ProyectoResource::getUrl('vista', ['record' => $proyecto]) }}">{{ $proyecto->nombre }}</a>
-                                <p class="suave">{{ $antes }}<span @class(['mal' => $situacion['color'] === 'danger'])>{{ $atrasadas ? trans_choice('{1} 1 tarea atrasada|[2,*] :count tareas atrasadas', $atrasadas) : $situacion['texto'] }}</span></p>
+                                <p class="suave">{{ $va['entrega'] ? "{$va['entrega']}. " : '' }}<span @class(['mal' => $va['color'] === 'danger'])>{{ $va['texto'] }}</span></p>
                             </div>
                         @empty
                             <p class="suave">Sin proyectos abiertos</p>

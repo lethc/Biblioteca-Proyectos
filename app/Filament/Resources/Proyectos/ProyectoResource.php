@@ -7,13 +7,11 @@ use App\Filament\Resources\Proyectos\Pages\EditProyecto;
 use App\Filament\Resources\Proyectos\Pages\ListProyectos;
 use App\Filament\Resources\Proyectos\Pages\VistaProyecto;
 use App\Filament\Resources\Proyectos\Schemas\ProyectoForm;
-use App\Filament\Resources\Proyectos\Tables\ProyectosTable;
 use App\Models\Proyecto;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -66,17 +64,12 @@ class ProyectoResource extends Resource
     /** La lista con los proyectos de una categoría o, sin decir cuál, los que no tienen. */
     public static function deCategoria(?int $categoria): string
     {
-        return static::getUrl('index', ['filters' => ['categoria' => ['values' => [$categoria ?? '__empty']]]]);
+        return static::getUrl('index', ['categoria' => [$categoria ?? ListProyectos::SIN_CATEGORIA]]);
     }
 
     public static function form(Schema $schema): Schema
     {
         return ProyectoForm::configure($schema);
-    }
-
-    public static function table(Table $table): Table
-    {
-        return ProyectosTable::configure($table);
     }
 
     public static function getRelations(): array

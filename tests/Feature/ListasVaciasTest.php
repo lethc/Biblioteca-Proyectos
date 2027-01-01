@@ -15,23 +15,23 @@ beforeEach(function () {
     $this->actingAs($this->jefe);
 });
 
-test('una lista sin nada lo dice, y una búsqueda sin resultados dice otra cosa', function (string $lista, string $vacia, Closure $crear) {
-    Livewire::test($lista)
-        ->assertSee($vacia)
+test('sin proyectos se invita a crear uno, y una búsqueda sin resultados dice otra cosa', function () {
+    Livewire::test(ListProyectos::class)
+        ->assertSee('Todavía no hay proyectos')
         ->assertDontSee('Quitar la búsqueda y los filtros');
 
-    $registro = $crear();
+    Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Agenda']);
 
-    Livewire::test($lista)
-        ->searchTable('zzz')
+    Livewire::test(ListProyectos::class)
+        ->set('buscar', 'zzz')
         ->assertSee(['No hay resultados', 'Quitar la búsqueda y los filtros'])
-        ->assertDontSee($vacia)
-        ->callAction([['name' => 'verTodo', 'context' => ['table' => true]]])
-        ->assertCanSeeTableRecords([$registro])
-        ->assertDontSee('No hay resultados');
-})->with([
-    'proyectos' => [ListProyectos::class, 'Todavía no hay proyectos', fn () => Proyecto::create(['user_id' => test()->ana->id, 'nombre' => 'Agenda'])],
-]);
+        ->assertDontSee('Todavía no hay proyectos')
+        ->call('quitarFiltros')
+        ->assertSee('Agenda')
+        ->assertDontSee(['No hay resultados', 'Quitar filtros'])
+        ->set('buscar', 'agenda')
+        ->assertSee('Quitar filtros');
+});
 
 test('«Seguimiento» se abre filtrado, pero sin tareas no culpa a los filtros', function () {
     Livewire::test(Seguimiento::class)->assertSee('Todavía no hay tareas')->assertDontSee('Quitar los filtros');
@@ -56,7 +56,7 @@ test('sin proyectos propios se invita a crear uno o a mirar los demás', functio
 
     Livewire::test(ListProyectos::class)
         ->assertSee(['Todavía no participas en ningún proyecto', '«Todos los proyectos»'])
-        ->set('activeTab', 'todos')
+        ->set('cuales', 'todos')
         ->assertSee('Ajeno')
         ->assertDontSee('Todavía no participas');
 });

@@ -44,20 +44,20 @@ test('si no caben todos, el último hueco dice cuántos faltan y quiénes son', 
         ->assertSeeText('+2');
 });
 
-test('el equipo se ve en la galería, en la tabla y en la ficha', function () {
+test('el equipo se ve en la galería, en la lista y en la ficha', function () {
     ($this->sumar)('Luis Rojas');
 
     Livewire::test(ListProyectos::class)
         ->assertSeeHtml('title="Luis Rojas"')
         ->call('cambiarVista')
         ->assertSeeHtml('title="Luis Rojas"')
-        ->searchTable('zoe')
-        ->assertCanSeeTableRecords([$this->proyecto]);
+        ->set('buscar', 'zoe')
+        ->assertSee('Agenda');
 
     $this->get("/admin/proyectos/{$this->proyecto->id}/vista")->assertOk()->assertSee(['Equipo', 'Luis Rojas']);
 });
 
-test('la tabla no consulta la base de datos por cada equipo', function () {
+test('la lista no consulta la base de datos por cada equipo', function () {
     $lista = Livewire::test(ListProyectos::class)->call('cambiarVista');
     $consultas = function () use ($lista): int {
         DB::enableQueryLog();
@@ -76,5 +76,5 @@ test('la tabla no consulta la base de datos por cada equipo', function () {
     Auth::user()->syncRoles('admin');
 
     expect($consultas())->toBeLessThanOrEqual($conUno + 2);
-    $lista->assertCountTableRecords(6);
+    expect(proyectosDe($lista))->toHaveCount(6);
 });

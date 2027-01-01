@@ -97,18 +97,16 @@ test('el responsable sí cambia los miembros', function () {
 });
 
 test('la lista separa los proyectos propios de todos', function () {
-    $ajeno = Proyecto::create(['user_id' => $this->otro->id, 'nombre' => 'Ajeno', 'estado' => 'pendiente']);
+    Proyecto::create(['user_id' => $this->otro->id, 'nombre' => 'Ajeno', 'estado' => 'pendiente']);
+    $todos = collect(['Ajeno', $this->proyecto->nombre])->sort()->values()->all();
     $this->actingAs($this->miembro);
 
-    Livewire::test(ListProyectos::class)
-        ->assertCanSeeTableRecords([$this->proyecto])
-        ->assertCanNotSeeTableRecords([$ajeno])
-        ->set('activeTab', 'todos')
-        ->assertCanSeeTableRecords([$this->proyecto, $ajeno])
-        ->assertActionHidden(TestAction::make(EditAction::class)->table($ajeno));
+    $pagina = Livewire::test(ListProyectos::class)->assertSee('Mis proyectos');
+    expect(proyectosDe($pagina))->toBe([$this->proyecto->nombre])
+        ->and(proyectosDe($pagina->set('cuales', 'todos')))->toBe($todos);
 
     $this->actingAs($this->admin);
-    Livewire::test(ListProyectos::class)->assertCanSeeTableRecords([$this->proyecto, $ajeno]);
+    expect(proyectosDe(Livewire::test(ListProyectos::class)->assertDontSee('Mis proyectos')))->toBe($todos);
 });
 
 test('las tareas y subtareas solo las cambia quien participa', function () {

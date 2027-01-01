@@ -65,7 +65,7 @@ test('la ficha muestra la categoría', function () {
     $this->get(ProyectoResource::getUrl('vista', ['record' => $this->suelto]))->assertOk()->assertSee('Sin categoría');
 });
 
-test('los proyectos se filtran por categoría, tecnología, grupo y estado', function () {
+test('los proyectos se filtran por categoría, tecnología y grupo', function () {
     $laravel = Tecnologia::create(['nombre' => 'Laravel', 'slug' => 'laravel']);
     Tecnologia::create(['nombre' => 'Sin usar', 'slug' => 'sin-usar']);
     foreach (['frontend', 'backend'] as $area) {
@@ -73,34 +73,30 @@ test('los proyectos se filtran por categoría, tecnología, grupo y estado', fun
     }
     $this->informe->miembros()->attach($this->ana);
     $this->actingAs($this->jefe);
-    $lista = fn () => Livewire::test(ListProyectos::class);
+    $con = fn (array $filtros) => proyectosDe(Livewire::test(ListProyectos::class)->set($filtros));
 
-    $lista()->filterTable('categoria', [$this->cliente->id])
-        ->assertCanSeeTableRecords([$this->tienda])
-        ->assertCanNotSeeTableRecords([$this->informe, $this->suelto]);
-    $lista()->filterTable('categoria', ['__empty'])
-        ->assertCanSeeTableRecords([$this->suelto])
-        ->assertCanNotSeeTableRecords([$this->tienda, $this->informe]);
-    $lista()->filterTable('tecnologia', [$laravel->id])
-        ->assertCanSeeTableRecords([$this->tienda])
-        ->assertCountTableRecords(1);
-    $lista()->filterTable('grupo', $this->web->id)
-        ->assertCanSeeTableRecords([$this->tienda, $this->informe])
-        ->assertCanNotSeeTableRecords([$this->suelto]);
-    $lista()->filterTable('estado', ['en_progreso'])
-        ->assertCanSeeTableRecords([$this->tienda])
-        ->assertCountTableRecords(1);
-    $lista()->filterTable('grupo', $this->datos->id)->filterTable('categoria', [$this->practicas->id])
-        ->assertCanSeeTableRecords([$this->informe])
-        ->assertCountTableRecords(1);
+    expect($con(['categorias' => [$this->cliente->id]]))->toBe(['Tienda'])
+        ->and($con(['categorias' => [ListProyectos::SIN_CATEGORIA]]))->toBe(['Suelto'])
+        ->and($con(['categorias' => [$this->cliente->id, ListProyectos::SIN_CATEGORIA]]))->toBe(['Suelto', 'Tienda'])
+        ->and($con(['tecnologias' => [$laravel->id]]))->toBe(['Tienda'])
+        ->and($con(['grupos' => [$this->web->id]]))->toBe(['Informe', 'Tienda'])
+        ->and($con(['grupos' => [$this->web->id, $this->datos->id]]))->toBe(['Informe', 'Suelto', 'Tienda'])
+        ->and($con(['grupos' => [$this->datos->id], 'categorias' => [$this->practicas->id]]))->toBe(['Informe']);
+
+    // Solo se ofrecen las tecnologías que tiene algún proyecto.
+    Livewire::test(ListProyectos::class)->assertSee('Laravel')->assertDontSee('Sin usar')
+        ->set('categorias', [$this->cliente->id, $this->practicas->id])->assertSee('Cliente y 1 más');
 });
 
-test('el buscador mira también la descripción y el responsable', function () {
+test('el buscador mira también la descripción y el equipo', function () {
+    $this->informe->miembros()->attach($this->ana);
     $this->actingAs($this->jefe);
-    Livewire::test(ListProyectos::class)->searchTable('zapatos')
-        ->assertCanSeeTableRecords([$this->tienda])->assertCountTableRecords(1);
-    Livewire::test(ListProyectos::class)->searchTable('Marta')
-        ->assertCanSeeTableRecords([$this->informe, $this->suelto])->assertCountTableRecords(2);
+    $buscar = fn (string $texto) => proyectosDe(Livewire::test(ListProyectos::class)->set('buscar', $texto));
+
+    expect($buscar('zapatos'))->toBe(['Tienda'])
+        ->and($buscar('Marta'))->toBe(['Informe', 'Suelto'])
+        ->and($buscar('ana'))->toBe(['Informe', 'Tienda'])
+        ->and($buscar('  marta   informe '))->toBe(['Informe']);
 });
 
 test('la búsqueda general encuentra proyectos ajenos y abre su ficha', function () {

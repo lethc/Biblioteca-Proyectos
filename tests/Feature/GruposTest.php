@@ -35,7 +35,7 @@ test('cada grupo enseña su gente, sus proyectos abiertos y quién no tiene grup
     Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Terminado', 'estado' => Estado::Completado]);
 
     Livewire::test(ListGrupos::class)
-        ->assertSeeInOrder(['Móvil', 'Luis', 'Agenda', 'Web', 'Páginas y paneles', 'Ana', 'Agenda', 'Se entrega el', 'Parado', 'En pausa. ', '1 tarea atrasada', 'Sin grupo', 'Pablo'])
+        ->assertSeeInOrder(['Móvil', 'Luis', 'Agenda', 'Web', 'Páginas y paneles', 'Ana', 'Agenda', 'Entrega hoy', 'Parado', 'En pausa. ', '1 tarea atrasada', 'Sin grupo', 'Pablo'])
         ->assertDontSee(['Terminado', 'Pendiente', 'Todavía no hay grupos']);
 
     Grupo::query()->delete();

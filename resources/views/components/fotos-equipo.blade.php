@@ -1,4 +1,4 @@
-@props(['proyecto', 'caben' => 4])
+@props(['proyecto', 'caben' => 4, 'conNombre' => true])
 
 @php
     $responsable = $proyecto->usuario;
@@ -25,7 +25,7 @@
             @endif
         </span>
 
-        <span class="truncate"><span class="sr-only">Responsable: </span>{{ $responsable->name }}</span>
+        <span @class(['truncate' => $conNombre, 'sr-only' => ! $conNombre])><span class="sr-only">Responsable: </span>{{ $responsable->name }}</span>
 
         @if ($equipo->count() > 1)
             <span class="sr-only">, con {{ $equipo->skip(1)->pluck('name')->join(', ', ' y ') }}</span>
