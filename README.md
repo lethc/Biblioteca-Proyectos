@@ -1,6 +1,6 @@
-# Biblioteca de proyectos Devioz
+# Biblioteca de proyectos
 
-Aplicación interna para documentar los proyectos de Devioz. Cada proyecto reúne su ficha, su README, sus páginas de documentación, su equipo y sus tareas, con el tiempo previsto y el real.
+Aplicación web para documentar los proyectos de un equipo. Cada proyecto reúne su ficha, su README, sus páginas de documentación, su equipo y sus tareas, con el tiempo previsto y el real.
 
 ![Portada](docs/capturas/portada.jpg)
 
