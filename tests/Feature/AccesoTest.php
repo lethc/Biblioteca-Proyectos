@@ -238,6 +238,8 @@ test('un practicante no entra en la gestión de usuarios ni de grupos', function
 });
 
 test('el administrador abre todas las pantallas de cuentas', function () {
+    // Lo que se carga después de abrir la página también cuenta.
+    Livewire::withoutLazyLoading();
     $grupo = Grupo::create(['nombre' => 'Desarrollo']);
     $luis = User::factory()->create(['grupo_id' => $grupo->id]);
     $this->actingAs(admin());
