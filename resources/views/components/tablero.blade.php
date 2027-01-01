@@ -53,8 +53,12 @@
         this.sobre = columna?.dataset.columna ?? null
         if (columna) evento.preventDefault()
         const lista = columna?.querySelector('ul')
+        // En pantallas anchas la bandeja está fija y la fila empieza a su derecha.
+        const { left, right } = this.$refs.fila.getBoundingClientRect()
+        const fija = getComputedStyle(this.$refs.bandeja).position === 'sticky'
+        const inicio = fija ? this.$refs.bandeja.getBoundingClientRect().right : left
         this.avance = {
-            x: this.empuje(evento.clientX, this.$refs.fila.getBoundingClientRect(), 'left', 'right', 96),
+            x: fija && columna === this.$refs.bandeja ? 0 : this.empuje(evento.clientX, { inicio, fin: right }, 'inicio', 'fin', 96),
             y: lista ? this.empuje(evento.clientY, lista.getBoundingClientRect(), 'top', 'bottom', 48) : 0,
             lista,
         }
@@ -118,7 +122,7 @@
 
     <div class="fila">
         <div class="columnas" x-ref="fila">
-            <section @class(['bandeja', 'vacia' => $sueltas->isEmpty()]) wire:key="bandeja" data-columna="" x-bind:class="{ 'destino': sobre === '' }">
+            <section @class(['bandeja', 'vacia' => $sueltas->isEmpty()]) wire:key="bandeja" x-ref="bandeja" data-columna="" x-bind:class="{ 'destino': sobre === '' }">
                 <header>
                     <h2>{{ $sinColumna }}</h2>
                     @if ($sueltas->isNotEmpty())
