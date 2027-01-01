@@ -8,7 +8,7 @@ test('la portada invita a entrar y no enseña los proyectos', function () {
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('Los proyectos de tu empresa, documentados')
+        ->assertSee('Los proyectos de tu equipo, documentados')
         ->assertSee(route('filament.admin.auth.login'))
         ->assertSee(route('filament.admin.auth.register'))
         ->assertDontSee('Proyecto reservado')

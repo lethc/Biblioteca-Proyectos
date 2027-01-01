@@ -21,7 +21,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{ config('app.name') }}</title>
-        <meta name="description" content="Documentación, tareas y avances de los proyectos de tu empresa. Acceso para el equipo y los practicantes.">
+        <meta name="description" content="Documentación, tareas y avances de los proyectos de tu equipo. Acceso para el equipo y los practicantes.">
         <meta name="robots" content="noindex">
         <meta name="theme-color" content="#011b1a">
         <link rel="icon" href="/favicon.ico" sizes="any">
@@ -39,7 +39,7 @@
 
         <main>
             <section class="presentacion">
-                <h1>Los proyectos de tu empresa, documentados</h1>
+                <h1>Los proyectos de tu equipo, documentados</h1>
                 <p>
                     Aquí el equipo y los practicantes guardan qué hace cada proyecto, cómo se ejecuta, quién lleva cada
                     tarea y cuánto tarda.
