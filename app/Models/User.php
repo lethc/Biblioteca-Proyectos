@@ -99,6 +99,21 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     }
 
     /**
+     * Ha tenido proyectos o tareas, así que si está por aprobar es porque se le retiró el acceso.
+     */
+    public function haTrabajado(): bool
+    {
+        return $this->proyectos()->exists()
+            || $this->proyectosAsignados()->exists()
+            || $this->tareas()->exists();
+    }
+
+    public function sePuedeRechazar(): bool
+    {
+        return ! $this->estaAprobado() && ! $this->haTrabajado();
+    }
+
+    /**
      * Le da acceso al panel y la deja en su grupo, si ya se sabe cuál es.
      */
     public function aprobar(int|string|null $grupo = null): void

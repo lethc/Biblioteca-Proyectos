@@ -24,7 +24,7 @@
             @endif
         </p>
         @if ($pendiente)
-            <p class="suave">Pidió entrar {{ $persona->created_at->diffForHumans() }}</p>
+            <p class="suave">{{ $persona->haTrabajado() ? 'Acceso retirado' : 'Pidió entrar '.$persona->created_at->diffForHumans() }}</p>
         @elseif ($falta)
             <p class="suave" title="Falta: {{ implode(', ', $falta) }}">
                 Perfil al {{ $persona->porcentajePerfil() }} %{{ count($falta) <= 2 ? '. Falta: '.implode(' y ', $falta).'.' : '' }}
@@ -51,11 +51,14 @@
     <div class="acciones">
         @if ($pendiente)
             <x-filament::button size="sm" aria-label="Aprobar a {{ $persona->name }}" wire:click="mountAction('aprobar', { persona: {{ $persona->id }} })">Aprobar</x-filament::button>
+            @if ($persona->sePuedeRechazar())
+                <x-filament::button size="sm" color="gray" aria-label="Rechazar a {{ $persona->name }}" wire:click="mountAction('rechazar', { persona: {{ $persona->id }} })">Rechazar</x-filament::button>
+            @endif
+        @else
+            <x-filament::link size="sm" icon="heroicon-m-pencil" :href="UserResource::getUrl('edit', ['record' => $persona])">
+                Editar<span class="sr-only"> a {{ $persona->name }}</span>
+            </x-filament::link>
         @endif
-
-        <x-filament::link size="sm" icon="heroicon-m-pencil" :href="UserResource::getUrl('edit', ['record' => $persona])">
-            Editar<span class="sr-only"> a {{ $persona->name }}</span>
-        </x-filament::link>
 
         @if (! $soyYo)
             <x-filament::dropdown placement="bottom-end" teleport>
@@ -63,6 +66,9 @@
                     <x-filament::icon-button icon="heroicon-m-ellipsis-vertical" color="gray" label="Más acciones para {{ $persona->name }}" />
                 </x-slot>
                 <x-filament::dropdown.list>
+                    @if ($pendiente)
+                        <x-filament::dropdown.list.item tag="a" icon="heroicon-o-pencil" :href="UserResource::getUrl('edit', ['record' => $persona])">Editar</x-filament::dropdown.list.item>
+                    @endif
                     <x-filament::dropdown.list.item icon="heroicon-o-key" x-on:click="close" wire:click="mountAction('cambiarRol', { persona: {{ $persona->id }} })">Cambiar rol</x-filament::dropdown.list.item>
                     @if (! $pendiente && ! $esAdmin)
                         <x-filament::dropdown.list.item icon="heroicon-o-no-symbol" color="danger" x-on:click="close" wire:click="mountAction('retirarAcceso', { persona: {{ $persona->id }} })">Retirar acceso</x-filament::dropdown.list.item>

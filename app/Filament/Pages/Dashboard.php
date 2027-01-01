@@ -8,6 +8,7 @@ use App\Filament\Actions\AprobarCuentaAction;
 use App\Filament\Actions\CompletarTareaAction;
 use App\Filament\Actions\DarTareaAction;
 use App\Filament\Actions\NuevaTareaAction;
+use App\Filament\Actions\RechazarCuentaAction;
 use App\Filament\Actions\VerTareaAction;
 use App\Filament\Widgets\PrimerosPasos;
 use App\Filament\Widgets\ProximasEntregas;
@@ -88,6 +89,13 @@ class Dashboard extends BaseDashboard
     {
         return AprobarCuentaAction::make()
             ->record(fn (array $arguments) => User::findOrFail($arguments['persona'] ?? null));
+    }
+
+    public function rechazarAction(): Action
+    {
+        return RechazarCuentaAction::make()
+            // Sin findOrFail: se vuelve a buscar después de eliminarla.
+            ->record(fn (array $arguments) => User::find($arguments['persona'] ?? null));
     }
 
     public function darTareaAction(): Action

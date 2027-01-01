@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Actions\AprobarCuentaAction;
+use App\Filament\Actions\RechazarCuentaAction;
 use App\Filament\Resources\Users\UserResource;
 use App\Support\FilamentUrl;
 use Filament\Actions\Action;
@@ -33,6 +34,8 @@ class ViewUser extends ViewRecord
                 ),
             AprobarCuentaAction::make()
                 ->color('primary'),
+            RechazarCuentaAction::make()
+                ->successRedirectUrl(UserResource::getUrl('index')),
             EditAction::make(),
         ];
     }

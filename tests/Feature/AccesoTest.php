@@ -4,7 +4,10 @@ use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Resources\Users\Pages\ViewUser;
+use App\Filament\Resources\Users\UserResource;
 use App\Models\Grupo;
+use App\Models\Proyecto;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\Testing\TestAction;
@@ -259,4 +262,52 @@ test('la migración aprueba las cuentas existentes y cifra las contraseñas en c
     expect(Hash::check('en-claro-1', $claro->refresh()->password))->toBeTrue()
         ->and($claro->estaAprobado())->toBeTrue()
         ->and($cifrado->refresh()->getRawOriginal('password'))->toBe($hash);
+});
+
+test('rechazar una cuenta la elimina y deja registrarse otra vez', function (string $pagina) {
+    $nueva = User::factory()->unverified()->create(['name' => 'Nueva']);
+    $nueva->forceFill(['aprobado_at' => null])->save();
+    $rechazar = TestAction::make('rechazar')->arguments(['persona' => $nueva->id]);
+
+    $this->actingAs(tap(User::factory()->create())->syncRoles('admin'));
+    Livewire::test($pagina)->assertSee('Rechazar')
+        ->callAction($rechazar)->assertNotified('Cuenta rechazada')->assertDispatched('refresh-sidebar')
+        ->assertDontSee($nueva->email);
+
+    expect(User::find($nueva->id))->toBeNull();
+})->with(['Usuarios' => [ListUsers::class], 'Escritorio' => [Dashboard::class]]);
+
+test('desde su perfil también se rechaza, y se vuelve a la lista', function () {
+    $nueva = tap(User::factory()->create())->forceFill(['aprobado_at' => null]);
+    $nueva->save();
+
+    $this->actingAs(tap(User::factory()->create())->syncRoles('admin'));
+    Livewire::test(ViewUser::class, ['record' => $nueva->id])->callAction('rechazar')->assertRedirect(UserResource::getUrl('index'));
+    expect(User::find($nueva->id))->toBeNull();
+});
+
+test('no se rechaza a quien ya trabajó aquí ni a quien tiene acceso', function () {
+    [$antigua, $conAcceso] = User::factory()->count(2)->create(['aprobado_at' => now()]);
+    $proyecto = Proyecto::create(['user_id' => $antigua->id, 'nombre' => 'Agenda']);
+    $antigua->forceFill(['aprobado_at' => null])->save();
+
+    $this->actingAs(tap(User::factory()->create())->syncRoles('admin'));
+    foreach ([$antigua, $conAcceso] as $persona) {
+        Livewire::test(ListUsers::class)->assertActionHidden(TestAction::make('rechazar')->arguments(['persona' => $persona->id]))
+            ->call('mountAction', 'rechazar', ['persona' => $persona->id])->call('callMountedAction');
+    }
+    Livewire::test(ListUsers::class)->assertSee('Acceso retirado')->assertDontSee(['Pidió entrar', 'Rechazar']);
+
+    expect(User::find($antigua->id))->not->toBeNull()
+        ->and(User::find($conAcceso->id))->not->toBeNull()
+        ->and($proyecto->fresh())->not->toBeNull();
+});
+
+test('un practicante no puede rechazar cuentas', function () {
+    $nueva = tap(User::factory()->create())->forceFill(['aprobado_at' => null]);
+    $nueva->save();
+
+    $this->actingAs(User::factory()->create(['aprobado_at' => now()]));
+    Livewire::test(Dashboard::class)->call('mountAction', 'rechazar', ['persona' => $nueva->id])->call('callMountedAction');
+    expect(User::find($nueva->id))->not->toBeNull();
 });

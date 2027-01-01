@@ -16,12 +16,17 @@
                 <li class="fila" wire:key="cuenta-{{ $cuenta->id }}">
                     <div class="min-w-0">
                         <p class="font-medium">{{ $cuenta->name }}</p>
-                        <p class="suave wrap-anywhere">{{ $cuenta->email }}, se registró {{ $cuenta->created_at->diffForHumans() }}</p>
+                        <p class="suave wrap-anywhere">{{ $cuenta->email }}, {{ $cuenta->haTrabajado() ? 'con el acceso retirado' : 'se registró '.$cuenta->created_at->diffForHumans() }}</p>
                     </div>
                     <div class="final">
                         <x-filament::button size="sm" aria-label="Aprobar a {{ $cuenta->name }}" wire:click="mountAction('aprobar', { persona: {{ $cuenta->id }} })">
                             Aprobar
                         </x-filament::button>
+                        @if ($cuenta->sePuedeRechazar())
+                            <x-filament::button size="sm" color="gray" aria-label="Rechazar a {{ $cuenta->name }}" wire:click="mountAction('rechazar', { persona: {{ $cuenta->id }} })">
+                                Rechazar
+                            </x-filament::button>
+                        @endif
                     </div>
                 </li>
             @endforeach

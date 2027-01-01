@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users\Pages;
 
 use App\Enums\Estado;
 use App\Filament\Actions\AprobarCuentaAction;
+use App\Filament\Actions\RechazarCuentaAction;
 use App\Filament\Actions\VerTareaAction;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\RoadmapItem;
@@ -47,6 +48,13 @@ class ListUsers extends Page
     public function aprobarAction(): Action
     {
         return AprobarCuentaAction::make()->record($this->persona(...));
+    }
+
+    public function rechazarAction(): Action
+    {
+        return RechazarCuentaAction::make()
+            // Sin findOrFail: se vuelve a buscar después de eliminarla.
+            ->record(fn (array $arguments) => User::find($arguments['persona'] ?? null));
     }
 
     public function aprobarVariasAction(): Action
