@@ -8,6 +8,7 @@ use App\Models\Proyecto;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Select;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -22,38 +23,50 @@ beforeEach(function () {
     $this->actingAs($this->jefe);
 });
 
-test('cada categoría enseña sus proyectos, y al final los que no tienen', function () {
+test('la ficha de una categoría enseña sus proyectos', function () {
     Livewire::test(ListCategorias::class)
-        ->assertSeeInOrder(['Cliente', 'Trabajos encargados', 'Tienda', 'Pendiente', 'Ana', 'Prácticas', 'Sin proyectos', 'Sin categoría', 'Suelto'])
-        ->assertDontSee(['Ver los', 'Todavía no hay categorías']);
+        ->assertSeeInOrder(['Cliente', 'Prácticas', 'Sin categoría', 'Nueva categoría', 'Trabajos encargados', 'Proyectos', 'Tienda', 'Pendiente', 'Ana', 'Borrar la categoría'])
+        ->assertDontSee(['Ver los', 'Suelto</a>', 'Todavía no hay categorías'], false)
+        ->set('elegido', (string) $this->practicas->id)->assertSee('Sin proyectos')
+        ->set('elegido', ListCategorias::SUELTOS)->assertSee('Suelto')->assertDontSee('Borrar la categoría');
 
     Categoria::create(['nombre' => 'Producto', 'color' => '#A855F7']);
     Livewire::test(ListCategorias::class)->assertSeeInOrder(['Prácticas', 'Producto']);
+
+    $this->get(CategoriaResource::getUrl('index', ['categoria' => $this->practicas->id]))->assertOk()->assertSee('Sin proyectos');
+    $this->get(CategoriaResource::getUrl('index').'?categoria[x][]=1')->assertOk()->assertSee('Tienda');
 
     Categoria::query()->delete();
     Livewire::test(ListCategorias::class)->assertSee('Todavía no hay categorías');
 });
 
 test('con muchos proyectos salen los más recientes y un enlace al resto', function () {
-    foreach (range(1, 6) as $n) {
-        Proyecto::create(['user_id' => $this->ana->id, 'nombre' => "Encargo {$n}", 'categoria_id' => $this->cliente->id]);
-        Proyecto::create(['user_id' => $this->ana->id, 'nombre' => "Nuevo {$n}"]);
+    foreach (range(1, 16) as $n) {
+        Proyecto::create(['user_id' => $this->ana->id, 'nombre' => "Encargo {$n}.", 'categoria_id' => $this->cliente->id]);
+        Proyecto::create(['user_id' => $this->ana->id, 'nombre' => "Nuevo {$n}."]);
     }
 
-    Livewire::test(ListCategorias::class)
-        ->assertSeeInOrder(['Encargo 6', 'Encargo 2', 'Ver los 7', 'Nuevo 6', 'Nuevo 2', 'Ver los 7'])
-        ->assertDontSee(['Encargo 1', 'Nuevo 1', 'Tienda']);
+    $nombres = fn ($pagina) => $pagina->viewData('proyectos')->pluck('nombre')->all();
+    $pagina = Livewire::test(ListCategorias::class)->assertSee('Ver los 17 proyectos');
+    expect($nombres($pagina))->toHaveCount(15)->toContain('Encargo 16.', 'Encargo 2.')->not->toContain('Encargo 1.', 'Tienda');
+    $pagina->set('elegido', ListCategorias::SUELTOS)->assertSee('Ver los 17 proyectos');
+    expect($nombres($pagina))->toContain('Nuevo 16.')->not->toContain('Nuevo 1.');
 
-    $this->get(ProyectoResource::deCategoria($this->cliente->id))->assertSee(['Encargo 1', 'Tienda'])->assertDontSee('Nuevo 1');
-    $this->get(ProyectoResource::deCategoria(null))->assertSee(['Nuevo 1', 'Suelto'])->assertDontSee('Encargo 1');
+    $this->get(ProyectoResource::deCategoria($this->cliente->id))->assertSee(['Encargo 16.', 'Encargo 5.'])->assertDontSee('Nuevo 16.');
+    $this->get(ProyectoResource::deCategoria(null))->assertSee('Nuevo 16.')->assertDontSee('Encargo 16.');
 });
 
-test('se cambia un proyecto de categoría sin salir de la lista', function () {
+test('se cambia un proyecto de categoría sin salir de la ficha', function () {
     $this->travel(1)->day();
 
     Livewire::test(ListCategorias::class)
-        ->call('mover', $this->suelto->id, $this->practicas->id)->assertNotified('«Suelto» está ahora en Prácticas')->assertDontSee('Elige una y se guarda')
-        ->call('mover', $this->tienda->id)->assertNotified('«Tienda» se ha quedado sin categoría')->assertSee('Elige una y se guarda');
+        ->set('elegido', (string) $this->practicas->id)
+        ->assertFormFieldExists('nuevo', 'traer', fn (Select $campo) => $campo->getOptions() === [
+            $this->suelto->id => 'Suelto',
+            $this->tienda->id => 'Tienda (ahora en Cliente)',
+        ])
+        ->set('nuevo', $this->suelto->id)->assertNotified('«Suelto» está ahora en Prácticas')->assertSet('nuevo', null)
+        ->call('mover', $this->tienda->id)->assertNotified('«Tienda» se ha quedado sin categoría');
 
     expect($this->suelto->fresh()->categoria_id)->toBe($this->practicas->id)
         ->and($this->tienda->fresh()->categoria_id)->toBeNull()
@@ -71,11 +84,11 @@ test('solo el administrador cambia la lista de categorías', function () {
 
 test('se crean y se editan en una ventana, y cada una estrena color', function () {
     Livewire::test(ListCategorias::class)
-        ->callAction('create', ['nombre' => 'Cliente', 'color' => '#ffffff'])->assertHasFormErrors(['nombre' => 'unique']);
+        ->callAction('crear', ['nombre' => 'Cliente', 'color' => '#ffffff'])->assertHasFormErrors(['nombre' => 'unique']);
     Livewire::test(ListCategorias::class)
-        ->callAction('create', ['nombre' => 'Interno', 'color' => 'rojo'])->assertHasFormErrors(['color']);
+        ->callAction('crear', ['nombre' => 'Interno', 'color' => 'rojo'])->assertHasFormErrors(['color']);
     Livewire::test(ListCategorias::class)
-        ->callAction('create', ['nombre' => 'Interno'])->assertHasNoFormErrors()->assertSee('Interno');
+        ->callAction('crear', ['nombre' => 'Interno'])->assertHasNoFormErrors()->assertSee('Interno');
 
     expect(Categoria::firstWhere('nombre', 'Interno')->color)->not->toBeIn(['#00D084', '#0ea5e9', '#22c55e']);
 
@@ -85,15 +98,15 @@ test('se crean y se editan en una ventana, y cada una estrena color', function (
         ->fillForm(['descripcion' => 'Encargos'])->callMountedAction()->assertHasNoFormErrors()->assertSee('Encargos');
 });
 
-test('al eliminar una categoría sus proyectos pasan a otra o se quedan sin ninguna', function () {
-    $eliminar = fn (Categoria $categoria) => TestAction::make('eliminar')->arguments(['categoria' => $categoria->id]);
+test('al borrar una categoría sus proyectos pasan a otra o se quedan sin ninguna', function () {
+    $borrar = fn (Categoria $categoria) => TestAction::make('borrar')->arguments(['categoria' => $categoria->id]);
 
-    Livewire::test(ListCategorias::class)->callAction($eliminar($this->cliente), ['destino' => $this->cliente->id])->assertHasFormErrors(['destino']);
+    Livewire::test(ListCategorias::class)->callAction($borrar($this->cliente), ['destino' => $this->cliente->id])->assertHasFormErrors(['destino']);
     Livewire::test(ListCategorias::class)
-        ->mountAction($eliminar($this->cliente))->assertMountedActionModalSee(['¿Eliminar «Cliente»?', 'Su proyecto pasa a'])
-        ->fillForm(['destino' => $this->practicas->id])->callMountedAction()->assertNotified('Categoría eliminada')->assertDontSee('Cliente');
+        ->mountAction($borrar($this->cliente))->assertMountedActionModalSee(['¿Borrar «Cliente»?', 'Su proyecto pasa a'])
+        ->fillForm(['destino' => $this->practicas->id])->callMountedAction()->assertNotified('Categoría borrada')->assertSet('elegido', null)->assertDontSee('Cliente');
     expect(Categoria::find($this->cliente->id))->toBeNull()->and($this->tienda->fresh()->categoria_id)->toBe($this->practicas->id);
 
-    Livewire::test(ListCategorias::class)->callAction($eliminar($this->practicas))->assertNotified()->assertSee('Todavía no hay categorías');
+    Livewire::test(ListCategorias::class)->callAction($borrar($this->practicas))->assertNotified()->assertSee('Todavía no hay categorías');
     expect(Categoria::count())->toBe(0)->and($this->tienda->fresh()->categoria_id)->toBeNull();
 });

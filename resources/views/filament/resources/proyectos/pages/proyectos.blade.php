@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    <div class="companeros usuarios biblioteca">
+    <div class="companeros biblioteca">
         @if ($conPestanas)
             <x-filament::tabs label="Qué proyectos" class="pestanas">
                 @foreach (['mios' => 'Mis proyectos', 'todos' => 'Todos los proyectos'] as $clave => $nombre)

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Schemas;
 
 use App\Models\Grupo;
+use App\Models\User;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -32,9 +33,9 @@ class UserForm
                 ->revealable()
                 ->autocomplete('new-password')
                 ->afterStateHydrated(fn (TextInput $component) => $component->state(''))
-                ->required(fn (string $operation) => $operation === 'create')
+                ->required(fn (?User $record) => $record === null)
                 ->dehydrated(fn (?string $state) => filled($state))
-                ->helperText(fn (string $operation) => $operation === 'edit'
+                ->helperText(fn (?User $record) => $record
                     ? 'Déjalo vacío para conservar la contraseña actual.'
                     : null)
                 ->dehydrateStateUsing(fn (string $state) => Hash::make($state)),
@@ -45,7 +46,9 @@ class UserForm
                 ->options(fn () => Grupo::orderBy('nombre')->pluck('nombre', 'id'))
                 ->placeholder('Sin grupo por ahora')
                 ->searchable()
-                ->preload(),
+                ->preload()
+                // Después se cambia en su ficha.
+                ->visible(fn (?User $record) => $record === null),
 
             TextInput::make('telefono')
                 ->label('WhatsApp')

@@ -9,7 +9,7 @@ Aplicación interna para documentar los proyectos de Devioz. Cada proyecto reún
 - **Documentar:** README y páginas en Markdown, con imágenes e historial de cambios.
 - **Planificar:** hoja de ruta con tareas, subtareas y responsables, y un calendario que compara lo previsto con lo real.
 - **Seguir el trabajo:** quién lleva cada tarea, por grupo o por persona, y cuánto tardó frente a lo previsto.
-- **Buscar:** proyectos por categoría, tecnología, grupo o estado, y también dentro de la documentación.
+- **Buscar:** proyectos por nombre, persona, categoría, tecnología o grupo, y también dentro de la documentación.
 
 ![Galería de proyectos](docs/capturas/galeria.jpg)
 
@@ -62,7 +62,7 @@ php artisan db:seed
 php artisan tinker --execute='App\Models\User::firstWhere("email", "tu@correo.com")->syncRoles("admin");'
 ```
 
-Los siguientes administradores se nombran desde el panel, en **Usuarios → Cambiar rol**.
+Los siguientes administradores se nombran desde el panel, en la ficha de cada persona, en **Usuarios**.
 
 ### Datos de prueba
 

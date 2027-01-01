@@ -1,7 +1,5 @@
 <?php
 
-use App\Filament\Resources\Grupos\Pages\CreateGrupo;
-use App\Filament\Resources\Grupos\Pages\EditGrupo;
 use App\Filament\Resources\Practicantes\Pages\ListPracticantes;
 use App\Filament\Resources\Practicantes\PracticanteResource;
 use App\Filament\Resources\Users\Pages\ListUsers;
@@ -12,7 +10,6 @@ use App\Models\Proyecto;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\Select;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -37,7 +34,7 @@ test('las personas se buscan por nombre o por correo', function () {
     foreach (['luis', 'LUÍS', 'luis@exam'] as $busqueda) {
         Livewire::test(ListUsers::class)->set('buscar', $busqueda)->assertSee($this->luis->email)->assertDontSee($this->ana->email);
     }
-    Livewire::test(ListUsers::class)->set('buscar', 'web')->assertSee([$this->luis->email, $this->ana->email])->assertDontSee($this->jefe->email)
+    Livewire::test(ListUsers::class)->set('buscar', 'web')->assertSee(['Luís', 'Ana'])->assertDontSee('Jefe')
         ->set('buscar', 'nadie así')->assertSee('Nadie coincide con «nadie así».');
     $this->luis->update(['name' => 'Luis']);
 
@@ -60,43 +57,6 @@ test('un practicante sin grupo no ve a los que tampoco lo tienen', function () {
     $this->get("/admin/practicantes/{$otra->id}")->assertNotFound();
 });
 
-test('los miembros se eligen desde el propio grupo', function () {
-    $this->actingAs($this->jefe);
-
-    Livewire::test(CreateGrupo::class)
-        ->fillForm(['nombre' => 'Datos', 'miembros' => [$this->luis->id]])
-        ->call('create')
-        ->assertHasNoFormErrors();
-    expect($this->luis->refresh()->grupo->nombre)->toBe('Datos');
-
-    Livewire::test(EditGrupo::class, ['record' => $this->web->id])
-        ->assertFormSet(['miembros' => [(string) $this->ana->id]])
-        ->assertFormFieldExists('miembros', fn (Select $campo) => $campo->getOptions() === [
-            $this->ana->id => 'Ana',
-            $this->luis->id => 'Luis (ahora en Datos)',
-        ])
-        ->fillForm(['miembros' => [$this->luis->id]])
-        ->call('save')
-        ->assertHasNoFormErrors();
-
-    // Entra quien se eligió y sale quien se quitó. Los demás grupos no cambian.
-    expect($this->luis->refresh()->grupo_id)->toBe($this->web->id)
-        ->and($this->ana->refresh()->grupo_id)->toBeNull();
-});
-
-test('en un grupo no se puede meter a quien no tiene acceso ni a un administrador', function () {
-    $nueva = User::factory()->pendiente()->create();
-    $this->actingAs($this->jefe);
-
-    foreach ([$nueva, $this->jefe] as $persona) {
-        Livewire::test(EditGrupo::class, ['record' => $this->movil->id])
-            ->fillForm(['miembros' => [$persona->id]])
-            ->call('save')
-            ->assertHasFormErrors();
-        expect($persona->refresh()->grupo_id)->toBeNull();
-    }
-});
-
 test('una cuenta también se aprueba desde su perfil', function () {
     $nueva = User::factory()->pendiente()->create();
     $this->actingAs($this->jefe);
@@ -108,21 +68,41 @@ test('una cuenta también se aprueba desde su perfil', function () {
     expect($nueva->refresh()->estaAprobado())->toBeTrue()->and($nueva->grupo_id)->toBe($this->movil->id);
 });
 
-test('los usuarios salen por grupos, con lo que tiene cada uno entre manos', function () {
-    $nueva = User::factory()->pendiente()->create(['name' => 'Nueva']);
-    $suelto = User::factory()->create(['name' => 'Suelto']);
+test('el índice ordena a los usuarios por grupos y la ficha dice en qué está cada uno', function () {
+    User::factory()->pendiente()->create(['name' => 'Nueva']);
+    User::factory()->create(['name' => 'Suelto']);
     $proyecto = Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Agenda']);
     $proyecto->miembros()->attach($this->luis);
-    $proyecto->roadmapItems()->create(['titulo' => 'Dibujar el calendario', 'responsable_id' => $this->ana->id]);
+    $tarea = $proyecto->roadmapItems()->create(['titulo' => 'Dibujar el calendario', 'responsable_id' => $this->ana->id]);
     $this->actingAs($this->jefe);
 
-    $pagina = Livewire::test(ListUsers::class)
-        ->assertSeeInOrder(['Por aprobar', 'Nueva', 'Pidió entrar', 'Web', '2 personas', 'Ana', 'Dibujar el calendario', 'Le toca, en Agenda', '1 proyecto, 1 a su cargo', 'Luis', 'Sin grupo', 'Suelto', 'Administradores', 'Jefe', '(tú)'])
-        ->assertDontSee(['Móvil', 'Aprobar varias'])
-        ->assertSeeHtml(UserResource::getUrl('edit', ['record' => $this->ana]));
+    Livewire::test(ListUsers::class)
+        ->assertSeeInOrder(['Por aprobar', 'Nueva', 'Web', 'Ana', 'Luis', 'Sin grupo', 'Suelto', 'Administradores', 'Jefe', '(tú)', 'Su cuenta', 'Pidió entrar'])
+        ->assertDontSee(['Aprobar varias', 'En qué está']);
+    Livewire::withQueryParams(['usuario' => $this->ana->id])->test(ListUsers::class)
+        ->assertSeeInOrder([$this->ana->email, 'Su cuenta', 'Puede entrar', 'En qué está', '1 proyecto, 1 a su cargo', 'Dibujar el calendario', 'Agenda', 'Le toca ahora', 'Perfil al', 'Borrar la cuenta'])
+        ->mountAction(TestAction::make('verTarea')->arguments(['tarea' => $tarea->id]))->assertSee('Dibujar el calendario')
+        ->unmountAction()
+        ->set('elegido', (string) $this->jefe->id)
+        ->assertSee('No puedes cambiar tu propio rol.')->assertDontSee('Borrar la cuenta');
 
-    $pagina->mountAction(TestAction::make('verTarea')->arguments(['tarea' => $proyecto->roadmapItems()->sole()->id]))->assertSee('Dibujar el calendario');
     // Las que crea un administrador nacen aprobadas; esta se registra sola.
     User::factory()->pendiente()->createQuietly();
-    Livewire::test(ListUsers::class)->assertSee('Aprobar varias');
+    Livewire::withQueryParams([])->test(ListUsers::class)->assertSee('Aprobar varias');
+
+    $this->get(UserResource::getUrl('index', ['usuario' => $this->luis->id]))->assertSee($this->luis->email);
+    $this->get(UserResource::getUrl('index').'?usuario[]=1')->assertOk()->assertSee('Pidió entrar');
+});
+
+test('el grupo de una persona se cambia en su ficha', function () {
+    $nueva = User::factory()->pendiente()->create();
+    $this->actingAs($this->jefe);
+
+    Livewire::test(ListUsers::class)
+        ->call('mover', $this->ana->id, $this->movil->id)->assertNotified('Ana está ahora en Móvil')
+        ->call('mover', $this->luis->id)->assertNotified('Luis se ha quedado sin grupo');
+    expect($this->ana->refresh()->grupo_id)->toBe($this->movil->id)->and($this->luis->refresh()->grupo_id)->toBeNull();
+
+    // Quien aún no tiene acceso recibe su grupo al aprobarlo.
+    Livewire::test(ListUsers::class)->call('mover', $nueva->id, $this->movil->id)->assertNotFound();
 });

@@ -2,11 +2,9 @@
 
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
-use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\Grupo;
 use App\Models\User;
-use Filament\Actions\DeleteAction;
 use Filament\Actions\Testing\TestAction;
 use Filament\Auth\Pages\Register;
 use Filament\Facades\Filament;
@@ -133,11 +131,11 @@ test('el administrador aprueba, cambia el rol y retira el acceso', function () {
     expect($user->refresh()->estaAprobado())->toBeTrue()->and($user->grupo_id)->toBeNull();
 
     Livewire::test(ListUsers::class)
-        ->callAction(TestAction::make('cambiarRol')->arguments(['persona' => $user->id]), ['rol' => 'admin']);
+        ->callAction(TestAction::make('cambiarRol')->arguments(['persona' => $user->id, 'rol' => 'admin']));
     expect($user->refresh()->getRoleNames()->all())->toBe(['admin']);
 
     Livewire::test(ListUsers::class)
-        ->callAction(TestAction::make('cambiarRol')->arguments(['persona' => $user->id]), ['rol' => 'practicante']);
+        ->callAction(TestAction::make('cambiarRol')->arguments(['persona' => $user->id, 'rol' => 'practicante']));
     expect($user->refresh()->getRoleNames()->all())->toBe(['practicante'])
         ->and($user->estaAprobado())->toBeTrue();
 
@@ -179,7 +177,7 @@ test('varias cuentas se aprueban de una vez desde «Usuarios»', function () {
     Livewire::test(ListUsers::class)
         ->mountAction('aprobarVarias')->assertSchemaStateSet(['personas' => User::pendientes()->orderBy('name')->pluck('id')->all()])
         ->fillForm(['personas' => $cuentas->skip(1)->pluck('id')->all(), 'grupo_id' => $grupo->id])
-        ->callMountedAction()->assertHasNoFormErrors()->assertSee($cuentas[0]->email);
+        ->callMountedAction()->assertHasNoFormErrors()->assertSee($cuentas[0]->name);
 
     expect(User::pendientes()->pluck('id')->all())->toBe([$cuentas[0]->id])
         ->and(User::where('grupo_id', $grupo->id)->count())->toBe(5)
@@ -197,10 +195,8 @@ test('un administrador no puede quitarse el rol ni borrarse', function () {
     $this->actingAs($admin = admin());
 
     Livewire::test(ListUsers::class)
-        ->assertActionHidden(TestAction::make('cambiarRol')->arguments(['persona' => $admin->id]));
-
-    Livewire::test(EditUser::class, ['record' => $admin->id])
-        ->assertActionHidden(DeleteAction::class);
+        ->assertActionHidden(TestAction::make('cambiarRol')->arguments(['persona' => $admin->id, 'rol' => 'practicante']))
+        ->assertActionHidden(TestAction::make('borrar')->arguments(['persona' => $admin->id]));
 });
 
 test('un practicante no puede editar ni borrar a un compañero', function () {
@@ -212,7 +208,7 @@ test('un practicante no puede editar ni borrar a un compañero', function () {
     // Editar y crear cuentas solo existe en «Usuarios», que es del administrador.
     $this->get("/admin/practicantes/{$luis->id}/edit")->assertNotFound();
     $this->get('/admin/practicantes/create')->assertNotFound();
-    Livewire::test(EditUser::class, ['record' => $luis->id])->assertForbidden();
+    Livewire::test(ListUsers::class)->assertForbidden();
 });
 
 test('un practicante no entra en la gestión de usuarios ni de grupos', function () {
@@ -221,8 +217,8 @@ test('un practicante no entra en la gestión de usuarios ni de grupos', function
     $this->actingAs($ana);
 
     foreach ([
-        '/admin/users', '/admin/users/create', "/admin/users/{$luis->id}", "/admin/users/{$luis->id}/edit",
-        '/admin/grupos', '/admin/grupos/create', "/admin/grupos/{$grupo->id}/edit",
+        '/admin/users', "/admin/users?usuario={$luis->id}", "/admin/users/{$luis->id}",
+        '/admin/grupos', "/admin/grupos?grupo={$grupo->id}",
     ] as $url) {
         $this->get($url)->assertForbidden();
     }
@@ -236,8 +232,8 @@ test('el administrador abre todas las pantallas de cuentas', function () {
     $this->actingAs(admin());
 
     foreach ([
-        '/admin/users', '/admin/users/create', "/admin/users/{$luis->id}", "/admin/users/{$luis->id}/edit",
-        '/admin/grupos', "/admin/grupos/{$grupo->id}/edit",
+        '/admin/users', "/admin/users?usuario={$luis->id}", "/admin/users/{$luis->id}",
+        '/admin/grupos', "/admin/grupos?grupo={$grupo->id}",
     ] as $url) {
         $this->get($url)->assertOk();
     }
