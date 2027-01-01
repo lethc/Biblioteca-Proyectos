@@ -176,7 +176,7 @@ test('quien puede editar ve qué falta y dónde se rellena', function () {
     Livewire::test(VistaProyecto::class, ['record' => $proyecto->id])->assertDontSee('Completa la ficha');
 });
 
-test('la dirección guarda la pestaña, y editar abre esa misma', function () {
+test('la dirección guarda la pestaña, y editar lleva a ese apartado', function () {
     $proyecto = Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Agenda']);
     $this->actingAs($this->ana);
     $ficha = fn (string $tab) => ProyectoResource::getUrl('vista', ['record' => $proyecto, 'tab' => $tab]);
@@ -185,9 +185,10 @@ test('la dirección guarda la pestaña, y editar abre esa misma', function () {
         ->assertSee(ProyectoResource::getUrl('edit', ['record' => $proyecto, 'tab' => 'tecnica']), false);
     $this->get($ficha('../../etc'))->assertOk()->assertSee('Completa la ficha');
 
-    $formulario = Livewire::withQueryParams(['tab' => 'multimedia'])->test(EditProyecto::class, ['record' => $proyecto->id])->html();
+    // Al editar, cada pestaña de la ficha es un apartado de la hoja.
+    $formulario = Livewire::test(EditProyecto::class, ['record' => $proyecto->id])->html();
     foreach (['resumen', 'tecnica', 'documentacion', 'multimedia'] as $clave) {
-        expect($formulario)->toContain("data-tab-key=\"{$clave}\"");
+        expect($formulario)->toContain("id=\"{$clave}\"", "href=\"#{$clave}\"");
     }
 });
 

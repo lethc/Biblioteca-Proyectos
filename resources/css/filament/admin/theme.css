@@ -1549,3 +1549,269 @@
         text-decoration: underline;
     }
 }
+
+/* Editar un proyecto: el índice a un lado, los apartados seguidos y la barra de guardar siempre a la vista. */
+.editar-proyecto {
+    --linea: var(--gray-200);
+    --borde: 1rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    font-size: var(--text-sm);
+
+    @variant dark {
+        --linea: color-mix(in oklab, white 10%, transparent);
+    }
+
+    @variant md {
+        --borde: 1.5rem;
+    }
+
+    @variant lg {
+        --borde: 2rem;
+
+        grid-template-columns: 13.5rem minmax(0, 50rem);
+        column-gap: 3rem;
+    }
+
+    & .suave,
+    & .cabecera .fi-sc-text {
+        color: var(--gray-600);
+
+        @variant dark {
+            color: var(--gray-400);
+        }
+    }
+
+    & > nav {
+        position: sticky;
+        top: 4rem;
+        z-index: 10;
+        display: flex;
+        gap: .25rem;
+        margin-inline: calc(-1 * var(--borde));
+        padding: .5rem var(--borde);
+        overflow-x: auto;
+        background: var(--gray-50);
+        scrollbar-width: none;
+
+        @variant dark {
+            background: var(--gray-950);
+        }
+
+        @variant lg {
+            top: 5.5rem;
+            display: grid;
+            align-self: start;
+            margin: 0;
+            padding: 0;
+            background: none;
+        }
+
+        & a {
+            flex: none;
+            padding: .5rem .875rem;
+            border-radius: .5rem;
+
+            &:hover {
+                background: color-mix(in oklab, var(--gray-500) 10%, transparent);
+            }
+        }
+
+        & .nombre {
+            display: block;
+            font-weight: 500;
+        }
+
+        & .suave {
+            font-size: .8125rem;
+
+            @variant max-lg {
+                display: none;
+            }
+        }
+
+        & [aria-current] {
+            background: color-mix(in oklab, var(--primary-600) 12%, transparent);
+
+            @variant dark {
+                background: color-mix(in oklab, var(--primary-400) 12%, transparent);
+            }
+
+            & .nombre {
+                color: var(--primary-600);
+
+                @variant dark {
+                    color: var(--primary-400);
+                }
+            }
+        }
+    }
+
+    & .hoja > .fi-sc {
+        gap: 2.5rem;
+    }
+
+    & .fi-sc-section {
+        scroll-margin-top: 8.5rem;
+
+        @variant lg {
+            scroll-margin-top: 5.5rem;
+        }
+
+        & .fi-section-header {
+            padding-bottom: .5rem;
+            border-bottom: 1px solid var(--linea);
+        }
+
+        & .fi-section-header-heading {
+            font-size: var(--text-lg);
+            line-height: 1.75rem;
+        }
+    }
+
+    /* La etiqueta a la izquierda, siempre del mismo ancho. */
+    & .fi-fo-field-has-inline-label,
+    & .anadir:has(.rotulo) {
+        @variant sm {
+            grid-template-columns: 9rem minmax(0, 1fr);
+            column-gap: 1.25rem;
+        }
+
+        & .fi-fo-field-content-col {
+            grid-column: auto;
+        }
+
+        /* A la altura de la primera línea del campo, sea cual sea. */
+        & .fi-fo-field-label-col {
+            @variant sm {
+                align-content: start;
+                padding-top: .5625rem;
+
+                & .fi-fo-field-label-ctn {
+                    padding-top: 0;
+                }
+            }
+        }
+    }
+
+    & .anadir {
+        display: grid;
+        gap: .375rem;
+
+        & .rotulo {
+            font-weight: 500;
+        }
+
+        & .botones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .25rem 1.25rem;
+        }
+
+        & button {
+            display: inline-flex;
+            align-items: center;
+            gap: .25rem;
+            padding-block: .125rem;
+        }
+    }
+
+    /* Bajo un campo con etiqueta, alineado con él. */
+    & .fi-sc-section > .fi-section .anadir:not(:has(.rotulo)) {
+        @variant sm {
+            padding-inline-start: 10.25rem;
+        }
+    }
+
+    & .fi-fo-rich-editor-content {
+        min-height: 6.5rem;
+    }
+
+    & .areas {
+        & > .fi-sc {
+            gap: 0;
+        }
+
+        & .cabecera {
+            padding-bottom: .5rem;
+
+            @variant max-lg {
+                display: none;
+            }
+        }
+
+        & .cabecera > .fi-sc,
+        & .area > .fi-sc {
+            align-items: center;
+            gap: .625rem .75rem;
+        }
+
+        & .area {
+            padding-block: .625rem;
+            border-top: 1px solid var(--linea);
+        }
+
+        & .nombre {
+            font-weight: 500;
+            color: var(--gray-950);
+
+            @variant dark {
+                color: white;
+            }
+        }
+
+        & .anadir {
+            padding: 0 !important;
+        }
+    }
+
+    & .anadir button,
+    & p.suave a {
+        font-weight: 500;
+        color: var(--primary-600);
+
+        @variant dark {
+            color: var(--primary-400);
+        }
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    & .borrar {
+        margin-top: 2.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--linea);
+    }
+}
+
+.barra-de-guardar {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: .75rem;
+    /* Hasta los bordes, también al llegar al final de la página. */
+    margin: 0 calc(-1 * var(--borde)) -2rem;
+    padding: .875rem var(--borde);
+    border-top: 1px solid var(--linea);
+    background: white;
+
+    @variant dark {
+        background: var(--gray-900);
+    }
+
+    & > p {
+        margin-inline-end: auto;
+        font-weight: 500;
+    }
+
+    & .fi-btn {
+        white-space: nowrap;
+    }
+}
