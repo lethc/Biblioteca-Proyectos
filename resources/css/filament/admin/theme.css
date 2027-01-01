@@ -1891,3 +1891,124 @@
         }
     }
 }
+
+/* Compañeros: quién es cada uno, en qué está y cómo escribirle. */
+.companeros {
+    --linea: var(--gray-200);
+
+    display: grid;
+    gap: 2.5rem;
+    max-width: 68rem;
+    font-size: var(--text-sm);
+
+    @variant dark {
+        --linea: color-mix(in oklab, white 10%, transparent);
+    }
+
+    & .suave {
+        color: var(--gray-600);
+
+        @variant dark {
+            color: var(--gray-400);
+        }
+    }
+
+    & h2 {
+        padding-bottom: .5rem;
+        border-bottom: 1px solid var(--linea);
+        font-size: var(--text-lg);
+        font-weight: 600;
+    }
+
+    & .companero {
+        display: grid;
+        grid-template-columns: 3.5rem minmax(0, 1fr);
+        gap: 1rem 1.25rem;
+        padding-block: 1.25rem;
+        border-bottom: 1px solid var(--linea);
+
+        @variant lg {
+            grid-template-columns: 3.5rem minmax(0, 1.5fr) minmax(0, 1fr) 6.5rem;
+        }
+
+        & > :not(:first-child) {
+            grid-column-start: 2;
+
+            @variant lg {
+                grid-column-start: auto;
+            }
+        }
+    }
+
+    & .quien,
+    & .ahora {
+        display: grid;
+        align-content: start;
+        gap: .375rem;
+    }
+
+    & h3 {
+        font-size: var(--text-base);
+        font-weight: 600;
+    }
+
+    & h4 {
+        line-height: 1.5rem;
+    }
+
+    & .sabe {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .375rem;
+        margin-top: .25rem;
+
+        & li {
+            padding: .0625rem .5rem;
+            border: 1px solid var(--gray-300);
+            border-radius: .375rem;
+            font-size: .8125rem;
+
+            @variant dark {
+                border-color: color-mix(in oklab, white 20%, transparent);
+            }
+        }
+    }
+
+    & .contacto {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: start;
+        gap: .375rem 1.25rem;
+
+        @variant lg {
+            flex-direction: column;
+        }
+
+        & a {
+            display: inline-flex;
+            align-items: center;
+            gap: .375rem;
+            line-height: 1.5rem;
+        }
+    }
+
+    & button,
+    & a {
+        color: var(--primary-600);
+        font-weight: 500;
+        text-align: start;
+
+        @variant dark {
+            color: var(--primary-400);
+        }
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    & h3 a {
+        color: inherit;
+        font-weight: inherit;
+    }
+}

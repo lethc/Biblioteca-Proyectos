@@ -39,11 +39,10 @@ test('las personas se buscan por nombre o por correo', function () {
     expect(UserResource::getGlobalSearchResults('luis@exam')->sole()->title)->toBe('Luis')
         ->and(PracticanteResource::canGloballySearch())->toBeFalse();
 
-    $marta = User::factory()->create(['name' => 'Marta', 'email' => 'marta@example.com', 'grupo_id' => $this->web->id]);
     $this->actingAs($this->ana);
-    Livewire::test(ListPracticantes::class)->assertCanNotSeeTableRecords([$this->ana])
-        ->searchTable('Luis')->assertCanSeeTableRecords([$this->luis])->assertCanNotSeeTableRecords([$marta]);
-    expect(UserResource::canAccess())->toBeFalse()->and(PracticanteResource::canGloballySearch())->toBeTrue();
+    expect(UserResource::canAccess())->toBeFalse()
+        ->and(PracticanteResource::canGloballySearch())->toBeTrue()
+        ->and(PracticanteResource::getGlobalSearchResults('luis')->sole()->title)->toBe('Luis');
 });
 
 test('un practicante sin grupo no ve a los que tampoco lo tienen', function () {
@@ -51,7 +50,7 @@ test('un practicante sin grupo no ve a los que tampoco lo tienen', function () {
     $this->actingAs($sola);
 
     Livewire::test(ListPracticantes::class)
-        ->assertCanNotSeeTableRecords([$otra, $this->ana])
+        ->assertDontSee([$otra->email, $this->ana->email])
         ->assertSee('Todavía no perteneces a un grupo');
     $this->get("/admin/practicantes/{$otra->id}")->assertNotFound();
 });

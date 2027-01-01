@@ -1,15 +1,14 @@
 <?php
 
-use App\Filament\Resources\Practicantes\Pages\ListPracticantes;
 use App\Filament\Resources\Proyectos\Pages\ListProyectos;
-use App\Models\Grupo;
+use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 
 test('en el móvil las listas se ven como tarjetas', function (string $lista) {
     Filament::setCurrentPanel('admin');
-    $this->actingAs(User::factory()->create(['grupo_id' => Grupo::create(['nombre' => 'Web'])->id]));
+    $this->actingAs(User::factory()->create()->syncRoles('admin'));
 
     expect(Livewire::test($lista)->instance()->getTable()->isStackedOnMobile())->toBeTrue();
-})->with([[ListProyectos::class], [ListPracticantes::class]]);
+})->with([[ListProyectos::class], [ListUsers::class]]);

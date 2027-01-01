@@ -4,17 +4,15 @@ namespace App\Filament\Resources\Practicantes;
 
 use App\Filament\Resources\Practicantes\Pages\ListPracticantes;
 use App\Filament\Resources\Practicantes\Pages\ViewPracticante;
-use App\Filament\Resources\Practicantes\Tables\PracticantesTable;
 use App\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * «Compañeros»: lo que un practicante ve de los demás de su grupo, sin poder cambiarlo.
+ * «Compañeros»: lo que un practicante ve de su grupo y de la gente de sus proyectos, sin poder cambiarlo.
  * El administrador tiene a todos en «Usuarios».
  */
 class PracticanteResource extends Resource
@@ -49,11 +47,6 @@ class PracticanteResource extends Resource
         return false;
     }
 
-    public static function table(Table $table): Table
-    {
-        return PracticantesTable::configure($table);
-    }
-
     public static function getPages(): array
     {
         return [
@@ -68,9 +61,6 @@ class PracticanteResource extends Resource
 
         return parent::getEloquentQuery()
             ->practicantes()
-            // Quien todavía no tiene grupo no tiene compañeros.
-            ->unless($user?->hasRole('admin'), fn (Builder $query) => $query
-                ->whereNotNull('grupo_id')
-                ->where('grupo_id', $user?->grupo_id));
+            ->unless($user?->hasRole('admin'), fn (Builder $query) => $query->companerosDe($user));
     }
 }

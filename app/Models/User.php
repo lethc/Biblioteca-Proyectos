@@ -125,6 +125,19 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         $query->role('practicante')->whereNotNull('aprobado_at');
     }
 
+    /**
+     * La gente de su grupo y la de los proyectos abiertos en los que participa.
+     */
+    public function scopeCompanerosDe(Builder $query, User $user): void
+    {
+        $proyectos = Proyecto::abiertos()->dondeParticipa($user)->pluck('user_id', 'id');
+
+        $query->where(fn (Builder $query) => $query
+            ->whereIn('users.id', $proyectos->values())
+            ->orWhereHas('proyectosAsignados', fn (Builder $query) => $query->whereKey($proyectos->keys()))
+            ->when($user->grupo_id, fn (Builder $query, int $grupo) => $query->orWhere('grupo_id', $grupo)));
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->estaAprobado();

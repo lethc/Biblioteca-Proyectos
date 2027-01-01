@@ -138,6 +138,11 @@ class Proyecto extends Model
         );
     }
 
+    public function scopeAbiertos(Builder $query): void
+    {
+        $query->whereIn('estado', Estado::abiertos());
+    }
+
     /**
      * Proyectos donde alguien es responsable o miembro.
      */

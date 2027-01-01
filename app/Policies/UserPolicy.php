@@ -12,13 +12,13 @@ class UserPolicy
     }
 
     /**
-     * Cada quien ve su perfil y el de los compañeros de su grupo.
+     * Cada quien ve su perfil, el de su grupo y el de la gente de sus proyectos.
      */
     public function view(User $user, User $model): bool
     {
         return $user->hasRole('admin')
             || $user->is($model)
-            || (filled($user->grupo_id) && $user->grupo_id === $model->grupo_id);
+            || User::whereKey($model->id)->companerosDe($user)->exists();
     }
 
     public function create(User $user): bool
