@@ -35,7 +35,7 @@ test('quien acaba de llegar ve qué hacer primero, y desaparece al terminar', fu
     Livewire::test(PrimerosPasos::class)
         ->assertSee('2 de 3 hechos')
         ->assertDontSee(['Te falta', 'Todavía no tienes grupo'])
-        ->assertSeeHtml(ProyectoResource::getUrl('roadmap', ['record' => $proyecto]));
+        ->assertSeeHtml(ProyectoResource::hojaDeRuta($proyecto));
 
     $proyecto->roadmapItems()->create(['titulo' => 'Empezar', 'responsable_id' => $this->ana->id]);
     expect(PrimerosPasos::canView())->toBeFalse();

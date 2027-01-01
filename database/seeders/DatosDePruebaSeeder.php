@@ -388,7 +388,7 @@ class DatosDePruebaSeeder extends Seeder
      */
     private function galeria(Proyecto $proyecto): void
     {
-        foreach (['documentacion', 'gantt', 'seguimiento'] as $orden => $nombre) {
+        foreach (['documentacion', 'hoja-de-ruta', 'seguimiento'] as $orden => $nombre) {
             $captura = base_path("docs/capturas/{$nombre}.jpg");
 
             if (is_file($captura)) {

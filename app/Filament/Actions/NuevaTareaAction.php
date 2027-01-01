@@ -95,7 +95,7 @@ class NuevaTareaAction extends Action
                     ->actions([
                         Action::make('ver')
                             ->label('Abrir la hoja de ruta')
-                            ->url(ProyectoResource::getUrl('roadmap', ['record' => $tarea->proyecto_id])),
+                            ->url(ProyectoResource::hojaDeRuta($tarea->proyecto_id)),
                     ])
                     ->send();
 

@@ -474,12 +474,12 @@
 
     & .fila {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) auto 1.125rem;
         align-items: center;
         gap: .5rem 1.25rem;
 
         @variant lg {
-            grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 8.5rem;
+            grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 8.5rem 1.125rem;
         }
 
         & + & {
@@ -492,6 +492,90 @@
             @variant lg {
                 padding-block: 0;
             }
+        }
+    }
+
+    /* Toda la fila abre la tarea, aunque el botón sea solo su título. */
+    & li.fila {
+        position: relative;
+        isolation: isolate;
+
+        &:hover::before,
+        &:has(.abrir:focus-visible)::before {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            inset: 0 -.75rem;
+            border-radius: .5rem;
+            background: color-mix(in oklab, var(--gray-500) 12%, transparent);
+        }
+    }
+
+    & .abrir {
+        font-weight: 500;
+        text-align: start;
+        color: var(--gray-950);
+        outline: none;
+
+        @variant dark {
+            color: white;
+        }
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        &:focus-visible::after {
+            inset-inline: -.75rem;
+            border-radius: .5rem;
+            outline: 2px solid var(--real);
+        }
+    }
+
+    & .flecha {
+        width: 1.125rem;
+        height: 1.125rem;
+        color: var(--gray-400);
+    }
+
+    & .filtro {
+        padding: .375rem .875rem;
+        border: 1px solid var(--linea);
+        border-radius: 99px;
+        color: var(--gray-700);
+        transition: background-color .15s;
+
+        @variant dark {
+            color: var(--gray-300);
+        }
+
+        &:hover {
+            background: color-mix(in oklab, var(--gray-500) 12%, transparent);
+        }
+
+        &.atrasadas {
+            color: var(--danger-700);
+
+            @variant dark {
+                color: var(--danger-400);
+            }
+        }
+
+        &[aria-pressed='true'] {
+            border-color: currentColor;
+            background: color-mix(in oklab, currentColor 10%, transparent);
+
+            &:not(.atrasadas) {
+                color: var(--real);
+            }
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--real);
+            outline-offset: 2px;
         }
     }
 

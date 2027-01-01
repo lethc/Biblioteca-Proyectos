@@ -3,7 +3,6 @@
 use App\Enums\Estado;
 use App\Filament\Resources\Proyectos\Pages\CreateProyecto;
 use App\Filament\Resources\Proyectos\Pages\EditProyecto;
-use App\Filament\Resources\Proyectos\Pages\RoadmapProyecto;
 use App\Filament\Resources\Proyectos\Pages\VistaProyecto;
 use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Models\Proyecto;
@@ -185,9 +184,6 @@ test('la dirección guarda la pestaña, y editar abre esa misma', function () {
     $this->get($ficha('tecnica'))->assertOk()->assertSee('Completar la ficha técnica')
         ->assertSee(ProyectoResource::getUrl('edit', ['record' => $proyecto, 'tab' => 'tecnica']), false);
     $this->get($ficha('../../etc'))->assertOk()->assertSee('Completa la ficha');
-
-    // Al volver de las tareas, se vuelve a su pestaña.
-    Livewire::test(RoadmapProyecto::class, ['record' => $proyecto->id])->assertSeeHtml($ficha('roadmap'));
 
     $formulario = Livewire::withQueryParams(['tab' => 'multimedia'])->test(EditProyecto::class, ['record' => $proyecto->id])->html();
     foreach (['resumen', 'tecnica', 'documentacion', 'multimedia'] as $clave) {

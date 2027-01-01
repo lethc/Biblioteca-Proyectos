@@ -11,7 +11,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
 });
 
-// La documentación tenía su propia página: los enlaces guardados siguen sirviendo.
+// La documentación, las tareas y el Gantt tenían su propia página: los enlaces guardados siguen sirviendo.
 Route::get('admin/proyectos/{proyecto}/documentacion', fn (Request $request, string $proyecto) => redirect()->to(
     ProyectoResource::getUrl('vista', [
         'record' => $proyecto,
@@ -19,6 +19,10 @@ Route::get('admin/proyectos/{proyecto}/documentacion', fn (Request $request, str
         ...$request->only(['pagina', 'version']),
     ], panel: 'admin'),
 ))->whereNumber('proyecto');
+
+Route::get('admin/proyectos/{proyecto}/{pantalla}', fn (string $proyecto) => redirect()->to(
+    ProyectoResource::getUrl('vista', ['record' => $proyecto, 'tab' => 'roadmap'], panel: 'admin'),
+))->whereNumber('proyecto')->whereIn('pantalla', ['roadmap', 'gantt']);
 
 Route::get('archivos/{ruta}', ArchivoController::class)
     ->where('ruta', '.*')

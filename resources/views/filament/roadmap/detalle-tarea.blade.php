@@ -59,7 +59,8 @@
     </x-filament::section>
 
     <x-filament::section heading="Descripción">
-        @if (filled($tarea->descripcion))
+        {{-- El editor guarda «<p></p>» cuando no se escribe nada. --}}
+        @if (filled(trim(strip_tags($tarea->descripcion ?? ''))))
             <div class="prose dark:prose-invert max-w-none">
                 {!! str($tarea->descripcion)->sanitizeHtml() !!}
             </div>

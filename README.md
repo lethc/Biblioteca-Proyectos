@@ -7,15 +7,15 @@ Aplicación interna para documentar los proyectos de Devioz. Cada proyecto reún
 ## Qué se puede hacer
 
 - **Documentar:** README y páginas en Markdown, con imágenes e historial de cambios.
-- **Planificar:** hoja de ruta con tareas, subtareas y responsables, y diagrama de Gantt.
+- **Planificar:** hoja de ruta con tareas, subtareas y responsables, y un calendario que compara lo previsto con lo real.
 - **Seguir el trabajo:** quién lleva cada tarea, por grupo o por persona, y cuánto tardó frente a lo previsto.
 - **Buscar:** proyectos por categoría, tecnología, grupo o estado, y también dentro de la documentación.
 
 ![Galería de proyectos](docs/capturas/galeria.jpg)
 
-| Documentación | Gantt |
+| Documentación | Hoja de ruta |
 |---|---|
-| ![Documentación de un proyecto](docs/capturas/documentacion.jpg) | ![Diagrama de Gantt](docs/capturas/gantt.jpg) |
+| ![Documentación de un proyecto](docs/capturas/documentacion.jpg) | ![Hoja de ruta de un proyecto](docs/capturas/hoja-de-ruta.jpg) |
 
 ![Seguimiento de las tareas](docs/capturas/seguimiento.jpg)
 

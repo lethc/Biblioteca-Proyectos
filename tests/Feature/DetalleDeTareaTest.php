@@ -5,7 +5,7 @@ use App\Filament\Actions\ActualizarTareaAction;
 use App\Filament\Actions\CompletarTareaAction;
 use App\Filament\Actions\VerTareaAction;
 use App\Filament\Pages\Seguimiento;
-use App\Filament\Resources\Proyectos\Pages\RoadmapProyecto;
+use App\Filament\Resources\Proyectos\Pages\VistaProyecto;
 use App\Filament\Widgets\MisTareas;
 use App\Filament\Widgets\TareasPendientes;
 use App\Livewire\ChecklistManager;
@@ -32,21 +32,22 @@ beforeEach(function () {
     $this->actingAs($this->ana);
 });
 
-test('al pulsar una tarea se abre su detalle en la misma página', function (string $lista, array $datos, bool $admin) {
+test('al pulsar una tarea se abre su detalle en la misma página', function (string $lista, bool $admin) {
     $this->actingAs($admin ? $this->jefe : $this->ana);
 
-    $pagina = Livewire::test($lista, $datos ? ['record' => $this->proyecto->id] : []);
+    $pagina = Livewire::test($lista);
     expect($pagina->instance()->getTable()->getRecordAction($this->tarea))->toBe('view')
         ->and($pagina->instance()->getTable()->getRecordUrl($this->tarea))->toBeNull();
 
     $pagina->mountAction(TestAction::make('view')->table($this->tarea))
         ->assertMountedActionModalSee(['Diseñar la base', 'Biblioteca', 'Con sus relaciones', 'Subtareas'])
-        ->{$lista === RoadmapProyecto::class ? 'assertMountedActionModalDontSee' : 'assertMountedActionModalSee'}('Ver la hoja de ruta');
+        ->assertMountedActionModalSee('Ver la hoja de ruta')
+        // Los datos de la tarea se cambian desde su proyecto.
+        ->assertMountedActionModalDontSee(['Editar', 'Borrar']);
 })->with([
-    [MisTareas::class, [], false],
-    [TareasPendientes::class, [], true],
-    [Seguimiento::class, [], false],
-    [RoadmapProyecto::class, ['record'], false],
+    [MisTareas::class, false],
+    [TareasPendientes::class, true],
+    [Seguimiento::class, false],
 ]);
 
 test('la ventana del detalle no es un formulario, porque dentro va el de las subtareas', function () {
@@ -74,10 +75,10 @@ test('desde el detalle se actualiza y se completa la tarea', function () {
 test('quien no participa mira la tarea pero no la cambia', function () {
     $this->actingAs(User::factory()->create());
 
-    Livewire::test(RoadmapProyecto::class, ['record' => $this->proyecto->id])
-        ->mountAction(TestAction::make(VerTareaAction::class)->table($this->tarea))
+    Livewire::test(VistaProyecto::class, ['record' => $this->proyecto->id])
+        ->mountAction(TestAction::make('verTarea')->arguments(['tarea' => $this->tarea->id]))
         ->assertMountedActionModalSee('Diseñar la base')
-        ->assertMountedActionModalDontSee(['Actualizar', 'Completar']);
+        ->assertMountedActionModalDontSee(['Actualizar', 'Completar', 'Editar', 'Borrar']);
 });
 
 test('el progreso sale de las subtareas y con la última la tarea se completa', function () {

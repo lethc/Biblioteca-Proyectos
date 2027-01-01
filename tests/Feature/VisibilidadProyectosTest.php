@@ -3,7 +3,6 @@
 use App\Filament\Pages\MiPerfil;
 use App\Filament\Resources\Proyectos\Pages\EditProyecto;
 use App\Filament\Resources\Proyectos\Pages\ListProyectos;
-use App\Filament\Resources\Proyectos\Pages\RoadmapProyecto;
 use App\Filament\Resources\Proyectos\Pages\VistaProyecto;
 use App\Livewire\ChecklistManager;
 use App\Models\Proyecto;
@@ -50,8 +49,7 @@ test('todos los registrados leen cualquier proyecto', function () {
         $this->actingAs($user);
 
         $this->get("/admin/proyectos/{$this->proyecto->id}/vista")->assertOk()->assertSee('Biblioteca');
-        $this->get("/admin/proyectos/{$this->proyecto->id}/roadmap")->assertOk();
-        $this->get("/admin/proyectos/{$this->proyecto->id}/gantt")->assertOk();
+        $this->get("/admin/proyectos/{$this->proyecto->id}/vista?tab=roadmap")->assertOk()->assertSee('Hoja de ruta');
     }
 });
 
@@ -116,10 +114,12 @@ test('la lista separa los proyectos propios de todos', function () {
 test('las tareas y subtareas solo las cambia quien participa', function () {
     $this->actingAs($this->otro);
 
-    Livewire::test(RoadmapProyecto::class, ['record' => $this->proyecto->id])
+    $detalle = TestAction::make('verTarea')->arguments(['tarea' => $this->tarea->id]);
+    Livewire::test(VistaProyecto::class, ['record' => $this->proyecto->id])
         ->assertActionHidden('crearTarea')
-        ->assertActionHidden(TestAction::make(EditAction::class)->table($this->tarea))
-        ->assertActionHidden(TestAction::make(DeleteAction::class)->table($this->tarea));
+        ->assertActionVisible($detalle)
+        ->assertActionHidden([$detalle, EditAction::class])
+        ->assertActionHidden([$detalle, DeleteAction::class]);
 
     $subtarea = $this->tarea->checklistItems()->create(['titulo' => 'Tablas', 'orden' => 1]);
 
@@ -135,7 +135,7 @@ test('las tareas y subtareas solo las cambia quien participa', function () {
     }
 
     $this->actingAs($this->miembro);
-    Livewire::test(RoadmapProyecto::class, ['record' => $this->proyecto->id])->assertActionVisible('crearTarea');
+    Livewire::test(VistaProyecto::class, ['record' => $this->proyecto->id])->assertActionVisible('crearTarea');
     Livewire::test(ChecklistManager::class, ['roadmapItem' => $this->tarea])
         ->call('toggleChecklist', $subtarea->id)
         ->assertOk();

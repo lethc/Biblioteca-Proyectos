@@ -1,7 +1,8 @@
 @php
     $resumen = $proyecto->resumenTareas();
     $gastado = $proyecto->plazoGastado();
-    $filas = $linea->filas();
+    $todas = $linea->filas();
+    $filas = $this->filtrarTareas($todas);
     $hoy = $linea->hoy();
     $titular = $resumen['total'] === 0
         ? 'Todas las tareas están canceladas'
@@ -13,11 +14,35 @@
 
 <x-filament::section :heading="$titular" :description="$entrega" class="linea-de-tiempo">
 
+    <x-slot:after-header>
+        @if ($proyecto->gantt_url)
+            <x-filament::button tag="a" color="gray" icon="heroicon-m-arrow-top-right-on-square" target="_blank" rel="noopener" :href="$proyecto->gantt_url">
+                Gantt externo
+            </x-filament::button>
+        @endif
+        @if ($this->crearTareaAction->isVisible())
+            {{ $this->crearTareaAction }}
+        @endif
+    </x-slot:after-header>
+
+    <div class="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label="Qué tareas se ven">
+        @foreach ($this->filtrosDeTareas($todas) as $clave => [$nombre, $cuantas])
+            <button type="button" wire:click="$set('filtroTareas', '{{ $clave }}')" aria-pressed="{{ $filtroTareas === $clave ? 'true' : 'false' }}"
+                @class(['filtro', 'atrasadas' => $clave === 'atrasadas'])>
+                {{ $nombre }} <span class="font-semibold">{{ $cuantas }}</span>
+            </button>
+        @endforeach
+
+        <x-filament::input.wrapper prefix-icon="heroicon-m-magnifying-glass" inline-prefix class="w-full sm:ms-auto sm:w-60">
+            <x-filament::input inline-prefix type="search" wire:model.live.debounce.300ms="buscarTarea" placeholder="Tarea o persona" aria-label="Buscar una tarea o a una persona" />
+        </x-filament::input.wrapper>
+    </div>
+
     @if ($linea->tieneFechas())
         <div class="leyenda" aria-hidden="true">
             <span><i class="previsto"></i>Previsto</span>
             <span><i class="real"></i>Real</span>
-            @if ($filas->contains('tardo', true))
+            @if ($todas->contains('tardo', true))
                 <span><i class="real tardo"></i>Más de lo previsto</span>
             @endif
             @if ($hoy !== null)
@@ -38,23 +63,23 @@
         </p>
     @endif
 
-    <ul>
+    <ul aria-live="polite" class="max-lg:mt-3">
         @foreach ($filas as ['tarea' => $tarea, 'previsto' => $previsto, 'real' => $real, 'tardo' => $tardo, 'detalle' => $detalle])
             @php
                 $color = $tarea->estado->getColor();
                 $dias = $tarea->diasReales();
                 $abierta = in_array($tarea->estado, \App\Enums\Estado::abiertos(), true);
             @endphp
-            <li class="fila">
+            <li class="fila" wire:key="tarea-{{ $tarea->id }}" title="{{ trim(($tarea->responsable ? $tarea->responsable->name.'. ' : '').$detalle) }}">
                 <div class="tarea">
                     @if ($tarea->responsable)
-                        <span title="{{ $tarea->responsable->name }}">
-                            <x-foto-persona :user="$tarea->responsable" class="size-7 text-[0.625rem]" />
-                        </span>
+                        <x-foto-persona :user="$tarea->responsable" class="size-7 text-[0.625rem]" />
                         <span class="sr-only">{{ $tarea->responsable->name }}:</span>
                     @endif
                     <div class="min-w-0">
-                        <p class="font-medium text-gray-950 dark:text-white">{{ $tarea->titulo }}</p>
+                        <button type="button" class="abrir" aria-haspopup="dialog" wire:click="mountAction('verTarea', { tarea: {{ $tarea->id }} })">
+                            {{ $tarea->titulo }}
+                        </button>
                         <p class="estado" style="--claro: var(--{{ $color }}-{{ $color === 'success' ? 800 : 700 }}); --oscuro: var(--{{ $color }}-400)">
                             {{ $tarea->estado->getLabel() }}
                         </p>
@@ -62,7 +87,7 @@
                 </div>
 
                 @if ($linea->tieneFechas())
-                    <div class="carril" title="{{ $detalle }}">
+                    <div class="carril">
                         <span class="sr-only">{{ $detalle }}</span>
                         @if ($previsto)
                             <span class="barra previsto" style="inset-inline-start: {{ $previsto[0] }}%; width: {{ $previsto[1] }}%"></span>
@@ -95,8 +120,17 @@
                         <p class="suave"><span aria-hidden="true">—</span><span class="sr-only">Sin días anotados</span></p>
                     @endif
                 </div>
+
+                <x-filament::icon icon="heroicon-m-chevron-right" class="flecha" />
             </li>
         @endforeach
     </ul>
+
+    @if ($filas->isEmpty())
+        <div class="py-8 text-center">
+            <p class="mb-3 text-gray-600 dark:text-gray-400">Ninguna tarea coincide con lo que buscas.</p>
+            <x-filament::button color="gray" size="sm" wire:click="quitarFiltros">Ver todas</x-filament::button>
+        </div>
+    @endif
 
 </x-filament::section>

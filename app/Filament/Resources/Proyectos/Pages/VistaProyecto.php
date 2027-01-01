@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Proyectos\Pages;
 
 use App\Filament\Resources\Proyectos\Pages\Concerns\ConDocumentacion;
+use App\Filament\Resources\Proyectos\Pages\Concerns\ConTareas;
 use App\Filament\Resources\Proyectos\ProyectoResource;
 use App\Support\FilamentUrl;
 use Filament\Actions\Action;
@@ -15,6 +16,7 @@ use Livewire\Attributes\Url;
 class VistaProyecto extends Page
 {
     use ConDocumentacion;
+    use ConTareas;
     use InteractsWithRecord;
 
     protected static string $resource = ProyectoResource::class;
@@ -76,7 +78,7 @@ class VistaProyecto extends Page
             'Tecnologías' => $proyecto->tecnologias->isNotEmpty() ? null : $this->enlaceEditar('tecnica'),
             'Imágenes' => $proyecto->imagenes->isNotEmpty() ? null : $this->enlaceEditar('multimedia'),
             'README' => filled($proyecto->readme?->contenido) ? null : $this->urlDe(),
-            'Tareas' => $proyecto->roadmapItems()->exists() ? null : ProyectoResource::getUrl('roadmap', ['record' => $proyecto]),
+            'Tareas' => $proyecto->roadmapItems()->exists() ? null : ProyectoResource::hojaDeRuta($proyecto),
         ]);
     }
 

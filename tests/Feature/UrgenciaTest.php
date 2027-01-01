@@ -1,6 +1,5 @@
 <?php
 
-use App\Filament\Resources\Proyectos\Pages\RoadmapProyecto;
 use App\Filament\Widgets\MisEstadisticas;
 use App\Filament\Widgets\MisTareas;
 use App\Models\Proyecto;
@@ -47,10 +46,6 @@ test('las tareas salen por urgencia y las cerradas al final', function () {
         ->assertSee('Atrasada')
         ->sortTable('titulo')
         ->assertCanSeeTableRecords([$cerrada, $despues, $sinFecha, $atrasada], inOrder: true);
-
-    Livewire::test(RoadmapProyecto::class, ['record' => $this->proyecto->id])
-        ->assertCanSeeTableRecords($orden, inOrder: true)
-        ->assertSee('Atrasadas: 1');
 
     Livewire::test(MisEstadisticas::class)->assertSee('1 atrasada')->assertSee('Tareas por hacer');
 });

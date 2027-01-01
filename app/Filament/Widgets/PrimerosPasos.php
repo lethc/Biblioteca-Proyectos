@@ -71,7 +71,7 @@ class PrimerosPasos extends Widget
                     ? 'Con sus fechas se ve el avance del proyecto.'
                     : 'Cuando tengas un proyecto, añade lo que hay que hacer.',
                 'hecho' => $user->tareas()->exists(),
-                'enlace' => $proyecto ? ProyectoResource::getUrl('roadmap', ['record' => $proyecto]) : null,
+                'enlace' => $proyecto ? ProyectoResource::hojaDeRuta($proyecto) : null,
                 'accion' => 'Abrir la hoja de ruta',
             ],
         ];

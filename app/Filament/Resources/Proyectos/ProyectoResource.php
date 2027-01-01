@@ -4,9 +4,7 @@ namespace App\Filament\Resources\Proyectos;
 
 use App\Filament\Resources\Proyectos\Pages\CreateProyecto;
 use App\Filament\Resources\Proyectos\Pages\EditProyecto;
-use App\Filament\Resources\Proyectos\Pages\GanttProyecto;
 use App\Filament\Resources\Proyectos\Pages\ListProyectos;
-use App\Filament\Resources\Proyectos\Pages\RoadmapProyecto;
 use App\Filament\Resources\Proyectos\Pages\VistaProyecto;
 use App\Filament\Resources\Proyectos\Schemas\ProyectoForm;
 use App\Filament\Resources\Proyectos\Tables\ProyectosTable;
@@ -57,6 +55,14 @@ class ProyectoResource extends Resource
         return static::getUrl('vista', ['record' => $record]);
     }
 
+    /**
+     * La pestaña del proyecto donde están sus tareas.
+     */
+    public static function hojaDeRuta(Proyecto|int $proyecto): string
+    {
+        return static::getUrl('vista', ['record' => $proyecto, 'tab' => 'roadmap']);
+    }
+
     public static function form(Schema $schema): Schema
     {
         return ProyectoForm::configure($schema);
@@ -78,8 +84,6 @@ class ProyectoResource extends Resource
             'index' => ListProyectos::route('/'),
             'create' => CreateProyecto::route('/create'),
             'edit' => EditProyecto::route('/{record}/edit'),
-            'gantt' => GanttProyecto::route('/{record}/gantt'),
-            'roadmap' => RoadmapProyecto::route('/{record}/roadmap'),
             'vista' => VistaProyecto::route('/{record}/vista'),
         ];
     }
