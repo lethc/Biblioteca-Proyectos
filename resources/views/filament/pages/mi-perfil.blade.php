@@ -1,13 +1,3 @@
 <x-filament-panels::page>
-
-    <div class="mx-auto w-full max-w-4xl">
-
-        <form wire:submit="save">
-
-            {{ $this->form }}
-
-        </form>
-
-    </div>
-
+    @include('filament.pages.perfil.persona', ['propio' => true])
 </x-filament-panels::page>

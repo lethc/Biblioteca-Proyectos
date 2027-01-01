@@ -1,5 +1,3 @@
 <x-filament-panels::page>
-
-    <x-practicante.perfil :record="$record" />
-
+    @include('filament.pages.perfil.persona', ['propio' => false])
 </x-filament-panels::page>

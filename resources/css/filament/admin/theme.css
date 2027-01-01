@@ -2012,3 +2012,242 @@
         font-weight: inherit;
     }
 }
+
+/* El perfil de una persona: el propio se edita por apartados. */
+.perfil {
+    --linea: var(--gray-200);
+
+    display: grid;
+    gap: 2.25rem;
+    max-width: 50rem;
+    font-size: var(--text-sm);
+
+    @variant dark {
+        --linea: color-mix(in oklab, white 10%, transparent);
+    }
+
+    & .suave,
+    & .contacto svg,
+    & .objetivos svg,
+    & .nuevo {
+        color: var(--gray-600);
+
+        @variant dark {
+            color: var(--gray-400);
+        }
+    }
+
+    & h1 {
+        font-size: var(--text-2xl);
+        font-weight: 700;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+
+    & h2 {
+        font-size: var(--text-lg);
+        font-weight: 600;
+    }
+
+    & .identidad {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: .75rem 1rem;
+        align-items: center;
+
+        @variant sm {
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            column-gap: 1.5rem;
+        }
+
+        & > .fi-link {
+            grid-column: 2;
+            justify-self: start;
+
+            @variant sm {
+                grid-column: auto;
+            }
+        }
+    }
+
+    & .foto {
+        display: grid;
+        gap: .375rem;
+        justify-items: center;
+    }
+
+    & .contacto {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .375rem 1.5rem;
+        margin-top: .625rem;
+
+        & li {
+            display: inline-flex;
+            min-width: 0;
+            align-items: center;
+            gap: .375rem;
+            overflow-wrap: anywhere;
+        }
+
+        & .fi-link svg {
+            color: inherit;
+        }
+    }
+
+    & .aviso {
+        margin-top: -.75rem;
+    }
+
+    & section > header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: .875rem;
+        padding-bottom: .5rem;
+        border-bottom: 1px solid var(--linea);
+    }
+
+    & .formulario {
+        display: grid;
+        gap: .875rem;
+    }
+
+    & .botones {
+        display: flex;
+        gap: .625rem;
+    }
+
+    & .objetivos,
+    & .proyectos {
+        margin-top: -.875rem;
+    }
+
+    & .objetivos > li,
+    & .nuevo {
+        display: flex;
+        min-height: 2.75rem;
+        align-items: center;
+        gap: .75rem;
+        padding-block: .25rem;
+        border-bottom: 1px solid var(--linea);
+    }
+
+    & .nuevo:focus-within,
+    & li .escribir {
+        border-bottom: 1px solid var(--primary-500);
+    }
+
+    & .objetivos .nombre {
+        flex: 1;
+        min-width: 0;
+        padding-block: .375rem;
+        text-align: start;
+        overflow-wrap: anywhere;
+    }
+
+    & .cumplido .nombre {
+        color: var(--gray-600);
+        text-decoration: line-through;
+
+        @variant dark {
+            color: var(--gray-400);
+        }
+    }
+
+    & .objetivos .cumplido > svg {
+        color: var(--primary-600);
+
+        @variant dark {
+            color: var(--primary-400);
+        }
+    }
+
+    & .escribir {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        padding: .375rem 0;
+        background: transparent;
+        color: var(--gray-950);
+        outline: none;
+
+        &::placeholder {
+            color: var(--gray-600);
+            opacity: 1;
+        }
+
+        @variant dark {
+            color: white;
+
+            &::placeholder {
+                color: var(--gray-400);
+            }
+        }
+    }
+
+    & .error {
+        margin-top: .375rem;
+        color: var(--danger-700);
+
+        @variant dark {
+            color: var(--danger-400);
+        }
+    }
+
+    & .sabe {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .375rem;
+
+        & li {
+            padding: .125rem .5rem;
+            border: 1px solid var(--gray-300);
+            border-radius: .375rem;
+            font-size: .8125rem;
+
+            @variant dark {
+                border-color: color-mix(in oklab, white 20%, transparent);
+            }
+        }
+    }
+
+    & .proyectos > li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .25rem 1rem;
+        padding-block: .75rem;
+        border-bottom: 1px solid var(--linea);
+
+        @variant sm {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 6rem;
+        }
+
+        & > :last-child {
+            text-align: end;
+        }
+
+        & > a {
+            grid-column: 1 / -1;
+
+            @variant sm {
+                grid-column: auto;
+            }
+        }
+    }
+
+    & .contacto a,
+    & .proyectos a {
+        color: var(--primary-600);
+        font-weight: 500;
+
+        @variant dark {
+            color: var(--primary-400);
+        }
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}

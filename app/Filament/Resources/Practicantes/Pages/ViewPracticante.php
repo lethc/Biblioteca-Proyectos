@@ -15,6 +15,12 @@ class ViewPracticante extends ViewRecord
 
     protected string $view = 'filament.pages.perfil';
 
+    /** El nombre ya encabeza el perfil. */
+    public function getHeading(): string
+    {
+        return '';
+    }
+
     public function mount(int|string $record): void
     {
         parent::mount($record);

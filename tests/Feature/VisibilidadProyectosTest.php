@@ -223,13 +223,24 @@ test('la ficha y las tareas limpian el código malicioso y conservan el formato'
 });
 
 test('el nombre de una tecnología se muestra como texto', function () {
-    Tecnologia::create(['nombre' => '<img src=x onerror=alert(1)>', 'slug' => 'x"onerror="alert(2)']);
+    $tecnologia = Tecnologia::create(['nombre' => '<img src=x onerror=alert(1)>', 'slug' => 'x"onerror="alert(2)']);
+    $this->otro->tecnologias()->attach($tecnologia);
     $this->actingAs($this->otro);
 
-    expect(Livewire::test(MiPerfil::class)->html())
-        ->not->toContain('<img src=x onerror')
-        ->not->toContain('\u003Cimg src=x onerror')
-        ->not->toContain('x"onerror="');
+    $pagina = Livewire::test(MiPerfil::class)->assertSeeHtml('&lt;img src=x onerror');
+    $leyendo = $pagina->html();
+    $editando = $pagina->call('editar', 'tecnologias')->html();
+    // El navegador pide la lista aparte al abrir el campo.
+    $opciones = json_encode($pagina->instance()->form->getComponent('tecnologias')->getOptionsForJs(), JSON_UNESCAPED_SLASHES);
+    expect($opciones)->toContain('&lt;img src=x onerror');
+
+    foreach ([$leyendo, $editando, $opciones] as $html) {
+        expect($html)
+            ->not->toContain('<img src=x onerror')
+            ->not->toContain('\u003Cimg src=x onerror')
+            ->not->toContain('x"onerror="')
+            ->not->toContain('x\"onerror=');
+    }
 });
 
 test('el botón volver no sale del sitio', function () {

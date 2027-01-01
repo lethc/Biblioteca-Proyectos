@@ -23,6 +23,7 @@ function subirFoto(string $nombre = 'yo.png'): string
     $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
 
     Livewire::test(MiPerfil::class)
+        ->call('editar', 'foto')
         // Como en el navegador: al elegir otra, la que había sale del campo.
         ->set('data.avatar', [])
         ->set('data.avatar', [UploadedFile::fake()->createWithContent($nombre, $png)])
@@ -37,7 +38,7 @@ test('la foto se ve en el menú, en la lista y en el perfil', function () {
     expect($foto)->toStartWith('avatares/');
     $url = route('archivos.ver', $foto);
 
-    $this->get('/admin/mi-perfil-vista')->assertSee($url, false);
+    $this->get('/admin/mi-perfil')->assertSee($url, false);
 
     $this->actingAs($this->luis);
     $this->get('/admin/practicantes')->assertSee($url, false);
@@ -50,26 +51,28 @@ test('la foto se ve en el menú, en la lista y en el perfil', function () {
 
 test('guardar otra vez conserva la foto, y cambiarla o quitarla borra la anterior', function () {
     $primera = subirFoto();
-    Livewire::test(MiPerfil::class)->set('data.telefono', '+51900000000')->call('save')->assertHasNoErrors();
+    Livewire::test(MiPerfil::class)->call('editar', 'foto')->call('save')->assertHasNoErrors();
+    Livewire::test(MiPerfil::class)->call('editar', 'contacto')->set('data.telefono', '+51900000000')->call('save')->assertHasNoErrors();
     expect($this->ana->refresh()->avatar)->toBe($primera);
     Storage::disk('archivos')->assertExists($primera);
 
     $segunda = subirFoto('otra.png');
     Storage::disk('archivos')->assertMissing($primera)->assertExists($segunda);
 
-    Livewire::test(MiPerfil::class)->set('data.avatar', [])->call('save');
+    Livewire::test(MiPerfil::class)->call('editar', 'foto')->set('data.avatar', [])->call('save');
     expect($this->ana->refresh()->avatar)->toBeNull();
     Storage::disk('archivos')->assertMissing($segunda);
 });
 
 test('no se acepta otro tipo de archivo ni la ruta de un archivo ajeno', function () {
     Livewire::test(MiPerfil::class)
+        ->call('editar', 'foto')
         ->set('data.avatar', [UploadedFile::fake()->createWithContent('yo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>')])
         ->call('save')
         ->assertHasErrors();
 
     Storage::disk('archivos')->put('proyectos/manuales/ajeno.pdf', 'x');
-    Livewire::test(MiPerfil::class)->set('data.avatar', ['x' => 'proyectos/manuales/ajeno.pdf'])->call('save');
+    Livewire::test(MiPerfil::class)->call('editar', 'foto')->set('data.avatar', ['x' => 'proyectos/manuales/ajeno.pdf'])->call('save');
 
     expect($this->ana->refresh()->avatar)->toBeNull();
     Storage::disk('archivos')->assertExists('proyectos/manuales/ajeno.pdf');

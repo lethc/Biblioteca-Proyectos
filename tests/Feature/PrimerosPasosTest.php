@@ -57,7 +57,7 @@ test('lo que falta del perfil coincide con su porcentaje', function () {
 
     expect($this->ana->porcentajePerfil())->toBe(10)
         ->and($this->ana->camposPerfilPendientes())->toBe(['Biografía', 'Experiencia', 'Objetivos', 'Tecnologías', 'GitHub', 'Un proyecto']);
-    Livewire::test(MiPerfil::class)->assertSee('Al 10 %. Falta: biografía, experiencia, objetivos, tecnologías, GitHub y un proyecto.');
+    Livewire::test(MiPerfil::class)->assertSee('Te falta: biografía, experiencia, objetivos, tecnologías, GitHub y un proyecto.');
 });
 
 test('la lista de proyectos vacía dice por dónde empezar', function () {

@@ -146,13 +146,12 @@ test('los objetivos se guardan y los ven los compañeros sin ejecutar su HTML', 
     $this->actingAs($this->ana);
 
     Livewire::test(MiPerfil::class)
-        ->set('data.objetivos', [
-            'a' => ['texto' => 'Aprender <script>alert(1)</script> Docker', 'cumplido' => true],
-            'b' => ['texto' => 'Publicar una API', 'cumplido' => false],
-        ])
-        ->call('save')
-        ->assertHasNoFormErrors()
-        ->assertNotified('Perfil actualizado');
+        ->set('objetivo', 'Aprender <script>alert(1)</script> Docker')->call('crearObjetivo')
+        ->set('objetivo', ' Publicar una API ')->call('crearObjetivo')
+        ->call('marcarObjetivo', 0)
+        ->assertHasNoErrors()
+        ->assertSee('1 de 2 cumplidos')
+        ->assertDontSeeHtml('<script>alert(1)</script>');
 
     $ana = $this->ana->fresh();
     expect($ana->objetivos)->toHaveCount(2)
@@ -171,12 +170,16 @@ test('el perfil no guarda enlaces ni objetivos que no son válidos', function ()
     $this->actingAs($this->ana);
 
     Livewire::test(MiPerfil::class)
+        ->call('editar', 'contacto')
         ->set('data.github_url', 'javascript:alert(1)')
-        ->set('data.objetivos', ['a' => ['texto' => '', 'cumplido' => false]])
         ->call('save')
-        ->assertHasFormErrors(['github_url', 'objetivos.a.texto']);
+        ->assertHasFormErrors(['github_url'])
+        ->assertSet('editando', 'contacto')
+        ->set('objetivo', '   ')->call('crearObjetivo')->assertHasErrors('objetivo')
+        ->set('objetivo', str_repeat('a', 256))->call('crearObjetivo')->assertHasErrors('objetivo');
 
-    expect($this->ana->fresh()->github_url)->toBeNull();
+    expect($this->ana->fresh()->github_url)->toBeNull()
+        ->and($this->ana->fresh()->objetivos)->toBeNull();
 });
 
 test('la biografía muestra listas numeradas, títulos y enlaces', function () {

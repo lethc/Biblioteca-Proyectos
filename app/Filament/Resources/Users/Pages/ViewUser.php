@@ -15,6 +15,12 @@ class ViewUser extends ViewRecord
 
     protected string $view = 'filament.pages.perfil';
 
+    /** El nombre ya encabeza el perfil. */
+    public function getHeading(): string
+    {
+        return '';
+    }
+
     protected function getHeaderActions(): array
     {
         return [

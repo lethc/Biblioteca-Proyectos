@@ -45,8 +45,16 @@ test('las páginas para editar avisan al salir con cambios', function () {
         ->assertSeeHtml('setUpFilamentUnsavedDataChangesAlert');
 
     $perfil = Livewire::test(MiPerfil::class)->assertSeeHtml('setUpFilamentUnsavedDataChangesAlert');
-    $antes = $perfil->get('savedDataHash');
+    $perfil->call('editar', 'contacto')->fillForm(['telefono' => '+51987654321']);
 
-    $perfil->fillForm(['telefono' => '+51987654321'])->call('save')->assertHasNoFormErrors();
-    expect($perfil->get('savedDataHash'))->not->toBe($antes);
+    // Con algo escrito no se cambia de apartado; al cancelar o guardar, sí.
+    $perfil->call('editar', 'bio')->assertNotified('Tienes cambios sin guardar')->assertSet('editando', 'contacto')->assertSet('data.telefono', '+51987654321');
+    $perfil->call('cancelar')->call('editar', 'bio')->assertSet('editando', 'bio');
+    expect($this->ana->refresh()->telefono)->toBeNull();
+
+    $perfil->call('editar', 'contacto')->assertSet('editando', 'contacto');
+    $antes = $perfil->get('savedDataHash');
+    $perfil->fillForm(['telefono' => '+51987654321'])->call('save')->assertHasNoFormErrors()->assertSet('editando', null);
+    expect($perfil->get('savedDataHash'))->not->toBe($antes)
+        ->and($this->ana->refresh()->telefono)->toBe('+51987654321');
 });
