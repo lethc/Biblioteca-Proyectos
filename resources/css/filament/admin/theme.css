@@ -1550,19 +1550,97 @@
     }
 }
 
-/* Editar un proyecto: el índice a un lado, los apartados seguidos y la barra de guardar siempre a la vista. */
-.editar-proyecto {
+/* Lo común de crear y editar un proyecto: las etiquetas a un lado y lo opcional detrás de un «+». */
+.hoja-de-proyecto {
     --linea: var(--gray-200);
-    --borde: 1rem;
 
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
     font-size: var(--text-sm);
 
     @variant dark {
         --linea: color-mix(in oklab, white 10%, transparent);
     }
+
+    & .suave {
+        color: var(--gray-600);
+
+        @variant dark {
+            color: var(--gray-400);
+        }
+    }
+
+    /* La etiqueta a la izquierda, siempre del mismo ancho. */
+    & .fi-fo-field-has-inline-label,
+    & .anadir:has(.rotulo) {
+        @variant sm {
+            grid-template-columns: 9rem minmax(0, 1fr);
+            column-gap: 1.25rem;
+        }
+
+        & .fi-fo-field-content-col {
+            grid-column: auto;
+        }
+
+        /* A la altura de la primera línea del campo, sea cual sea. */
+        & .fi-fo-field-label-col {
+            @variant sm {
+                align-content: start;
+                padding-top: .5625rem;
+
+                & .fi-fo-field-label-ctn {
+                    padding-top: 0;
+                }
+            }
+        }
+    }
+
+    & .anadir {
+        display: grid;
+        gap: .375rem;
+
+        & .rotulo {
+            font-weight: 500;
+        }
+
+        & .botones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .25rem 1.25rem;
+        }
+
+        & button {
+            display: inline-flex;
+            align-items: center;
+            gap: .25rem;
+            padding-block: .125rem;
+        }
+    }
+
+    & .fi-fo-rich-editor-content {
+        min-height: 6.5rem;
+    }
+
+    & .anadir button,
+    & p.suave a {
+        font-weight: 500;
+        color: var(--primary-600);
+
+        @variant dark {
+            color: var(--primary-400);
+        }
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+/* Editar un proyecto: el índice a un lado, los apartados seguidos y la barra de guardar siempre a la vista. */
+.editar-proyecto {
+    --borde: 1rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
 
     @variant md {
         --borde: 1.5rem;
@@ -1575,7 +1653,6 @@
         column-gap: 3rem;
     }
 
-    & .suave,
     & .cabecera .fi-sc-text {
         color: var(--gray-600);
 
@@ -1671,62 +1748,11 @@
         }
     }
 
-    /* La etiqueta a la izquierda, siempre del mismo ancho. */
-    & .fi-fo-field-has-inline-label,
-    & .anadir:has(.rotulo) {
-        @variant sm {
-            grid-template-columns: 9rem minmax(0, 1fr);
-            column-gap: 1.25rem;
-        }
-
-        & .fi-fo-field-content-col {
-            grid-column: auto;
-        }
-
-        /* A la altura de la primera línea del campo, sea cual sea. */
-        & .fi-fo-field-label-col {
-            @variant sm {
-                align-content: start;
-                padding-top: .5625rem;
-
-                & .fi-fo-field-label-ctn {
-                    padding-top: 0;
-                }
-            }
-        }
-    }
-
-    & .anadir {
-        display: grid;
-        gap: .375rem;
-
-        & .rotulo {
-            font-weight: 500;
-        }
-
-        & .botones {
-            display: flex;
-            flex-wrap: wrap;
-            gap: .25rem 1.25rem;
-        }
-
-        & button {
-            display: inline-flex;
-            align-items: center;
-            gap: .25rem;
-            padding-block: .125rem;
-        }
-    }
-
     /* Bajo un campo con etiqueta, alineado con él. */
     & .fi-sc-section > .fi-section .anadir:not(:has(.rotulo)) {
         @variant sm {
             padding-inline-start: 10.25rem;
         }
-    }
-
-    & .fi-fo-rich-editor-content {
-        min-height: 6.5rem;
     }
 
     & .areas {
@@ -1767,20 +1793,6 @@
         }
     }
 
-    & .anadir button,
-    & p.suave a {
-        font-weight: 500;
-        color: var(--primary-600);
-
-        @variant dark {
-            color: var(--primary-400);
-        }
-
-        &:hover {
-            text-decoration: underline;
-        }
-    }
-
     & .borrar {
         margin-top: 2.5rem;
         padding-top: 1rem;
@@ -1813,5 +1825,69 @@
 
     & .fi-btn {
         white-space: nowrap;
+    }
+}
+
+/* Crear un proyecto: pocas preguntas, y casi todas se contestan con un clic. */
+.crear-proyecto {
+    display: grid;
+    gap: 2rem;
+    max-width: 46rem;
+
+    & .nombre-del-proyecto {
+        & .fi-input {
+            padding-block: .75rem;
+            font-size: var(--text-xl);
+            font-weight: 500;
+        }
+
+        & .fi-fo-field-label-col {
+            @variant sm {
+                padding-top: .9375rem;
+            }
+        }
+
+        & a {
+            font-weight: 500;
+            white-space: nowrap;
+            color: var(--primary-600);
+
+            @variant dark {
+                color: var(--primary-400);
+            }
+        }
+    }
+
+    & .fi-fo-toggle-buttons {
+        gap: .5rem;
+    }
+
+    & .foto {
+        width: 1.625rem;
+        height: 1.625rem;
+        margin-block: -.25rem;
+        margin-inline-start: -.25rem;
+        font-size: .625rem;
+    }
+
+    & .anadir {
+        margin-top: -.75rem;
+
+        @variant sm {
+            padding-inline-start: 10.25rem;
+        }
+    }
+
+    & .pie {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .75rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--linea);
+
+        & .suave {
+            flex: 1 1 18rem;
+        }
     }
 }

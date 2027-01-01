@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\Proyectos\Pages;
 
+use App\Enums\Estado;
 use App\Filament\Resources\Proyectos\ProyectoResource;
+use App\Filament\Resources\Proyectos\Schemas\ProyectoForm;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
@@ -16,11 +18,25 @@ class CreateProyecto extends CreateRecord
 
     protected static bool $canCreateAnother = false;
 
+    protected string $view = 'filament.resources.proyectos.pages.crear-proyecto';
+
+    /** @var array<int, int|string> */
+    private array $companeros = [];
+
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         if (! Auth::user()->hasRole('admin')) {
             $data['user_id'] = Auth::id();
         }
+
+        $data['estado'] = Estado::Pendiente;
+
+        if ($data['plazo'] !== 'otro') {
+            [$data['fecha_inicio'], $data['fecha_fin']] = ProyectoForm::fechasDelPlazo($data['plazo']);
+        }
+
+        $this->companeros = $data['companeros'] ?? [];
+        unset($data['plazo'], $data['companeros']);
 
         // Mientras el equipo no se reparta las áreas, todas son del responsable.
         foreach (['frontend', 'backend', 'database', 'infra'] as $area) {
@@ -32,6 +48,7 @@ class CreateProyecto extends CreateRecord
 
     protected function afterCreate(): void
     {
+        $this->record->miembros()->syncWithoutDetaching($this->companeros);
         $this->record->quitarResponsableDeMiembros();
     }
 

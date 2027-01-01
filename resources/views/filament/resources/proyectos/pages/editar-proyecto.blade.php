@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    <form id="form" wire:submit="save" class="editar-proyecto" x-data="{
+    <form id="form" wire:submit="save" class="hoja-de-proyecto editar-proyecto" x-data="{
         abiertos: @js($abiertos),
         guardado: {},
         activo: 'resumen',
