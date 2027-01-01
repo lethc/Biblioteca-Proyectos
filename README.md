@@ -36,7 +36,7 @@ Cualquiera puede registrarse, pero la cuenta no entra al panel hasta que un admi
 
 ## Instalación
 
-Hace falta PHP 8.3 o posterior con SQLite, Composer y Node 22 o posterior.
+Hace falta PHP 8.4.1 o posterior con SQLite, Composer y Node 22 o posterior.
 
 ```bash
 git clone https://github.com/lethc/Biblioteca-Proyectos.git
