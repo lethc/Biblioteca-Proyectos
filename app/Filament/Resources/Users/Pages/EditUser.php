@@ -12,30 +12,29 @@ class EditUser extends EditRecord
 {
     protected static string $resource = UserResource::class;
 
+    protected string $view = 'filament.resources.users.pages.cuenta';
+
     protected function getHeaderActions(): array
     {
         return [
-
-            Action::make('volver')
-                ->label('Volver')
-                ->icon('heroicon-o-arrow-left')
-                ->color('gray')
-                ->url(route('filament.admin.resources.users.index')),
-
             Action::make('verPerfil')
                 ->label('Ver perfil')
                 ->icon('heroicon-o-eye')
                 ->color('gray')
-                ->url(
-                    UserResource::getUrl(
-                        'view',
-                        ['record' => $this->record]
-                    )
-                ),
+                ->url(UserResource::getUrl('view', ['record' => $this->record])),
 
             DeleteAction::make()
                 ->modalDescription(fn (User $record): string => $record->avisoAlEliminar()),
+        ];
+    }
 
+    /** @return array<string, string> */
+    protected function getViewData(): array
+    {
+        return [
+            'guardar' => 'save',
+            'volver' => UserResource::getUrl('index'),
+            'nota' => 'La biografía, los objetivos y las tecnologías los escribe cada uno en su perfil.',
         ];
     }
 }

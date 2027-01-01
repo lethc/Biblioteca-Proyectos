@@ -125,26 +125,24 @@ test('el administrador aprueba, cambia el rol y retira el acceso', function () {
     $this->actingAs(admin());
 
     Livewire::test(ListUsers::class)
-        ->set('activeTab', 'pendientes')
-        ->assertCanSeeTableRecords([$user])
-        ->callAction(TestAction::make('aprobar')->table($user))
+        ->assertSee(['Por aprobar', $user->email])
+        ->callAction(TestAction::make('aprobar')->arguments(['persona' => $user->id]))
         ->assertNotified('Cuenta aprobada')
         ->assertDispatched('refresh-sidebar')
-        ->assertCanNotSeeTableRecords([$user]);
+        ->assertDontSee('Por aprobar');
     expect($user->refresh()->estaAprobado())->toBeTrue()->and($user->grupo_id)->toBeNull();
 
     Livewire::test(ListUsers::class)
-        ->callAction(TestAction::make('cambiarRol')->table($user), ['rol' => 'admin']);
+        ->callAction(TestAction::make('cambiarRol')->arguments(['persona' => $user->id]), ['rol' => 'admin']);
     expect($user->refresh()->getRoleNames()->all())->toBe(['admin']);
 
     Livewire::test(ListUsers::class)
-        ->set('activeTab', 'administradores')
-        ->callAction(TestAction::make('cambiarRol')->table($user), ['rol' => 'practicante']);
+        ->callAction(TestAction::make('cambiarRol')->arguments(['persona' => $user->id]), ['rol' => 'practicante']);
     expect($user->refresh()->getRoleNames()->all())->toBe(['practicante'])
         ->and($user->estaAprobado())->toBeTrue();
 
     Livewire::test(ListUsers::class)
-        ->callAction(TestAction::make('retirarAcceso')->table($user));
+        ->callAction(TestAction::make('retirarAcceso')->arguments(['persona' => $user->id]));
     expect($user->refresh()->estaAprobado())->toBeFalse();
 });
 
@@ -172,26 +170,20 @@ test('varias cuentas se aprueban de una vez desde «Usuarios»', function () {
     $this->actingAs(admin());
 
     // En el Escritorio caben cinco: el resto, en la lista.
-    Livewire::test(Dashboard::class)->assertSee('Ver las 6 cuentas')->assertSeeHtml('tab=pendientes');
+    Livewire::test(Dashboard::class)->assertSee('Ver las 6 cuentas')->assertSeeHtml('/admin/users#pendientes');
 
-    Livewire::withQueryParams(['tab' => 'pendientes'])->test(ListUsers::class)
-        ->assertCanSeeTableRecords($cuentas)
-        ->selectTableRecords($cuentas->pluck('id')->all())
-        ->callAction(TestAction::make('aprobarVarias')->table()->bulk(), ['grupo_id' => $grupo->id])
-        ->assertHasNoFormErrors();
+    // Salen todas marcadas; aquí se deja una fuera. Y no se cuela a quien ya tiene su grupo.
+    $otra = User::factory()->create();
+    Livewire::test(ListUsers::class)
+        ->callAction('aprobarVarias', ['personas' => [$otra->id], 'grupo_id' => $grupo->id])->assertHasFormErrors();
+    Livewire::test(ListUsers::class)
+        ->mountAction('aprobarVarias')->assertSchemaStateSet(['personas' => User::pendientes()->orderBy('name')->pluck('id')->all()])
+        ->fillForm(['personas' => $cuentas->skip(1)->pluck('id')->all(), 'grupo_id' => $grupo->id])
+        ->callMountedAction()->assertHasNoFormErrors()->assertSee($cuentas[0]->email);
 
-    expect(User::pendientes()->count())->toBe(0)->and(User::where('grupo_id', $grupo->id)->count())->toBe(6);
-});
-
-test('la pestaña «Por aprobar» se pone al día al aprobar la última cuenta', function () {
-    $ana = User::factory()->pendiente()->create();
-    $this->actingAs(admin());
-
-    $lista = Livewire::test(ListUsers::class)->set('activeTab', 'pendientes');
-    expect($lista->instance()->getCachedTabs()['pendientes']->getBadge())->toBe('1');
-
-    $lista->callAction(TestAction::make('aprobar')->table($ana))->assertSee('No queda ninguna cuenta por aprobar');
-    expect($lista->instance()->getCachedTabs()['pendientes']->getBadge())->toBeNull();
+    expect(User::pendientes()->pluck('id')->all())->toBe([$cuentas[0]->id])
+        ->and(User::where('grupo_id', $grupo->id)->count())->toBe(5)
+        ->and($otra->refresh()->grupo_id)->toBeNull();
 });
 
 test('las cuentas por aprobar solo las ve un administrador', function () {
@@ -205,8 +197,7 @@ test('un administrador no puede quitarse el rol ni borrarse', function () {
     $this->actingAs($admin = admin());
 
     Livewire::test(ListUsers::class)
-        ->set('activeTab', 'administradores')
-        ->assertActionHidden(TestAction::make('cambiarRol')->table($admin));
+        ->assertActionHidden(TestAction::make('cambiarRol')->arguments(['persona' => $admin->id]));
 
     Livewire::test(EditUser::class, ['record' => $admin->id])
         ->assertActionHidden(DeleteAction::class);

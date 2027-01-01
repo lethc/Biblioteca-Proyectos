@@ -5,9 +5,8 @@ namespace App\Filament\Actions;
 use App\Models\Grupo;
 use App\Models\User;
 use Filament\Actions\Action;
-use Filament\Actions\BulkAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -32,15 +31,37 @@ class AprobarCuentaAction
     /**
      * Para aprobar de una vez a todos los de un mismo grupo.
      */
-    public static function varias(): BulkAction
+    public static function varias(): Action
     {
-        return self::configurar(BulkAction::make('aprobarVarias'))
-            ->label('Aprobar las elegidas')
+        $pendientes = fn () => User::pendientes()->orderBy('name')->pluck('name', 'id');
+
+        return self::configurar(Action::make('aprobarVarias'))
+            ->label('Aprobar varias')
             ->authorize(fn () => Auth::user()->hasRole('admin'))
-            ->modalHeading('Aprobar las cuentas elegidas')
-            ->action(fn (Collection $records, array $data) => $records->each->aprobar($data['grupo_id']))
-            ->deselectRecordsAfterCompletion()
+            ->modalHeading('Aprobar varias cuentas')
+            ->modalDescription('Podrán entrar al panel desde ese momento.')
+            ->fillForm(fn () => ['personas' => $pendientes()->keys()->all()])
+            ->schema(fn () => [
+                CheckboxList::make('personas')
+                    ->label('Cuentas')
+                    ->options($pendientes)
+                    ->bulkToggleable()
+                    ->required(),
+                self::grupo(),
+            ])
+            ->action(fn (array $data) => User::findMany($data['personas'])->each->aprobar($data['grupo_id']))
             ->successNotificationTitle('Cuentas aprobadas');
+    }
+
+    private static function grupo(): Select
+    {
+        return Select::make('grupo_id')
+            ->label('Grupo')
+            ->options(fn () => Grupo::orderBy('nombre')->pluck('nombre', 'id'))
+            ->placeholder('Sin grupo por ahora')
+            ->helperText('Verá como compañeros a los demás del grupo.')
+            ->searchable()
+            ->preload();
     }
 
     private static function configurar(Action $action): Action
@@ -51,15 +72,7 @@ class AprobarCuentaAction
             ->modalDescription('Podrá entrar al panel desde ese momento.')
             ->modalWidth('md')
             ->modalSubmitActionLabel('Aprobar')
-            ->schema([
-                Select::make('grupo_id')
-                    ->label('Grupo')
-                    ->options(fn () => Grupo::orderBy('nombre')->pluck('nombre', 'id'))
-                    ->placeholder('Sin grupo por ahora')
-                    ->helperText('Verá como compañeros a los demás del grupo.')
-                    ->searchable()
-                    ->preload(),
-            ])
+            ->schema([self::grupo()])
             // El número de cuentas por aprobar del menú se cuenta otra vez.
             ->after(fn (Component $livewire) => $livewire->dispatch('refresh-sidebar'));
     }

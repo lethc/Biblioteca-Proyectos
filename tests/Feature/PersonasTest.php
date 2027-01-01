@@ -8,7 +8,9 @@ use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\Pages\ViewUser;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\Grupo;
+use App\Models\Proyecto;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Livewire\Livewire;
@@ -31,10 +33,13 @@ test('cada uno tiene una sola lista de personas en el menú', function (string $
 
 test('las personas se buscan por nombre o por correo', function () {
     $this->actingAs($this->jefe);
-    foreach (['Luis', 'luis@exam'] as $busqueda) {
-        Livewire::test(ListUsers::class)->searchTable($busqueda)
-            ->assertCanSeeTableRecords([$this->luis])->assertCanNotSeeTableRecords([$this->ana]);
+    $this->luis->update(['name' => 'Luís']);
+    foreach (['luis', 'LUÍS', 'luis@exam'] as $busqueda) {
+        Livewire::test(ListUsers::class)->set('buscar', $busqueda)->assertSee($this->luis->email)->assertDontSee($this->ana->email);
     }
+    Livewire::test(ListUsers::class)->set('buscar', 'web')->assertSee([$this->luis->email, $this->ana->email])->assertDontSee($this->jefe->email)
+        ->set('buscar', 'nadie así')->assertSee('Nadie coincide con «nadie así».');
+    $this->luis->update(['name' => 'Luis']);
 
     expect(UserResource::getGlobalSearchResults('luis@exam')->sole()->title)->toBe('Luis')
         ->and(PracticanteResource::canGloballySearch())->toBeFalse();
@@ -101,4 +106,23 @@ test('una cuenta también se aprueba desde su perfil', function () {
         ->assertHasNoFormErrors()
         ->assertActionHidden('aprobar');
     expect($nueva->refresh()->estaAprobado())->toBeTrue()->and($nueva->grupo_id)->toBe($this->movil->id);
+});
+
+test('los usuarios salen por grupos, con lo que tiene cada uno entre manos', function () {
+    $nueva = User::factory()->pendiente()->create(['name' => 'Nueva']);
+    $suelto = User::factory()->create(['name' => 'Suelto']);
+    $proyecto = Proyecto::create(['user_id' => $this->ana->id, 'nombre' => 'Agenda']);
+    $proyecto->miembros()->attach($this->luis);
+    $proyecto->roadmapItems()->create(['titulo' => 'Dibujar el calendario', 'responsable_id' => $this->ana->id]);
+    $this->actingAs($this->jefe);
+
+    $pagina = Livewire::test(ListUsers::class)
+        ->assertSeeInOrder(['Por aprobar', 'Nueva', 'Pidió entrar', 'Web', '2 personas', 'Ana', 'Dibujar el calendario', 'Le toca, en Agenda', '1 proyecto, 1 a su cargo', 'Luis', 'Sin grupo', 'Suelto', 'Administradores', 'Jefe', '(tú)'])
+        ->assertDontSee(['Móvil', 'Aprobar varias'])
+        ->assertSeeHtml(UserResource::getUrl('edit', ['record' => $this->ana]));
+
+    $pagina->mountAction(TestAction::make('verTarea')->arguments(['tarea' => $proyecto->roadmapItems()->sole()->id]))->assertSee('Dibujar el calendario');
+    // Las que crea un administrador nacen aprobadas; esta se registra sola.
+    User::factory()->pendiente()->createQuietly();
+    Livewire::test(ListUsers::class)->assertSee('Aprobar varias');
 });

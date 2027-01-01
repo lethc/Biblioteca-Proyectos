@@ -262,17 +262,9 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function totalProyectos(): int
     {
-        return $this->proyectos()
-            ->count()
-
-            +
-
-            $this->proyectosAsignados()
-                ->whereNotIn(
-                    'proyectos.id',
-                    $this->proyectos()->select('id')
-                )
-                ->count();
+        return $this->relationLoaded('proyectos') && $this->relationLoaded('proyectosAsignados')
+            ? $this->proyectosParticipando()->count()
+            : Proyecto::dondeParticipa($this)->count();
     }
 
     public function proyectosComoResponsable(): int
@@ -316,7 +308,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
             'Biografía' => [15, ! RichTextRenderer::isEmpty($this->bio)],
             'Experiencia' => [15, ! RichTextRenderer::isEmpty($this->experiencia)],
             'Objetivos' => [10, filled($this->objetivos)],
-            'Tecnologías' => [20, $this->tecnologias()->exists()],
+            'Tecnologías' => [20, $this->relationLoaded('tecnologias') ? $this->tecnologias->isNotEmpty() : $this->tecnologias()->exists()],
             'GitHub' => [15, filled($this->github_url)],
             'WhatsApp' => [10, filled($this->telefono)],
             'Un proyecto' => [15, $this->totalProyectos() > 0],

@@ -27,7 +27,7 @@
             @endforeach
         </ul>
         @if ($cuentas->count() > Dashboard::FILAS)
-            <x-filament::link class="mas" :href="UserResource::getUrl('index', ['tab' => 'pendientes'])">Ver las {{ $cuentas->count() }} cuentas</x-filament::link>
+            <x-filament::link class="mas" :href="UserResource::getUrl('index').'#pendientes'">Ver las {{ $cuentas->count() }} cuentas</x-filament::link>
         @endif
     @endif
 
