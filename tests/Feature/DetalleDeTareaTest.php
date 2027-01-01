@@ -3,10 +3,8 @@
 use App\Enums\Estado;
 use App\Filament\Actions\ActualizarTareaAction;
 use App\Filament\Actions\CompletarTareaAction;
-use App\Filament\Actions\VerTareaAction;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Resources\Proyectos\Pages\VistaProyecto;
-use App\Filament\Widgets\MisTareas;
-use App\Filament\Widgets\TareasPendientes;
 use App\Livewire\ChecklistManager;
 use App\Models\Proyecto;
 use App\Models\RoadmapItem;
@@ -31,26 +29,24 @@ beforeEach(function () {
     $this->actingAs($this->ana);
 });
 
-test('al pulsar una tarea se abre su detalle en la misma página', function (string $lista, bool $admin) {
+test('al pulsar una tarea se abre su detalle en la misma página', function (bool $admin) {
+    $this->tarea->update(['fecha_fin' => RoadmapItem::hoy()]);
+    $this->travel(3)->days();
     $this->actingAs($admin ? $this->jefe : $this->ana);
 
-    $pagina = Livewire::test($lista);
-    expect($pagina->instance()->getTable()->getRecordAction($this->tarea))->toBe('view')
-        ->and($pagina->instance()->getTable()->getRecordUrl($this->tarea))->toBeNull();
+    $pagina = Livewire::test(Dashboard::class);
+    expect(tareasDe($pagina))->toBe([$this->tarea->id]);
 
-    $pagina->mountAction(TestAction::make('view')->table($this->tarea))
+    $pagina->mountAction(TestAction::make('verTarea')->arguments(['tarea' => $this->tarea->id]))
         ->assertMountedActionModalSee(['Diseñar la base', 'Biblioteca', 'Con sus relaciones', 'Subtareas'])
         ->assertMountedActionModalSee('Ver la hoja de ruta')
         // Los datos de la tarea se cambian desde su proyecto.
         ->assertMountedActionModalDontSee(['Editar', 'Borrar']);
-})->with([
-    [MisTareas::class, false],
-    [TareasPendientes::class, true],
-]);
+})->with([false, true]);
 
 test('la ventana del detalle no es un formulario, porque dentro va el de las subtareas', function () {
-    $pagina = Livewire::test(MisTareas::class)
-        ->mountAction(TestAction::make(VerTareaAction::class)->table($this->tarea))
+    $pagina = Livewire::test(Dashboard::class)
+        ->mountAction(TestAction::make('verTarea')->arguments(['tarea' => $this->tarea->id]))
         ->instance();
 
     // Un formulario dentro de otro deja los botones del pie fuera de la ventana.
@@ -58,15 +54,15 @@ test('la ventana del detalle no es un formulario, porque dentro va el de las sub
 });
 
 test('desde el detalle se actualiza y se completa la tarea', function () {
-    $detalle = TestAction::make(VerTareaAction::class)->table($this->tarea);
+    $detalle = TestAction::make('verTarea')->arguments(['tarea' => $this->tarea->id]);
 
-    Livewire::test(MisTareas::class)
+    Livewire::test(Dashboard::class)
         ->callAction([$detalle, ActualizarTareaAction::class], ['estado' => 'en_progreso', 'progreso' => 30])
         ->assertHasNoErrors()
         ->assertMountedActionModalSee('30%');
     expect($this->tarea->refresh()->progreso)->toBe(30);
 
-    Livewire::test(MisTareas::class)->callAction([$detalle, CompletarTareaAction::class]);
+    Livewire::test(Dashboard::class)->callAction([$detalle, CompletarTareaAction::class]);
     expect($this->tarea->refresh()->estado)->toBe(Estado::Completado);
 });
 
@@ -112,8 +108,8 @@ test('una tarea terminada no se reabre por marcar lo que quedaba', function () {
 
 test('con subtareas el progreso no se escribe a mano', function () {
     $this->tarea->update(['estado' => 'en_progreso', 'progreso' => 70]);
-    $abrir = fn () => Livewire::test(MisTareas::class)
-        ->mountAction(TestAction::make(ActualizarTareaAction::class)->table($this->tarea));
+    $abrir = fn () => Livewire::test(Dashboard::class)
+        ->mountAction(TestAction::make('actualizar')->arguments(['tarea' => $this->tarea->id]));
 
     $abrir()->assertFormFieldVisible('progreso');
 
@@ -130,7 +126,7 @@ test('con subtareas el progreso no se escribe a mano', function () {
 test('al completar se avisa de las subtareas sin marcar', function () {
     ($this->subtareas)(true, false, false);
 
-    Livewire::test(MisTareas::class)
-        ->mountAction(TestAction::make(CompletarTareaAction::class)->table($this->tarea))
+    Livewire::test(Dashboard::class)
+        ->mountAction(TestAction::make('completar')->arguments(['tarea' => $this->tarea->id]))
         ->assertMountedActionModalSee('Quedan 2 subtareas sin marcar.');
 });

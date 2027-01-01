@@ -3,8 +3,6 @@
 use App\Enums\Estado;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Seguimiento;
-use App\Filament\Widgets\TareasPendientes;
-use App\Filament\Widgets\UltimosProyectos;
 use App\Models\CambioEstado;
 use App\Models\Grupo;
 use App\Models\Proyecto;
@@ -245,29 +243,6 @@ test('«Seguimiento» no consulta la base de datos por cada tarea ni por cada pe
         ($this->tarea)($nueva);
     }
     expect($contar())->toBe($una);
-});
-
-test('el inicio del administrador muestra los últimos proyectos y las tareas pendientes', function () {
-    foreach (range(1, 6) as $i) {
-        $this->travel(1)->minutes();
-        Proyecto::create(['user_id' => $this->ana->id, 'nombre' => "Proyecto $i"]);
-    }
-    $sinFecha = ($this->tarea)($this->ana);
-    $tarde = ($this->tarea)($this->ana, ['fecha_fin' => '2026-06-20']);
-    $pronto = ($this->tarea)($this->luis, ['fecha_fin' => '2026-06-02']);
-    $terminada = ($this->tarea)($this->luis, ['estado' => 'completado']);
-
-    $this->actingAs($this->jefe)->get(Dashboard::getUrl())->assertOk();
-    Livewire::test(UltimosProyectos::class)
-        ->assertCanSeeTableRecords(Proyecto::latest()->take(5)->get(), inOrder: true)
-        ->assertCanNotSeeTableRecords([$this->proyecto]);
-    Livewire::test(TareasPendientes::class)
-        ->assertCanSeeTableRecords([$pronto, $tarde, $sinFecha], inOrder: true)
-        ->assertCanNotSeeTableRecords([$terminada]);
-
-    $this->actingAs($this->ana);
-    expect(UltimosProyectos::canView())->toBeFalse()->and(TareasPendientes::canView())->toBeFalse();
-    $this->get(Dashboard::getUrl())->assertOk()->assertSee('Nueva tarea');
 });
 
 test('el botón rápido crea la tarea en un proyecto propio', function () {

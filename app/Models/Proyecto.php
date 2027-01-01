@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Estado;
+use App\Support\Fecha;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -235,6 +236,59 @@ class Proyecto extends Model
         $pasados = $this->fecha_inicio->diffInDays(RoadmapItem::hoy(), false);
 
         return $total > 0 && $pasados >= 0 ? (int) min(100, round($pasados / $total * 100)) : null;
+    }
+
+    /**
+     * Lo hecho se queda claramente corto para el plazo que ha pasado.
+     * Con unos puntos de margen: las tareas no avanzan un poco cada día.
+     */
+    public function vaPorDetras(): bool
+    {
+        $resumen = $this->resumenTareas();
+
+        return $resumen['total'] > 0 && $this->plazoGastado() > $resumen['avance'] + 10;
+    }
+
+    public function sinEmpezar(): bool
+    {
+        return $this->estado === Estado::Pendiente && $this->resumenTareas()['avance'] === 0;
+    }
+
+    /**
+     * Cómo va un proyecto abierto, en dos o tres palabras, de lo más grave a lo menos.
+     *
+     * @return array{texto: string, color: string, detalle: ?string}
+     */
+    public function situacion(): array
+    {
+        $resumen = $this->resumenTareas();
+        $pausado = $this->estado === Estado::Pausado;
+        $vencido = $this->fecha_fin?->toDateString() < RoadmapItem::hoy() ? $this->avisoEntrega() : null;
+
+        [$texto, $color] = match (true) {
+            $resumen['atrasadas'] > 0 => [trans_choice('{1} 1 atrasada|[2,*] :count atrasadas', $resumen['atrasadas']), 'danger'],
+            $vencido !== null => [$vencido, 'danger'],
+            $pausado => ['En pausa', 'gray'],
+            $this->sinEmpezar() => [
+                $this->fecha_inicio?->toDateString() > RoadmapItem::hoy() ? 'Empieza el '.Fecha::corta($this->fecha_inicio) : 'Sin empezar',
+                'gray',
+            ],
+            $resumen['total'] === 0 => ['Sin tareas', 'gray'],
+            $this->vaPorDetras() => ['Va por detrás', 'warning'],
+            $this->plazoGastado() !== null => ['Va a tiempo', 'success'],
+            default => [$this->estado->getLabel(), 'gray'],
+        };
+
+        return [
+            'texto' => $texto,
+            'color' => $color,
+            'detalle' => match (true) {
+                $color !== 'danger' => null,
+                $pausado => 'En pausa',
+                $this->vaPorDetras() => 'Va por detrás',
+                default => null,
+            },
+        ];
     }
 
     /**

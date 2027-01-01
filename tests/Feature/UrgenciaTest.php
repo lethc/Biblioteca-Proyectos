@@ -1,7 +1,6 @@
 <?php
 
-use App\Filament\Widgets\MisEstadisticas;
-use App\Filament\Widgets\MisTareas;
+use App\Filament\Pages\Dashboard;
 use App\Models\Proyecto;
 use App\Models\RoadmapItem;
 use App\Models\User;
@@ -34,18 +33,14 @@ test('la entrega avisa si ya pasó o está a punto', function (string $entrega, 
     ['2026-06-10', 'cancelado', null],
 ]);
 
-test('las tareas salen por urgencia y las cerradas al final', function () {
-    $cerrada = ($this->tarea)('Cerrada', '2026-06-01', 'completado');
+test('en el Escritorio las tareas abiertas salen por urgencia', function () {
+    ($this->tarea)('Cerrada', '2026-06-01', 'completado');
     $sinFecha = ($this->tarea)('Sin fecha', null);
     $despues = ($this->tarea)('Después', '2026-06-20', 'pendiente');
     $atrasada = ($this->tarea)('Tarde', '2026-06-05', 'pausado');
-    $orden = [$atrasada, $despues, $sinFecha, $cerrada];
 
-    Livewire::test(MisTareas::class)
-        ->assertCanSeeTableRecords($orden, inOrder: true)
-        ->assertSee('Atrasada')
-        ->sortTable('titulo')
-        ->assertCanSeeTableRecords([$cerrada, $despues, $sinFecha, $atrasada], inOrder: true);
-
-    Livewire::test(MisEstadisticas::class)->assertSee('1 atrasada')->assertSee('Tareas por hacer');
+    $pagina = Livewire::test(Dashboard::class)
+        ->assertSee(['Tienes 1 tarea atrasada', 'La siguiente vence el 20 jun.', 'venció hace 5 días', 'sin fecha'])
+        ->assertDontSee('Cerrada');
+    expect(tareasDe($pagina))->toBe([$atrasada->id, $despues->id, $sinFecha->id]);
 });

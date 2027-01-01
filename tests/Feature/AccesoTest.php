@@ -1,9 +1,9 @@
 <?php
 
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
-use App\Filament\Widgets\CuentasPorAprobar;
 use App\Models\Grupo;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
@@ -150,25 +150,37 @@ test('el administrador aprueba, cambia el rol y retira el acceso', function () {
 
 test('el Escritorio del administrador aprueba y asigna el grupo a la vez', function () {
     $grupo = Grupo::create(['nombre' => 'Desarrollo']);
-    [$ana, $luis, $marta] = User::factory()->pendiente()->count(3)->create();
+    $ana = User::factory()->pendiente()->create(['name' => 'Ana Torres']);
+    $aprobar = TestAction::make('aprobar')->arguments(['persona' => $ana->id]);
     $this->actingAs(admin());
 
-    expect(CuentasPorAprobar::canView())->toBeTrue();
-    Livewire::test(CuentasPorAprobar::class)
-        ->assertCanSeeTableRecords([$ana, $luis, $marta])
-        ->callAction(TestAction::make('aprobar')->table($ana), ['grupo_id' => $grupo->id])
+    Livewire::test(Dashboard::class)
+        ->assertSee(['1 cuenta por aprobar', 'Ana Torres', $ana->email])
+        ->callAction($aprobar, ['grupo_id' => $grupo->id])
         ->assertHasNoFormErrors()
-        ->selectTableRecords([$luis->id, $marta->id])
+        ->assertNotified('Cuenta aprobada')
+        ->assertDontSee(['1 cuenta por aprobar', 'Esperan tu aprobación'])
+        // Ya tiene acceso, pero nada que hacer.
+        ->assertSee('Ana no tiene tareas.');
+
+    expect($ana->refresh()->estaAprobado())->toBeTrue()->and($ana->grupo_id)->toBe($grupo->id);
+});
+
+test('varias cuentas se aprueban de una vez desde «Usuarios»', function () {
+    $grupo = Grupo::create(['nombre' => 'Desarrollo']);
+    $cuentas = User::factory()->pendiente()->count(6)->create();
+    $this->actingAs(admin());
+
+    // En el Escritorio caben cinco: el resto, en la lista.
+    Livewire::test(Dashboard::class)->assertSee('Ver las 6 cuentas')->assertSeeHtml('tab=pendientes');
+
+    Livewire::withQueryParams(['tab' => 'pendientes'])->test(ListUsers::class)
+        ->assertCanSeeTableRecords($cuentas)
+        ->selectTableRecords($cuentas->pluck('id')->all())
         ->callAction(TestAction::make('aprobarVarias')->table()->bulk(), ['grupo_id' => $grupo->id])
-        ->assertHasNoFormErrors()
-        ->assertCanNotSeeTableRecords([$ana, $luis, $marta]);
+        ->assertHasNoFormErrors();
 
-    foreach ([$ana, $luis, $marta] as $persona) {
-        expect($persona->refresh()->estaAprobado())->toBeTrue()->and($persona->grupo_id)->toBe($grupo->id);
-    }
-
-    // Cuando no espera nadie, el recuadro no sale.
-    expect(CuentasPorAprobar::canView())->toBeFalse();
+    expect(User::pendientes()->count())->toBe(0)->and(User::where('grupo_id', $grupo->id)->count())->toBe(6);
 });
 
 test('la pestaña «Por aprobar» se pone al día al aprobar la última cuenta', function () {
@@ -186,8 +198,7 @@ test('las cuentas por aprobar solo las ve un administrador', function () {
     User::factory()->pendiente()->create();
     $this->actingAs(User::factory()->create());
 
-    expect(CuentasPorAprobar::canView())->toBeFalse();
-    $this->get('/admin')->assertOk()->assertDontSee('Cuentas por aprobar');
+    $this->get('/admin')->assertOk()->assertDontSee(['por aprobar', 'Esperan tu aprobación']);
 });
 
 test('un administrador no puede quitarse el rol ni borrarse', function () {

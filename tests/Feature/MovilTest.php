@@ -2,7 +2,6 @@
 
 use App\Filament\Resources\Practicantes\Pages\ListPracticantes;
 use App\Filament\Resources\Proyectos\Pages\ListProyectos;
-use App\Filament\Widgets\MisTareas;
 use App\Models\Grupo;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -13,4 +12,4 @@ test('en el móvil las listas se ven como tarjetas', function (string $lista) {
     $this->actingAs(User::factory()->create(['grupo_id' => Grupo::create(['nombre' => 'Web'])->id]));
 
     expect(Livewire::test($lista)->instance()->getTable()->isStackedOnMobile())->toBeTrue();
-})->with([[ListProyectos::class], [ListPracticantes::class], [MisTareas::class]]);
+})->with([[ListProyectos::class], [ListPracticantes::class]]);

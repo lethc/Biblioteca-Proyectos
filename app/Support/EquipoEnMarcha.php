@@ -149,7 +149,7 @@ class EquipoEnMarcha
             $atrasadas === 0 => 'Ninguna tarea atrasada',
             $tarde->containsOneItem() && $tarde->first()['user'] === null => "{$cuantas}, sin asignar",
             $tarde->containsOneItem() && $tarde->first()['user']->is($this->quienMira) => "Tienes {$cuantas}",
-            default => "{$cuantas}, de ".$this->nombres($tarde),
+            default => "{$cuantas}, de ".self::nombres($tarde->pluck('user')),
         };
     }
 
@@ -162,18 +162,22 @@ class EquipoEnMarcha
         return implode(' ', array_filter([
             trans_choice('{0} No hay ninguna abierta.|{1} Hay 1 abierta.|[2,*] Hay :count abiertas.', $abiertas),
             $abiertas && $libres->isNotEmpty()
-                ? $this->nombres($libres).($libres->containsOneItem() ? ' no tiene ninguna.' : ' no tienen ninguna.')
+                ? self::nombres($libres->pluck('user')).($libres->containsOneItem() ? ' no tiene ninguna.' : ' no tienen ninguna.')
                 : null,
         ]));
     }
 
-    /** Con más de tres ya no se leen los nombres. */
-    private function nombres(Collection $personas): string
+    /**
+     * «Elena y Pablo». Con más de tres ya no se leen los nombres.
+     *
+     * @param  Collection<int, ?User>  $personas
+     */
+    public static function nombres(Collection $personas): string
     {
         return $personas->count() > 3
             ? "{$personas->count()} personas"
             : $personas
-                ->map(fn (array $persona) => $persona['user'] ? Str::before($persona['user']->name, ' ') : 'nadie')
+                ->map(fn (?User $user) => $user ? Str::before($user->name, ' ') : 'nadie')
                 ->join(', ', ' y ');
     }
 

@@ -1,10 +1,10 @@
 <?php
 
 use App\Enums\Estado;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Resources\Proyectos\Pages\EditProyecto;
 use App\Filament\Resources\Proyectos\Pages\VistaProyecto;
 use App\Filament\Resources\Proyectos\ProyectoResource;
-use App\Filament\Widgets\MisTareas;
 use App\Models\Proyecto;
 use App\Models\RoadmapItem;
 use App\Models\User;
@@ -138,14 +138,14 @@ test('un practicante lleva sus tareas desde el inicio', function () {
     $tarea = ($this->tarea)();
     $this->actingAs($this->miembro);
 
-    Livewire::test(MisTareas::class)
-        ->assertCanSeeTableRecords([$tarea])
-        ->callAction(TestAction::make('actualizar')->table($tarea), ['estado' => 'pausado', 'progreso' => 50, 'inicio_real' => '2026-06-02'])
+    Livewire::test(Dashboard::class)
+        ->assertSee($tarea->titulo)
+        ->callAction(TestAction::make('actualizar')->arguments(['tarea' => $tarea->id]), ['estado' => 'pausado', 'progreso' => 50, 'inicio_real' => '2026-06-02'])
         ->assertHasNoFormErrors();
     expect($tarea->refresh()->estado)->toBe(Estado::Pausado)->and($tarea->progreso)->toBe(50);
 
-    Livewire::test(MisTareas::class)
-        ->callAction(TestAction::make('completar')->table($tarea))
+    Livewire::test(Dashboard::class)
+        ->callAction(TestAction::make('completar')->arguments(['tarea' => $tarea->id]))
         ->assertHasNoFormErrors();
     expect($tarea->refresh()->estado)->toBe(Estado::Completado)
         ->and($tarea->inicio_real->toDateString())->toBe('2026-06-02')
@@ -156,8 +156,8 @@ test('al completar una tarea sin empezar se pregunta cuándo se empezó', functi
     $tarea = ($this->tarea)();
     $this->actingAs($this->miembro);
 
-    Livewire::test(MisTareas::class)
-        ->callAction(TestAction::make('completar')->table($tarea), ['inicio_real' => '2026-06-08'])
+    Livewire::test(Dashboard::class)
+        ->callAction(TestAction::make('completar')->arguments(['tarea' => $tarea->id]), ['inicio_real' => '2026-06-08'])
         ->assertHasNoFormErrors();
 
     expect($tarea->refresh()->inicio_real->toDateString())->toBe('2026-06-08');

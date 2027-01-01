@@ -12,6 +12,9 @@ abstract class Grafico extends Widget
 {
     protected string $view = 'filament.widgets.grafico';
 
+    /** Al aprobar, dar o completar algo en el Escritorio, las cifras cambian. */
+    protected $listeners = ['tareas-cambiadas' => '$refresh'];
+
     /** De pie para lo que avanza en el tiempo; tumbadas para comparar nombres. */
     protected bool $dePie = false;
 
